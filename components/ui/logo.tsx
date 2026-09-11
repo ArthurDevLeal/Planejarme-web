@@ -5,6 +5,7 @@ import React from "react";
 const logoContainerVariants = cva("flex flex-col items-center w-fit select-none", {
   variants: {
     size: {
+      xs: "gap-0.5",
       sm: "gap-0.5",
       md: "gap-1",
       lg: "gap-1",
@@ -18,6 +19,7 @@ const logoContainerVariants = cva("flex flex-col items-center w-fit select-none"
 const logoTitleVariants = cva("font-bold text-foreground font-heading tracking-tight", {
   variants: {
     size: {
+      xs: "text-lg",
       sm: "text-2xl",
       md: "text-4xl",
       lg: "text-5xl",
@@ -31,6 +33,7 @@ const logoTitleVariants = cva("font-bold text-foreground font-heading tracking-t
 const logoTaglineVariants = cva("whitespace-nowrap text-muted-foreground", {
   variants: {
     size: {
+      xs: "text-[7px]",
       sm: "text-[9px]",
       md: "text-[10px]",
       lg: "text-xs",

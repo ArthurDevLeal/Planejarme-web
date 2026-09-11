@@ -1,4 +1,4 @@
-import { AuroraBackground } from "@/components/ui/auroraBackground";
+import { AuroraBackground } from "@/components/ui/aurora-background";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

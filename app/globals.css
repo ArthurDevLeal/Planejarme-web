@@ -58,11 +58,11 @@
   --secondary: #E6ECFB;
   --secondary-foreground: #0D0E12;
   --muted: #E6ECFB;
-  --muted-foreground: #0D0E1260;
+  --muted-foreground: #858B99;
   --accent: #E6ECFB;
   --accent-foreground: #0D0E12;
   --destructive: #FF7C7C;
-  --border: #0D0E1210;
+  --border: #C1C9DD;
   --input: #E6ECFB;
   --ring: #7CA5FF;
   --chart-1: #7CA5FF;
@@ -97,4 +97,8 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-jakarta), var(--font-figtree), sans-serif;
   }
+}
+
+html, body {
+  overflow-x: hidden;
 }

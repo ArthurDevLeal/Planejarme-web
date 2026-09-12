@@ -10,22 +10,21 @@ interface ApiClientOptions extends RequestInit {
 
 export async function apiClient<T>(
   path: string,
-  options: ApiClientOptions = {}
+  options: ApiClientOptions = {},
 ): Promise<T> {
   const { params, skipAuth, ...init } = options;
-
   const url = new URL(`${BASE_URL}${path}`);
+
   if (params) {
     Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
   }
 
   const token = skipAuth ? null : getToken();
-
   const res = await fetch(url.toString(), {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
       ...init.headers,
     },
   });

@@ -1,13 +1,16 @@
 "use client";
 
 import { Login } from "@/components/auth/login";
+import { Suspense } from "react";
 
 export default function LoginPage() {
   return (
     <Login.Root>
       <Login.Header />
 
-      <Login.Form />
+      <Suspense>
+        <Login.Form />
+      </Suspense>
 
       <Login.Divisor />
 

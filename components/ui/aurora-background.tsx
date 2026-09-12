@@ -42,7 +42,7 @@ export function AuroraBackground() {
         <motion.div
           key={i}
           className={`absolute rounded-full ${blob.className} ${blob.blur}`}
-          //@ts-ignore
+          //@ts-expect-error Motion accepts the blob animation shape at runtime.
           animate={blob.animate}
           transition={{
             duration: blob.duration,

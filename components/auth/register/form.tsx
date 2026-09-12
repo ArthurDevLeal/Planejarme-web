@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { useCreateUser } from "@/hooks/use-create-user";
+import { useCreateUser } from "@/hooks/use-user";
 import { FormSchema } from "@/schemas/registerFormSchema";
 import { ApiException } from "@/types/api";
 

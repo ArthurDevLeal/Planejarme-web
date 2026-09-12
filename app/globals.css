@@ -35,6 +35,10 @@
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
+  /* Surfaces and secondary type for the onboarding steps flow. */
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground-muted: var(--foreground-muted);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -70,6 +74,15 @@
   --chart-3: #FFAE7C;
   --chart-4: #FF7C7C;
   --chart-5: #CDD6EB;
+  /**
+   * Steps flow tokens. `--muted-foreground` sits at 2.34:1 on `--background`,
+   * which fails WCAG AA for the helper text and placeholders used across the
+   * onboarding steps, so secondary copy there uses `--foreground-muted`
+   * instead (5.51:1 on the page field, 9:1 on `--surface`).
+   */
+  --surface: #F4F7FE;
+  --surface-muted: #E3EAF8;
+  --foreground-muted: #4A5062;
   --radius: 0.875rem;
   --sidebar: #FFFFFF;
   --sidebar-foreground: #0D0E12;
@@ -101,4 +114,15 @@
 
 html, body {
   overflow-x: hidden;
+}
+
+/* Scrollable areas that should not show a track (sidebar, panels). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
 }

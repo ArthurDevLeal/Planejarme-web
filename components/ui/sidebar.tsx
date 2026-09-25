@@ -120,7 +120,7 @@ function SidebarGroup({ id, label, icon: Icon, children }: SidebarGroupProps) {
         className={cn(
           "flex w-full items-center justify-between rounded-lg px-2 py-2",
           "text-sm font-medium text-sidebar-foreground",
-          "transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+          "transition-colors hover:bg-sidebar-accent/30 hover:text-sidebar-foreground",
         )}
       >
         <span className="flex items-center gap-2.5">
@@ -170,10 +170,10 @@ function SidebarItem({ href, className, children, badgeIcon: BadgeIcon, ...props
       <Link
         href={href}
         className={cn(
-          "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
+          "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
           active
-            ? "bg-primary/10 font-semibold text-primary"
-            : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground",
+            ? "text-foreground"
+            : "text-muted-foreground hover:bg-sidebar-accent/30 hover:text-sidebar-foreground",
           className,
         )}
         {...props}

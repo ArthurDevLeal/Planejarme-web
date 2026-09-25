@@ -29,9 +29,9 @@ function CardContent({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("min-h-0", className)} {...props} />;
 }
 
-function CardFooter({ className, ...props }: ComponentProps<"p">) {
+function CardFooter({ className, ...props }: ComponentProps<"div">) {
   return (
-    <p className={cn("text-center text-xs text-muted-foreground", className)} {...props} />
+    <div className={cn("text-center text-xs text-muted-foreground", className)} {...props} />
   );
 }
 

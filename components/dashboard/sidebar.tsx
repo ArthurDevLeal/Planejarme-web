@@ -27,22 +27,23 @@ export function DashboardSidebar() {
         </Sidebar.Group>
 
         <Sidebar.Group id="disciplinas" label="Disciplinas" icon={IconBooks}>
-          <Sidebar.Item href="/disciplinas">Todas as matérias</Sidebar.Item>
-          <Sidebar.Item href="/disciplinas/calculadora-media">Calculadora média</Sidebar.Item>
-          <Sidebar.Item href="/disciplinas/faltas">Registro de faltas</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/disciplinas">Minhas disciplinas</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/disciplinas/calculadora-media">Calculadora média</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/disciplinas/faltas">Registro de faltas</Sidebar.Item>
         </Sidebar.Group>
 
         <Sidebar.Group id="tarefas" label="Tarefas e prazos" icon={IconClipboardList}>
-          <Sidebar.Item href="/tarefas/pendencias" badgeIcon={IconInfoCircle}>
+          <Sidebar.Item href="/dashboard/tarefas/pendencias" badgeIcon={IconInfoCircle}>
             Minhas pendências
           </Sidebar.Item>
-          <Sidebar.Item href="/tarefas/calendario">Calendário unificado</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/tarefas/calendario">Calendário unificado</Sidebar.Item>
         </Sidebar.Group>
 
         <Sidebar.Group id="arquivos" label="Central de arquivos" icon={IconFolder}>
-          <Sidebar.Item href="/arquivos/materiais">Materiais</Sidebar.Item>
-          <Sidebar.Item href="/arquivos/atalhos">Atalhos</Sidebar.Item>
-          <Sidebar.Item href="/arquivos/inbox" badgeIcon={IconMail}>
+          <Sidebar.Item href="/dashboard/arquivos/materiais">Visão geral</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/arquivos/materiais">Materiais</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/arquivos/atalhos">Atalhos</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/arquivos/inbox" badgeIcon={IconMail}>
             Caixa de entrada
           </Sidebar.Item>
         </Sidebar.Group>

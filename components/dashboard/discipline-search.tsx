@@ -1,0 +1,39 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { IconAdjustments, IconTrashFilled } from "@tabler/icons-react";
+
+interface DisciplineSearchProps {
+  filters: string[];
+}
+
+export function DisciplineSearch({ filters }: DisciplineSearchProps) {
+  return (
+    <div className="flex flex-col gap-1">
+      <Label htmlFor="discipline-search">Buscador de matérias</Label>
+      <div className="flex gap-2">
+        <Input
+          id="discipline-search"
+          className="min-w-100"
+          placeholder="Digite aqui para pesquisar sua matéria"
+        />
+        <Button size="icon-lg" className="size-12" aria-label="Filtrar disciplinas">
+          <IconAdjustments />
+        </Button>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {filters.map((filter, index) => (
+          <div
+            key={`${filter}-${index}`}
+            className="flex w-fit items-center gap-1 rounded-full border border-muted-foreground px-3 py-1 opacity-60"
+          >
+            <p className="text-xs font-medium">{filter}</p>
+            <span className="text-destructive" aria-hidden="true">
+              <IconTrashFilled className="size-4" />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

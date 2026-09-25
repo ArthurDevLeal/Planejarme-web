@@ -1,5 +1,6 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card } from "./card";
+import { Dashboard } from ".";
 
 export interface Assignment {
   id: string;
@@ -21,10 +22,10 @@ interface AssignmentsCardProps {
 
 export function AssignmentsCard({ groups, onToggle }: AssignmentsCardProps) {
   return (
-    <Card >
-      <Card.Title>Entregas e avaliações</Card.Title>
+    <Dashboard.Card >
+      <Dashboard.Card.Title>Entregas e avaliações</Dashboard.Card.Title>
 
-      <Card.Content className="flex gap-6 overflow-x-auto w-full pb-2">
+      <Dashboard.Card.Content className="flex gap-6 overflow-x-auto w-full pb-2">
         {groups.map((group) => (
           <div key={group.id} className="flex flex-col gap-4 min-w-70 shrink-0">
             <p className="text-sm font-semibold text-destructive">Até {group.dueDate}</p>
@@ -45,9 +46,9 @@ export function AssignmentsCard({ groups, onToggle }: AssignmentsCardProps) {
             </div>
           </div>
         ))}
-      </Card.Content>
+      </Dashboard.Card.Content>
 
-      <Card.Footer>Clique para verificar todas as avaliações</Card.Footer>
-    </Card>
+      <Dashboard.Card.Footer>Clique para verificar todas as avaliações</Dashboard.Card.Footer>
+    </Dashboard.Card>
   );
 }

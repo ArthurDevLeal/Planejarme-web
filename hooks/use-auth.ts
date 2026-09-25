@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { apiClient } from '@/api/client';
-import { routes } from '@/api/routes';
-import { signInResponseSchema, signInSchema, type SignInInput } from '@/schemas/auth-schema';
-import { removeToken, setToken } from '@/lib/auth/token';
-import useSWRMutation from 'swr/mutation';
-import { useRouter } from 'next/navigation';
-import { mutate } from 'swr';
-import * as v from 'valibot';
+import { apiClient } from "@/api/client";
+import { routes } from "@/api/routes";
+import { removeToken, setToken } from "@/lib/auth/token";
+import { signInResponseSchema, signInSchema, type SignInInput } from "@/schemas/auth-schema";
+import { useRouter } from "next/navigation";
+import { mutate } from "swr";
+import useSWRMutation from "swr/mutation";
+import * as v from "valibot";
 
 export function useSignIn() {
   const { trigger, isMutating, error } = useSWRMutation(
@@ -15,7 +15,7 @@ export function useSignIn() {
     async (path: string, { arg }: { arg: SignInInput }) => {
       const payload = v.parse(signInSchema, arg);
       const value = await apiClient(path, {
-        method: 'POST',
+        method: "POST",
         body: JSON.stringify(payload),
         skipAuth: true,
       });
@@ -34,7 +34,7 @@ export function useSignOut() {
   function signOut() {
     removeToken();
     mutate(() => true, undefined, { revalidate: false });
-    router.push('/auth/login');
+    router.push("/auth/login");
   }
 
   return { signOut };

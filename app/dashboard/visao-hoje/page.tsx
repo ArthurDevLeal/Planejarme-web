@@ -1,4 +1,3 @@
-// app/dashboard/page.tsx
 "use client";
 
 import { Dashboard } from "@/components/dashboard";
@@ -6,6 +5,8 @@ import { type AssignmentGroup } from "@/components/dashboard/assignments-card";
 import { type InboxFile } from "@/components/dashboard/inbox-card";
 import { type ClassItem } from "@/components/dashboard/schedule-card";
 import { SubjectItem } from "@/components/dashboard/subject-card";
+import { Button } from "@/components/ui/button";
+import { IconLibraryPlusFilled } from "@tabler/icons-react";
 
 const classes: ClassItem[] = Array.from({ length: 4 }, (_, i) => ({
   id: `class-${i}`,
@@ -41,7 +42,13 @@ export default function DashboardPage() {
       <Dashboard.Header
         userName="Arthur Leal"
         message="Você tem 2 entregas para esta semana e 1 aula hoje."
-        avatarUrl="https://github.com/shadcn.png"
+        Actions={
+          <>
+            <Button size="lg" className="h-12">
+              <IconLibraryPlusFilled /> Novo registro
+            </Button>
+          </>
+        }
       />
 
       <div className="flex gap-5 ">

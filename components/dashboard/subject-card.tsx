@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { IconFilesFilled, IconUsers } from "@tabler/icons-react";
 import { Card } from "./card";
+import { Dashboard } from ".";
 
 export interface SubjectItem {
   id: string;
@@ -14,10 +15,10 @@ interface SubjectsCardProps {
 
 export function SubjectsCard({ subjects }: SubjectsCardProps) {
   return (
-    <Card>
-      <Card.Title>Resumo das disciplinas</Card.Title>
+    <Dashboard.Card>
+      <Dashboard.Card.Title>Resumo das disciplinas</Dashboard.Card.Title>
 
-      <Card.Content className="grid grid-rows-2 grid-cols-2 gap-x-4 gap-y-4">
+      <Dashboard.Card.Content className="grid grid-rows-2 grid-cols-2 gap-x-4 gap-y-4">
         {subjects.map((s) => (
           <div key={s.id} className="flex gap-4 w-72 shrink-0">
             <div className="flex flex-col">
@@ -38,9 +39,9 @@ export function SubjectsCard({ subjects }: SubjectsCardProps) {
             </div>
           </div>
         ))}
-      </Card.Content>
+      </Dashboard.Card.Content>
 
-      <Card.Footer>Clique para acessar o resumo de todas as disciplinas</Card.Footer>
-    </Card>
+      <Dashboard.Card.Footer>Clique para acessar o resumo de todas as disciplinas</Dashboard.Card.Footer>
+    </Dashboard.Card>
   );
 }

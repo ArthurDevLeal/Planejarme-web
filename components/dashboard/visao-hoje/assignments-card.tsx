@@ -1,6 +1,5 @@
+import { Dashboard } from "@/components/dashboard";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Card } from "./card";
-import { Dashboard } from ".";
 
 export interface Assignment {
   id: string;
@@ -22,7 +21,7 @@ interface AssignmentsCardProps {
 
 export function AssignmentsCard({ groups, onToggle }: AssignmentsCardProps) {
   return (
-    <Dashboard.Card >
+    <Dashboard.Card>
       <Dashboard.Card.Title>Entregas e avaliações</Dashboard.Card.Title>
 
       <Dashboard.Card.Content className="flex gap-6 overflow-x-auto w-full pb-2">

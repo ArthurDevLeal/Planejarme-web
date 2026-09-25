@@ -1,3 +1,4 @@
+import { Dashboard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import {
   Progress,
@@ -15,7 +16,6 @@ import {
   IconLink,
   IconSquareRoundedCheck,
 } from "@tabler/icons-react";
-import { Card } from "./card";
 
 export interface DisciplineCardProps {
   name: string;
@@ -41,20 +41,20 @@ export function DisciplineCard({
   completedItemsCount,
 }: DisciplineCardProps) {
   return (
-    <Card className="min-w-100">
-      <Card.Header>
+    <Dashboard.Card className="min-w-100">
+      <Dashboard.Card.Header>
         <div className="flex items-center justify-between">
-          <Card.Title>{name}</Card.Title>
+          <Dashboard.Card.Title>{name}</Dashboard.Card.Title>
           <Button variant="ghost" size="icon-xs" aria-label={`Mais opções para ${name}`}>
             <IconDotsVertical />
           </Button>
         </div>
-        <Card.Description>
+        <Dashboard.Card.Description>
           {teacher} · Sala {room} · {schedule}
-        </Card.Description>
-      </Card.Header>
+        </Dashboard.Card.Description>
+      </Dashboard.Card.Header>
 
-      <Card.Content className="flex flex-col gap-2">
+      <Dashboard.Card.Content className="flex flex-col gap-2">
         <div>
           <p className="font-medium">Média atual</p>
           <div className="flex items-center justify-between">
@@ -72,9 +72,9 @@ export function DisciplineCard({
             <ProgressIndicator className="bg-destructive" />
           </ProgressTrack>
         </Progress>
-      </Card.Content>
+      </Dashboard.Card.Content>
 
-      <Card.Footer className="flex flex-col gap-4">
+      <Dashboard.Card.Footer className="flex flex-col gap-4">
         <div className="flex w-full items-center gap-2">
           <Button size="lg" className="flex-1">
             <IconCalendarPlus className="size-5" />
@@ -105,7 +105,7 @@ export function DisciplineCard({
             </div>
           </div>
         </div>
-      </Card.Footer>
-    </Card>
+      </Dashboard.Card.Footer>
+    </Dashboard.Card>
   );
 }

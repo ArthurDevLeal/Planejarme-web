@@ -1,6 +1,5 @@
+import { Dashboard } from "@/components/dashboard";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Card } from "./card";
-import { Dashboard } from ".";
 
 export interface ClassItem {
   id: string;

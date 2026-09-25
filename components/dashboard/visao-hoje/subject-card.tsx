@@ -1,7 +1,6 @@
+import { Dashboard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { IconFilesFilled, IconUsers } from "@tabler/icons-react";
-import { Card } from "./card";
-import { Dashboard } from ".";
 
 export interface SubjectItem {
   id: string;

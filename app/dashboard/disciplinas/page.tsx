@@ -1,4 +1,5 @@
 import { Dashboard } from "@/components/dashboard";
+import { DisciplineCard, DisciplineSearch } from "@/components/dashboard/disciplinas";
 import { Button } from "@/components/ui/button";
 import { IconLibraryPlusFilled } from "@tabler/icons-react";
 
@@ -23,10 +24,10 @@ export default function DisciplinaPage() {
       />
 
       <div className="flex flex-col gap-5">
-        <Dashboard.DisciplineSearch filters={filters} />
+        <DisciplineSearch filters={filters} />
 
         <div className="flex gap-5 items-center">
-          <Dashboard.DisciplineCard
+          <DisciplineCard
             name="Algoritmos"
             teacher="Prof. Roberto"
             room="204"

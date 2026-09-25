@@ -1,10 +1,16 @@
 "use client";
 
 import { Dashboard } from "@/components/dashboard";
-import { type AssignmentGroup } from "@/components/dashboard/assignments-card";
-import { type InboxFile } from "@/components/dashboard/inbox-card";
-import { type ClassItem } from "@/components/dashboard/schedule-card";
-import { SubjectItem } from "@/components/dashboard/subject-card";
+import {
+  AssignmentsCard,
+  InboxCard,
+  ScheduleCard,
+  SubjectsCard,
+  type AssignmentGroup,
+  type ClassItem,
+  type InboxFile,
+  type SubjectItem,
+} from "@/components/dashboard/visao-hoje";
 import { Button } from "@/components/ui/button";
 import { IconLibraryPlusFilled } from "@tabler/icons-react";
 
@@ -53,12 +59,12 @@ export default function DashboardPage() {
 
       <div className="flex gap-5 ">
         <div className="flex flex-col gap-5">
-          <Dashboard.Schedule classes={classes} />
-          <Dashboard.Subjects subjects={subjects} />
+          <ScheduleCard classes={classes} />
+          <SubjectsCard subjects={subjects} />
         </div>
         <div className="flex flex-col gap-5">
-          <Dashboard.Assignments groups={assignmentGroups} />
-          <Dashboard.Inbox files={inboxFiles} />
+          <AssignmentsCard groups={assignmentGroups} />
+          <InboxCard files={inboxFiles} />
         </div>
       </div>
     </div>

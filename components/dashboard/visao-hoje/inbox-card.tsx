@@ -1,6 +1,5 @@
+import { Dashboard } from "@/components/dashboard";
 import { IconFilesFilled } from "@tabler/icons-react";
-import { Card } from "./card";
-import { Dashboard } from ".";
 
 export interface InboxFile {
   id: string;

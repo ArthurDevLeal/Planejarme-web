@@ -28,8 +28,8 @@ export function DashboardSidebar() {
 
         <Sidebar.Group id="disciplinas" label="Disciplinas" icon={IconBooks}>
           <Sidebar.Item href="/dashboard/disciplinas">Minhas disciplinas</Sidebar.Item>
-          <Sidebar.Item href="/dashboard/disciplinas/calculadora-media">Calculadora média</Sidebar.Item>
-          <Sidebar.Item href="/dashboard/disciplinas/faltas">Registro de faltas</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/calculadora-media">Calculadora média</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/faltas">Registro de faltas</Sidebar.Item>
         </Sidebar.Group>
 
         <Sidebar.Group id="tarefas" label="Tarefas e prazos" icon={IconClipboardList}>

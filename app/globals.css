@@ -15,6 +15,7 @@
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-affirmative: var(--affirmative);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
@@ -66,6 +67,7 @@
   --accent: #E6ECFB;
   --accent-foreground: #0D0E12;
   --destructive: #FF7C7C;
+  --affirmative: #60AD51;
   --border: #C1C9DD;
   --input: #E6ECFB;
   --ring: #7CA5FF;

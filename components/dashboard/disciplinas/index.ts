@@ -1,3 +1,7 @@
-export { DisciplineCard } from "./discipline-card";
-export type { DisciplineCardProps } from "./discipline-card";
-export { DisciplineSearch } from "./discipline-search";
+import { DisciplineCard } from "./discipline-card";
+import { DisciplineSearch } from "./discipline-search";
+
+export const Disciplina = {
+  Card: DisciplineCard,
+  Search: DisciplineSearch,
+};

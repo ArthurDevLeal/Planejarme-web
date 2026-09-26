@@ -7,7 +7,7 @@ interface DashboardHeaderProps {
   userName?: string;
   message?: string;
   headerTitle?: string;
-  Actions: Children;
+  Actions?: Children;
 }
 
 export function DashboardHeader({ userName, message, Actions, headerTitle }: DashboardHeaderProps) {

@@ -1,9 +1,15 @@
+import { CalculadoraMedia } from "./calculadora-media";
 import { Card } from "./card";
+import { Disciplina } from "./disciplinas";
 import { DashboardHeader } from "./header";
 import { DashboardSidebar } from "./sidebar";
+import { VisaoHoje } from "./visao-hoje";
 
 export const Dashboard = {
   Sidebar: DashboardSidebar,
   Header: DashboardHeader,
   Card: Card,
+  Disciplinas: Disciplina,
+  VisaoHoje: VisaoHoje,
+  CalculadoraMedia: CalculadoraMedia,
 };

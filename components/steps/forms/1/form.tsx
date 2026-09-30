@@ -4,7 +4,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toast";
-import { InitialSetupFormSchema } from "@/schemas/initialSetupFormSchema";
+import { InitialSetupFormSchema } from "@/schemas/initial-setup-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { useRouter } from "next/navigation";
 import { Steps } from "../..";

@@ -94,7 +94,7 @@ export function AvaliacoesTable() {
               <TableHead>Peso</TableHead>
               <TableHead>Nota</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="w-[60px] text-right">Ações</TableHead>
+              <TableHead className="w-15 text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

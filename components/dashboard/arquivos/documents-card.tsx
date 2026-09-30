@@ -7,7 +7,7 @@ export function DocumentsCard() {
         <Dashboard.Card.Title>Documentos e PDFs guardados</Dashboard.Card.Title>
       </Dashboard.Card.Header>
       <Dashboard.Card.Content>
-        <Dashboard.Arquivos.VisaoGeral.Table />
+        <Dashboard.Arquivos.DocumentsTable />
       </Dashboard.Card.Content>
     </Dashboard.Card>
   );

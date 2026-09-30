@@ -20,12 +20,12 @@ export default function ArquivosVisaoGeral() {
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap gap-5">
           <Dashboard.Arquivos.VisaoGeral.Inbox />
-          <Dashboard.Arquivos.VisaoGeral.Upload />
+          <Dashboard.Arquivos.Upload />
         </div>
 
         <Dashboard.Arquivos.VisaoGeral.Search filters={["Filtro 1", "Filtro 2", "Filtro 3"]} />
         <Dashboard.Arquivos.VisaoGeral.ResourceLinks />
-        <Dashboard.Arquivos.VisaoGeral.Documents />
+        <Dashboard.Arquivos.Documents />
       </div>
     </div>
   );

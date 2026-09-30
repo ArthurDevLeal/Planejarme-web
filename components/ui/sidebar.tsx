@@ -83,16 +83,50 @@ function SidebarHeader({ className, children, ...props }: React.ComponentPropsWi
 // ---------------------------------------------------------------------------
 
 function SidebarBody({ className, children, ...props }: React.ComponentPropsWithoutRef<"nav">) {
+  const scrollRef = React.useRef<HTMLElement>(null);
+  const [canScrollDown, setCanScrollDown] = React.useState(false);
+
+  const checkScroll = React.useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const hasMore = el.scrollHeight - el.scrollTop - el.clientHeight > 1;
+    setCanScrollDown(hasMore);
+  }, []);
+
+  React.useEffect(() => {
+    checkScroll();
+
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const resizeObserver = new ResizeObserver(checkScroll);
+    resizeObserver.observe(el);
+
+    return () => resizeObserver.disconnect();
+  }, [checkScroll, children]);
+
   return (
-    <nav
-      className={cn(
-        "scrollbar-none flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </nav>
+    <div className="relative min-h-0 flex-1">
+      <nav
+        ref={scrollRef}
+        onScroll={checkScroll}
+        className={cn(
+          "scrollbar-none flex h-full flex-col gap-1 overflow-y-auto overscroll-contain",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </nav>
+
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-background/30 transition-opacity duration-200",
+          canScrollDown ? "opacity-100" : "opacity-0",
+        )}
+      />
+    </div>
   );
 }
 

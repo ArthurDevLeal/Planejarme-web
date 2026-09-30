@@ -23,10 +23,10 @@ export default function DisciplinaPage() {
       />
 
       <div className="flex flex-col gap-5">
-        <Dashboard.Disciplinas.Search filters={filters} />
+        <Dashboard.Disciplina.Search filters={filters} />
 
         <div className="flex gap-5 items-center">
-          <Dashboard.Disciplinas.Card
+          <Dashboard.Disciplina.Card
             name="Algoritmos"
             teacher="Prof. Roberto"
             room="204"

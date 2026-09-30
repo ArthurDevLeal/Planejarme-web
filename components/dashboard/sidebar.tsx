@@ -40,7 +40,7 @@ export function DashboardSidebar() {
         </Sidebar.Group>
 
         <Sidebar.Group id="arquivos" label="Central de arquivos" icon={IconFolder}>
-          <Sidebar.Item href="/dashboard/arquivos/materiais">Visão geral</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/arquivos/visao-geral">Visão geral</Sidebar.Item>
           <Sidebar.Item href="/dashboard/arquivos/materiais">Materiais</Sidebar.Item>
           <Sidebar.Item href="/dashboard/arquivos/atalhos">Atalhos</Sidebar.Item>
           <Sidebar.Item href="/dashboard/arquivos/inbox" badgeIcon={IconMail}>

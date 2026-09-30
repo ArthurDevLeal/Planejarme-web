@@ -1,3 +1,4 @@
+import { Arquivos } from "./arquivos";
 import { CalculadoraMedia } from "./calculadora-media";
 import { Card } from "./card";
 import { Disciplina } from "./disciplinas";
@@ -9,9 +10,10 @@ import { VisaoHoje } from "./visao-hoje";
 export const Dashboard = {
   Sidebar: DashboardSidebar,
   Header: DashboardHeader,
-  Card: Card,
-  Disciplinas: Disciplina,
+  Card,
+  Disciplina,
   Faltas,
-  VisaoHoje: VisaoHoje,
-  CalculadoraMedia: CalculadoraMedia,
+  VisaoHoje,
+  CalculadoraMedia,
+  Arquivos,
 };

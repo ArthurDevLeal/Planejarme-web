@@ -5,6 +5,7 @@ import { Disciplina } from "./disciplinas";
 import { Faltas } from "./faltas";
 import { DashboardHeader } from "./header";
 import { DashboardSidebar } from "./sidebar";
+import { Tarefas } from "./tarefas";
 import { VisaoHoje } from "./visao-hoje";
 
 export const Dashboard = {
@@ -16,4 +17,5 @@ export const Dashboard = {
   VisaoHoje,
   CalculadoraMedia,
   Arquivos,
+  Tarefas
 };

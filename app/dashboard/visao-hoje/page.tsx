@@ -1,13 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Dashboard } from "@/components/dashboard";
+import { NewRecord } from "@/components/dashboard/new-record/index";
+import type { RecordType } from "@/components/dashboard/new-record/config";
 import { AssignmentGroup } from "@/components/dashboard/visao-hoje/assignments-card";
 import { InboxFile } from "@/components/dashboard/visao-hoje/inbox-card";
 import { ClassItem } from "@/components/dashboard/visao-hoje/schedule-card";
 import { SubjectItem } from "@/components/dashboard/visao-hoje/subject-card";
-
-import { Button } from "@/components/ui/button";
-import { IconLibraryPlusFilled } from "@tabler/icons-react";
 
 const classes: ClassItem[] = Array.from({ length: 4 }, (_, i) => ({
   id: `class-${i}`,
@@ -38,17 +38,31 @@ const inboxFiles: InboxFile[] = Array.from({ length: 4 }, (_, i) => ({
 }));
 
 export default function DashboardPage() {
+  const [newRecordOpen, setNewRecordOpen] = useState(false);
+  const [selectedRecord, setSelectedRecord] = useState<RecordType | null>(null);
+
   return (
     <div className="flex flex-col h-full min-h-0 w-full gap-4">
       <Dashboard.Header
         userName="Arthur Leal"
         message="Você tem 2 entregas para esta semana e 1 aula hoje."
         Actions={
-          <>
-            <Button size="lg" className="h-12">
-              <IconLibraryPlusFilled /> Novo registro
-            </Button>
-          </>
+          <NewRecord.Root
+            open={newRecordOpen}
+            onOpenChange={(nextOpen) => {
+              if (nextOpen) setSelectedRecord(null);
+              setNewRecordOpen(nextOpen);
+            }}
+          >
+            <NewRecord.Trigger />
+            <NewRecord.Content
+              selected={selectedRecord}
+              onSelect={setSelectedRecord}
+              onBack={() => setSelectedRecord(null)}
+              onClose={() => setNewRecordOpen(false)}
+              disciplines={subjects}
+            />
+          </NewRecord.Root>
         }
       />
 

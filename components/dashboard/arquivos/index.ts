@@ -3,6 +3,7 @@ import { DocumentsTable } from "./documents-table";
 import { Inbox } from "./inbox";
 import { UploadCard } from "./upload-card";
 import { VisaoGeral } from "./visao-geral";
+import { ShortcutsCard } from "./shortcuts-card";
 
 export const Arquivos = {
   VisaoGeral: VisaoGeral,
@@ -10,4 +11,5 @@ export const Arquivos = {
   Inbox,
   DocumentsTable: DocumentsTable,
   Documents: DocumentsCard,
+  Shortcuts: ShortcutsCard,
 };

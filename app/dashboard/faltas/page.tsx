@@ -1,6 +1,7 @@
 import { Dashboard } from "@/components/dashboard";
-import { Button } from "@/components/ui/button";
-import { IconLibraryPlusFilled } from "@tabler/icons-react";
+import { NewRecord } from "@/components/dashboard/new-record";
+
+const disciplines = [{ id: "algoritmos", name: "Algoritmos" }];
 
 export default function FaltasPage() {
   return (
@@ -9,9 +10,13 @@ export default function FaltasPage() {
         headerTitle="Registro de faltas"
         message="Monitore sua frequência por disciplina e evite o risco de reprovação no semestre"
         Actions={
-          <Button size="lg" className="h-12">
-            <IconLibraryPlusFilled /> Registrar falta
-          </Button>
+          <NewRecord.SingleFormDialog
+            type="absence"
+            disciplines={disciplines}
+            triggerLabel="Registrar falta"
+            title="Registrar falta"
+            description="Selecione a disciplina e a data da falta."
+          />
         }
       />
 
@@ -28,6 +33,16 @@ export default function FaltasPage() {
             absenceLimit={15}
             totalHours={60}
             absenceProgress={2}
+            registerAction={
+              <NewRecord.SingleFormDialog
+                type="absence"
+                disciplines={disciplines}
+                triggerLabel="Registrar falta"
+                triggerClassName="flex-1"
+                title="Registrar falta"
+                description="Selecione a disciplina e a data da falta."
+              />
+            }
           />
         </div>
       </div>

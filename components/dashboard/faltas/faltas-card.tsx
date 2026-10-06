@@ -2,6 +2,7 @@ import { Dashboard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack } from "@/components/ui/progress";
 import { IconArrowBackUp, IconCalendarPlus } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 
 export interface FaltasCardProps {
   name: string;
@@ -12,6 +13,7 @@ export interface FaltasCardProps {
   absenceLimit: number;
   totalHours: number;
   absenceProgress: number;
+  registerAction?: ReactNode;
 }
 
 export function FaltasCard({
@@ -23,6 +25,7 @@ export function FaltasCard({
   absenceLimit,
   totalHours,
   absenceProgress,
+  registerAction,
 }: FaltasCardProps) {
   return (
     <Dashboard.Card className="min-w-100 ">
@@ -57,10 +60,12 @@ export function FaltasCard({
 
       <Dashboard.Card.Footer className="flex gap-2">
         <div className="flex w-full items-center gap-2">
-          <Button size="lg" className="flex-1" aria-label={`Registrar falta em ${name}`}>
-            <IconCalendarPlus />
-            Registrar falta
-          </Button>
+          {registerAction ?? (
+            <Button size="lg" className="flex-1" aria-label={`Registrar falta em ${name}`}>
+              <IconCalendarPlus />
+              Registrar falta
+            </Button>
+          )}
           <Button size="lg" variant="secondary" className="flex-1" aria-label={`Desfazer falta em ${name}`}>
             <IconArrowBackUp />
             Desfazer

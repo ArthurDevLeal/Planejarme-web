@@ -1,6 +1,7 @@
 import { Dashboard } from "@/components/dashboard";
-import { Button } from "@/components/ui/button";
-import { IconLibraryPlusFilled } from "@tabler/icons-react";
+import { NewRecord } from "@/components/dashboard/new-record";
+
+const disciplines = [{ id: "algoritmos", name: "Algoritmos" }];
 export default function ArquivosVisaoGeral() {
   return (
     <div className="flex flex-col h-full min-h-0 w-full gap-4">
@@ -10,9 +11,13 @@ export default function ArquivosVisaoGeral() {
         Actions={
           <>
             <Dashboard.Arquivos.VisaoGeral.SearchDialog />
-            <Button size="lg" className="h-12">
-              <IconLibraryPlusFilled /> Adicionar material
-            </Button>
+            <NewRecord.SingleFormDialog
+              type="material"
+              disciplines={disciplines}
+              triggerLabel="Adicionar material"
+              title="Adicionar material"
+              description="Preencha os dados do material que deseja guardar."
+            />
           </>
         }
       />

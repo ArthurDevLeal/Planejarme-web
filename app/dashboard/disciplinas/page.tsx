@@ -1,6 +1,5 @@
 import { Dashboard } from "@/components/dashboard";
-import { Button } from "@/components/ui/button";
-import { IconLibraryPlusFilled } from "@tabler/icons-react";
+import { NewRecord } from "@/components/dashboard/new-record/index";
 
 const filters = [
   "Nome do filtro escolhido",
@@ -16,9 +15,13 @@ export default function DisciplinaPage() {
         headerTitle="Minhas disciplinas"
         message="Visão geral do desempenho, faltas e links do seu semestre."
         Actions={
-          <Button size="lg" className="h-12">
-            <IconLibraryPlusFilled /> Nova disciplina
-          </Button>
+          <NewRecord.SingleFormDialog
+            type="discipline"
+            disciplines={[]}
+            triggerLabel="Nova disciplina"
+            title="Nova disciplina"
+            description="Preencha os dados para adicionar uma disciplina."
+          />
         }
       />
 

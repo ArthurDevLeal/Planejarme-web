@@ -2,14 +2,14 @@
 
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { EvaluationFormSchema } from "@/schemas/evaluation-form-schema";
-import type { CreateEvaluationInput } from "@/schemas/evaluation-schema";
+import type { CreateEvaluationInput } from "@/schemas/dashboard/evaluation-schema";
+import { EvaluationFormSchema } from "@/schemas/dashboard/forms/evaluation-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
-import type { DisciplineOption } from "../types";
 import { SubjectSelect } from "../controls";
 import { NewRecordField } from "../field";
 import { NewRecordShell } from "../shell";
+import type { DisciplineOption } from "../types";
 
 export function EvaluationForm({
   disciplines,
@@ -51,7 +51,12 @@ export function EvaluationForm({
           <FormischField of={form} path={["disciplineId"]}>
             {(field) => (
               <NewRecordField label="Disciplina" htmlFor="evaluation-discipline" errors={field.errors}>
-                <SubjectSelect id="evaluation-discipline" value={field.input} onChange={field.onChange} disciplines={disciplines} />
+                <SubjectSelect
+                  id="evaluation-discipline"
+                  value={field.input}
+                  onChange={field.onChange}
+                  disciplines={disciplines}
+                />
               </NewRecordField>
             )}
           </FormischField>

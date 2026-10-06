@@ -2,13 +2,12 @@
 
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { TaskPriority } from "@/schemas/task-form-schema";
+import type { TaskPriority } from "@/schemas/dashboard/forms/task-form-schema";
 import { IconCalendarClock, IconPointer } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import type { ComponentProps } from "react";
 import { pillClass, spring } from "./config";
 import type { DisciplineOption } from "./types";
-
 
 export function SubjectSelect({
   id,
@@ -37,7 +36,6 @@ export function SubjectSelect({
   );
 }
 
-
 export function DateInput(props: ComponentProps<typeof Input>) {
   return (
     <div className="relative">
@@ -50,7 +48,6 @@ export function DateInput(props: ComponentProps<typeof Input>) {
     </div>
   );
 }
-
 
 const difficulties: { value: TaskPriority; label: string; color: string }[] = [
   { value: "high", label: "Difícil", color: "#ef4444" },
@@ -90,7 +87,12 @@ export function DifficultyPicker({
       </div>
       <div className="flex flex-col gap-2 py-1">
         {difficulties.map((d) => (
-          <button key={d.value} type="button" onClick={() => onChange(d.value)} className="flex h-8 items-center text-sm">
+          <button
+            key={d.value}
+            type="button"
+            onClick={() => onChange(d.value)}
+            className="flex h-8 items-center text-sm"
+          >
             {d.label}
           </button>
         ))}
@@ -98,7 +100,6 @@ export function DifficultyPicker({
     </div>
   );
 }
-
 
 const weekDays = [
   { value: 1, label: "S" },
@@ -110,7 +111,13 @@ const weekDays = [
   { value: 0, label: "D" },
 ];
 
-export function WeekdayPicker({ value = [], onChange }: { value?: number[]; onChange: (days: number[]) => void }) {
+export function WeekdayPicker({
+  value = [],
+  onChange,
+}: {
+  value?: number[];
+  onChange: (days: number[]) => void;
+}) {
   return (
     <div className="flex gap-2">
       {weekDays.map((day) => {
@@ -123,7 +130,9 @@ export function WeekdayPicker({ value = [], onChange }: { value?: number[]; onCh
             whileTap={{ scale: 0.9 }}
             onClick={() => onChange(active ? value.filter((d) => d !== day.value) : [...value, day.value])}
             className={`grid size-10 place-items-center rounded-full text-lg font-extrabold transition-colors ${
-              active ? "bg-primary-foreground text-foreground/70" : "bg-primary-foreground/20 text-primary-foreground/50"
+              active
+                ? "bg-primary-foreground text-foreground/70"
+                : "bg-primary-foreground/20 text-primary-foreground/50"
             }`}
           >
             {day.label}
@@ -133,7 +142,6 @@ export function WeekdayPicker({ value = [], onChange }: { value?: number[]; onCh
     </div>
   );
 }
-
 
 export function FileInput({
   id,
@@ -146,7 +154,9 @@ export function FileInput({
 }) {
   return (
     <label htmlFor={id} className={`${pillClass} flex cursor-pointer items-center justify-between gap-2`}>
-      <span className={`truncate ${value ? "" : "text-muted-foreground"}`}>{value?.name ?? "Selecione o arquivo"}</span>
+      <span className={`truncate ${value ? "" : "text-muted-foreground"}`}>
+        {value?.name ?? "Selecione o arquivo"}
+      </span>
       <IconPointer className="size-5 shrink-0 text-muted-foreground" />
       <input id={id} type="file" className="sr-only" onChange={(e) => onChange(e.target.files?.[0])} />
     </label>

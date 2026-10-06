@@ -2,14 +2,14 @@
 
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { MaterialFormSchema } from "@/schemas/material-form-schema";
-import type { CreateMaterialInput } from "@/schemas/material-schema";
+import { MaterialFormSchema } from "@/schemas/dashboard/forms/material-form-schema";
+import type { CreateMaterialInput } from "@/schemas/dashboard/material-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
-import type { DisciplineOption } from "../types";
 import { FileInput, SubjectSelect } from "../controls";
 import { NewRecordField } from "../field";
 import { NewRecordShell } from "../shell";
+import type { DisciplineOption } from "../types";
 
 export function MaterialForm({
   disciplines,
@@ -69,7 +69,12 @@ export function MaterialForm({
           <FormischField of={form} path={["disciplineId"]}>
             {(field) => (
               <NewRecordField label="Disciplina" htmlFor="material-discipline" errors={field.errors}>
-                <SubjectSelect id="material-discipline" value={field.input} onChange={field.onChange} disciplines={disciplines} />
+                <SubjectSelect
+                  id="material-discipline"
+                  value={field.input}
+                  onChange={field.onChange}
+                  disciplines={disciplines}
+                />
               </NewRecordField>
             )}
           </FormischField>

@@ -1,9 +1,12 @@
-import * as v from "valibot";
-import { createScheduleSchema } from "./schedule-schema";
 import { integerString, requiredString } from "@/components/dashboard/new-record/form-helpers";
+import { createScheduleSchema } from "@/schemas/dashboard/schedule-schema";
+import * as v from "valibot";
 
 export const DisciplineFormSchema = v.object({
-  name: v.pipe(requiredString("Informe o nome da disciplina"), v.maxLength(150, "Use no máximo 150 caracteres.")),
+  name: v.pipe(
+    requiredString("Informe o nome da disciplina"),
+    v.maxLength(150, "Use no máximo 150 caracteres."),
+  ),
   workloadHours: v.pipe(
     integerString("Informe a carga horária"),
     v.minValue(1, "A carga horária deve ser maior que zero"),

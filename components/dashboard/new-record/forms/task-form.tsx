@@ -2,14 +2,14 @@
 
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { TaskFormSchema } from "@/schemas/task-form-schema";
-import type { CreateTaskInput } from "@/schemas/task-schema";
+import { TaskFormSchema } from "@/schemas/dashboard/forms/task-form-schema";
+import type { CreateTaskInput } from "@/schemas/dashboard/task-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
-import type { DisciplineOption } from "../types";
 import { DateInput, DifficultyPicker, SubjectSelect } from "../controls";
 import { NewRecordField } from "../field";
 import { NewRecordShell } from "../shell";
+import type { DisciplineOption } from "../types";
 
 export function TaskForm({
   disciplines,
@@ -51,7 +51,12 @@ export function TaskForm({
           <FormischField of={form} path={["disciplineId"]}>
             {(field) => (
               <NewRecordField label="Disciplina" htmlFor="task-discipline" errors={field.errors}>
-                <SubjectSelect id="task-discipline" value={field.input} onChange={field.onChange} disciplines={disciplines} />
+                <SubjectSelect
+                  id="task-discipline"
+                  value={field.input}
+                  onChange={field.onChange}
+                  disciplines={disciplines}
+                />
               </NewRecordField>
             )}
           </FormischField>

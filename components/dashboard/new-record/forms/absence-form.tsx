@@ -1,12 +1,12 @@
 "use client";
 
 import { toast } from "@/components/ui/toast";
-import { AbsenceFormSchema } from "@/schemas/absence-form-schema";
+import { AbsenceFormSchema } from "@/schemas/dashboard/forms/absence-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
-import type { DisciplineOption } from "../types";
 import { DateInput, SubjectSelect } from "../controls";
 import { NewRecordField } from "../field";
 import { NewRecordShell } from "../shell";
+import type { DisciplineOption } from "../types";
 
 export function AbsenceForm({
   disciplines,

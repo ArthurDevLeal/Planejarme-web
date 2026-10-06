@@ -3,7 +3,7 @@
 import { apiClient } from "@/api/client";
 import { routes } from "@/api/routes";
 import { removeToken, setToken } from "@/lib/auth/token";
-import { signInResponseSchema, signInSchema, type SignInInput } from "@/schemas/auth-schema";
+import { signInResponseSchema, signInSchema, type SignInInput } from "@/schemas/auth/auth-schema";
 import { useRouter } from "next/navigation";
 import { mutate } from "swr";
 import useSWRMutation from "swr/mutation";

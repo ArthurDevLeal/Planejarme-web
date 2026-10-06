@@ -9,7 +9,7 @@ import {
   updateTaskSchema,
   type CreateTaskInput,
   type UpdateTaskInput,
-} from "@/schemas/task-schema";
+} from "@/schemas/dashboard/task-schema";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import * as v from "valibot";

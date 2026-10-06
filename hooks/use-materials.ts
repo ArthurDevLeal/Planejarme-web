@@ -9,7 +9,7 @@ import {
   updateMaterialSchema,
   type CreateMaterialInput,
   type UpdateMaterialInput,
-} from "@/schemas/material-schema";
+} from "@/schemas/dashboard/material-schema";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import * as v from "valibot";

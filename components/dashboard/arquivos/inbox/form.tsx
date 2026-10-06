@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { InboxClassifyFormSchema } from "@/schemas/inbox-schema";
+import { InboxClassifyFormSchema } from "@/schemas/dashboard/inbox-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { IconDeviceFloppy, IconTrashFilled } from "@tabler/icons-react";
 
@@ -23,7 +23,6 @@ interface InboxClassifyFormProps {
   disciplines: Discipline[];
   onDiscard?: () => void;
 }
-
 
 export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormProps) {
   const form = useForm({ schema: InboxClassifyFormSchema });
@@ -89,12 +88,7 @@ export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormP
           <IconDeviceFloppy className="h-4 w-4" />
           Salvar e vincular
         </Button>
-        <Button
-          type="button"
-          variant={"destructive"}
-          onClick={onDiscard}
-          className="h-10"
-        >
+        <Button type="button" variant={"destructive"} onClick={onDiscard} className="h-10">
           <IconTrashFilled className="h-4 w-4" />
           Descartar
         </Button>

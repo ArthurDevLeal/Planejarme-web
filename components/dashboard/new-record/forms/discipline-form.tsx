@@ -2,8 +2,8 @@
 
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { DisciplineFormSchema } from "@/schemas/discipline-form-schema";
-import type { CreateDisciplineInput } from "@/schemas/discipline-schema";
+import type { CreateDisciplineInput } from "@/schemas/dashboard/discipline-schema";
+import { DisciplineFormSchema } from "@/schemas/dashboard/forms/discipline-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
 import { WeekdayPicker } from "../controls";

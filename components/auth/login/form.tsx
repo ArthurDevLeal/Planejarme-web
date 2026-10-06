@@ -3,7 +3,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useSignIn } from "@/hooks/use-auth";
-import { LoginFormSchema } from "@/schemas/login-form-schema";
+import { LoginFormSchema } from "@/schemas/auth/login-form-schema";
 import { ApiException } from "@/types/api";
 
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";

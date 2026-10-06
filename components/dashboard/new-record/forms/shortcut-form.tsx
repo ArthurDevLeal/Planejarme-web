@@ -2,8 +2,8 @@
 
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { ShortcutFormSchema } from "@/schemas/dashboard/forms/shortcut-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
-import { ShortcutFormSchema } from "@/schemas/shortcut-form-schema";
 import { pillClass } from "../config";
 import { NewRecordField } from "../field";
 import { NewRecordShell } from "../shell";

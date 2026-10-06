@@ -9,7 +9,7 @@ import {
   updateNotificationSchema,
   type CreateNotificationInput,
   type UpdateNotificationInput,
-} from "@/schemas/notification-schema";
+} from "@/schemas/dashboard/notification-schema";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import * as v from "valibot";

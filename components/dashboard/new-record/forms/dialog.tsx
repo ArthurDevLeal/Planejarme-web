@@ -23,11 +23,14 @@ import { DisciplineForm } from "./discipline-form";
 import { MaterialForm } from "./material-form";
 import { AbsenceForm } from "./absence-form";
 import { ShortcutForm } from "./shortcut-form";
+import { CalendarForm, type CalendarFormExtras } from "./calendar-form";
 
 type NewRecordFormProps = {
   disciplines: DisciplineOption[];
   onClose: () => void;
   onBack?: () => void;
+  /** Usado apenas pelo formulário `calendar`. */
+  calendar?: CalendarFormExtras;
 };
 
 type NewRecordContentBaseProps = {
@@ -47,6 +50,7 @@ type NewRecordPickerContentProps = NewRecordContentBaseProps & {
 type NewRecordSingleFormContentProps = NewRecordContentBaseProps & {
   mode: "single-form";
   type: SingleRecordType;
+  calendar?: CalendarFormExtras;
 };
 
 const forms = {
@@ -56,6 +60,7 @@ const forms = {
   material: MaterialForm,
   absence: AbsenceForm,
   shortcut: ShortcutForm,
+  calendar: CalendarForm,
 } satisfies Record<SingleRecordType, ComponentType<NewRecordFormProps>>;
 
 const fade = { opacity: 0, transition: { duration: 0.15 } };
@@ -100,6 +105,7 @@ export function NewRecordContent(props: NewRecordPickerContentProps | NewRecordS
   const selected = isSingleForm ? props.type : props.selected;
   const onBack = isSingleForm ? undefined : props.onBack;
   const onSelect = isSingleForm ? undefined : props.onSelect;
+  const calendar = isSingleForm ? props.calendar : undefined;
   const ActiveForm = selected ? forms[selected] : null;
 
   const [height, setHeight] = useState<number | "auto">("auto");
@@ -113,7 +119,7 @@ export function NewRecordContent(props: NewRecordPickerContentProps | NewRecordS
   }, []);
 
   return (
-    <DialogContent className="min-w-lg">
+    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{props.title ?? "Novo registro"}</DialogTitle>
         <DialogDescription>
@@ -126,7 +132,13 @@ export function NewRecordContent(props: NewRecordPickerContentProps | NewRecordS
           <AnimatePresence mode="popLayout" initial={false}>
             {ActiveForm ? (
               <motion.div key="form" exit={fade}>
-                <ActiveForm disciplines={disciplines} onClose={onClose} onBack={onBack} />
+                <ActiveForm
+                  key={calendar ? `${selected}-${calendar.defaults?.kind}-${calendar.defaults?.date}-${calendar.defaults?.time}` : selected}
+                  disciplines={disciplines}
+                  onClose={onClose}
+                  onBack={onBack}
+                  calendar={calendar}
+                />
               </motion.div>
             ) : onSelect ? (
               <motion.div key="picker" exit={fade}>

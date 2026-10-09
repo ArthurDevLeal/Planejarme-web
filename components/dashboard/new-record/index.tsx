@@ -7,11 +7,13 @@ import { MaterialForm } from "./forms/material-form";
 import { AbsenceForm } from "./forms/absence-form";
 import { ShortcutForm } from "./forms/shortcut-form";
 import { TaskForm } from "./forms/task-form";
+import { CalendarForm } from "./forms/calendar-form";
 import { NewRecordPicker } from "./picker";
 import { NewRecordShell } from "./shell";
 import { NewRecordSingleFormDialog } from "./single-form-dialog";
 
 export type { DisciplineOption } from "./types";
+export type { CalendarFormExtras } from "./forms/calendar-form";
 export type { RecordType, SingleRecordType } from "./config";
 
 export const NewRecord = {
@@ -30,5 +32,6 @@ export const NewRecord = {
     Material: MaterialForm,
     Absence: AbsenceForm,
     Shortcut: ShortcutForm,
+    Calendar: CalendarForm,
   },
 };

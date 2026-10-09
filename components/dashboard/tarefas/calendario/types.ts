@@ -1,0 +1,36 @@
+export type EventKind = "class" | "evaluation" | "task";
+export type TaskStatus = "pending" | "done" | "late";
+export type CalendarView = "month" | "week" | "list";
+export type RiskLevel = "ok" | "warning" | "critical";
+
+export interface CalendarEvent {
+  id: string;
+  kind: EventKind;
+  title: string;
+  subject: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** HH:mm */
+  time: string;
+  room?: string;
+  professor?: string;
+  // Evaluation
+  content?: string;
+  weight?: number;
+  grade?: number | null;
+  targetAverage?: number;
+  // Task
+  status?: TaskStatus;
+  priority?: "Alta" | "Média" | "Baixa";
+  attachment?: { label: string; href: string };
+}
+
+export interface AbsenceCount {
+  used: number;
+  max: number;
+}
+
+export interface SubjectMeta {
+  name: string;
+  whatsappHref?: string;
+}

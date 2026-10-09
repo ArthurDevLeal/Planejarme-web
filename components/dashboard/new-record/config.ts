@@ -5,6 +5,7 @@ import {
   IconListCheckFilled,
   IconNotes,
   IconSchoolFilled,
+  IconCalendarEvent
 } from "@tabler/icons-react";
 
 export const records = [
@@ -24,6 +25,7 @@ export const singleRecordDetails = {
   material: records[3],
   absence: { id: "absence", label: "Falta", Icon: IconCalendarPlus, submitLabel: "Registrar falta" },
   shortcut: { id: "shortcut", label: "Atalho", Icon: IconLink, submitLabel: "Adicionar atalho" },
+  calendar: { id: "calendar", label: "Evento", Icon: IconCalendarEvent, submitLabel: "Adicionar ao calendário" },
 } as const;
 
 export type SingleRecordType = keyof typeof singleRecordDetails;

@@ -1,15 +1,25 @@
+import type { AsyncCardProps } from "../../card-state";
+import { BoardColumnSkeleton } from "../../skeletons/tasks";
 import { Dashboard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { IconPlus } from "@tabler/icons-react";
 import type { BoardColumn } from "./board-data";
 
-interface BoardColumnProps {
+interface BoardColumnProps extends AsyncCardProps {
   column: BoardColumn;
 }
 
-export function BoardColumnView({ column }: BoardColumnProps) {
+export function BoardColumnView({ column, ...state }: BoardColumnProps) {
   return (
-    <Dashboard.Card role="region" className="min-h-80 min-w-100 " aria-labelledby={`column-${column.id}`}>
+    <Dashboard.Card
+      role="region"
+      className="min-h-80 min-w-0 w-full "
+      aria-label={column.title}
+      aria-labelledby={`column-${column.id}`}
+      {...state}
+      requestKey="tasks-board"
+      skeleton={<BoardColumnSkeleton column={column} />}
+    >
       <Dashboard.Card.Header className="flex-row items-center justify-between gap-2">
         <Dashboard.Card.Title id={`column-${column.id}`}>
           {column.title} ({column.tasks.length})

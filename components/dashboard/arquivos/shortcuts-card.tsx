@@ -1,8 +1,14 @@
+import type { AsyncCardProps } from "../card-state";
+import { ShortcutsSkeleton } from "../skeletons/files";
 import { Dashboard } from "@/components/dashboard";
 
-export function ShortcutsCard() {
+export function ShortcutsCard(state: AsyncCardProps) {
   return (
-    <Dashboard.Card>
+    <Dashboard.Card
+      {...state}
+      requestKey="shortcuts"
+      skeleton={<ShortcutsSkeleton />}
+    >
       <Dashboard.Card.Header>
         <Dashboard.Card.Title>Seus atalhos</Dashboard.Card.Title>
         <Dashboard.Card.Description>

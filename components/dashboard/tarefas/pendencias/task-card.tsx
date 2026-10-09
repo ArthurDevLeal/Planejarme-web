@@ -1,15 +1,23 @@
+import type { AsyncCardProps } from "../../card-state";
+import { BoardTaskSkeleton } from "../../skeletons/tasks";
 import { Badge } from "@/components/ui/badge";
 import { IconCalendar, IconPaperclip } from "@tabler/icons-react";
 import { Dashboard } from "../..";
 import type { BoardTask } from "./board-data";
 
-interface TaskCardProps {
+interface TaskCardProps extends AsyncCardProps {
   task: BoardTask;
 }
 
-export function TaskCard({ task }: TaskCardProps) {
+export function TaskCard({ task, ...state }: TaskCardProps) {
   return (
-    <Dashboard.Card role="article" className="bg-primary text-primary-foreground">
+    <Dashboard.Card
+      role="article"
+      className="bg-primary text-primary-foreground"
+      {...state}
+      requestKey="tasks-board"
+      skeleton={<BoardTaskSkeleton task={task} />}
+    >
       <Dashboard.Card.Header>
         <Dashboard.Card.Title>{task.title}</Dashboard.Card.Title>
         <Dashboard.Card.Description className="text-primary-foreground/80">
@@ -32,7 +40,9 @@ export function TaskCard({ task }: TaskCardProps) {
         ) : null}
         <div className="flex items-start justify-between gap-3 ">
           <Badge variant={"outline"}>{task.priority}</Badge>
-          <span className="text-xs font-medium text-primary-foreground/80">{task.discipline}</span>
+          <span className="text-xs font-medium text-primary-foreground/80">
+            {task.discipline}
+          </span>
         </div>
       </Dashboard.Card.Footer>
     </Dashboard.Card>

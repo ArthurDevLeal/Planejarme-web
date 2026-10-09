@@ -1,3 +1,5 @@
+import type { AsyncCardProps } from "../card-state";
+import { AssignmentsSkeleton } from "../skeletons/overview";
 import { Dashboard } from "@/components/dashboard";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -14,21 +16,31 @@ export interface AssignmentGroup {
   items: Assignment[];
 }
 
-interface AssignmentsCardProps {
+interface AssignmentsCardProps extends AsyncCardProps {
   groups: AssignmentGroup[];
   onToggle?: (assignmentId: string) => void;
 }
 
-export function AssignmentsCard({ groups, onToggle }: AssignmentsCardProps) {
+export function AssignmentsCard({
+  groups,
+  onToggle,
+  ...state
+}: AssignmentsCardProps) {
   return (
-    <Dashboard.Card>
+    <Dashboard.Card
+      {...state}
+      requestKey="assignments"
+      skeleton={<AssignmentsSkeleton groups={groups} />}
+    >
       <Dashboard.Card.Title>Entregas e avaliações</Dashboard.Card.Title>
 
-      <Dashboard.Card.Content className="flex gap-6 overflow-x-auto w-full pb-2">
+      <Dashboard.Card.Content className="grid grid-cols-1 gap-5 @lg/card:grid-cols-2">
         {groups.map((group) => (
-          <div key={group.id} className="flex flex-col gap-4 min-w-70 shrink-0">
-            <p className="text-sm font-semibold text-destructive">Até {group.dueDate}</p>
-            <div className="flex flex-col gap-3">
+          <div key={group.id} className="flex min-w-0 flex-col gap-5">
+            <p className="text-sm font-semibold text-destructive">
+              Até {group.dueDate}
+            </p>
+            <div className="flex flex-col gap-5">
               {group.items.map((item) => (
                 <div key={item.id} className="flex items-center gap-2">
                   <Checkbox
@@ -38,7 +50,9 @@ export function AssignmentsCard({ groups, onToggle }: AssignmentsCardProps) {
                   />
                   <div>
                     <p className="font-medium">{item.title}</p>
-                    <p className="text-muted-foreground text-xs">{item.detail}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {item.detail}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -47,7 +61,9 @@ export function AssignmentsCard({ groups, onToggle }: AssignmentsCardProps) {
         ))}
       </Dashboard.Card.Content>
 
-      <Dashboard.Card.Footer>Clique para verificar todas as avaliações</Dashboard.Card.Footer>
+      <Dashboard.Card.Footer>
+        Clique para verificar todas as avaliações
+      </Dashboard.Card.Footer>
     </Dashboard.Card>
   );
 }

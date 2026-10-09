@@ -1,3 +1,5 @@
+import type { AsyncCardProps } from "../card-state";
+import { TodayInboxSkeleton } from "../skeletons/overview";
 import { Dashboard } from "@/components/dashboard";
 import { IconFilesFilled } from "@tabler/icons-react";
 
@@ -6,13 +8,18 @@ export interface InboxFile {
   name: string;
 }
 
-interface InboxCardProps {
+interface InboxCardProps extends AsyncCardProps {
   files: InboxFile[];
 }
 
-export function InboxCard({ files }: InboxCardProps) {
+export function InboxCard({ files, ...state }: InboxCardProps) {
   return (
-    <Dashboard.Card className="w-fit">
+    <Dashboard.Card
+      className="w-full"
+      {...state}
+      requestKey="today-inbox"
+      skeleton={<TodayInboxSkeleton files={files} />}
+    >
       <Dashboard.Card.Header>
         <Dashboard.Card.Title>Caixa de entrada</Dashboard.Card.Title>
         <Dashboard.Card.Description>
@@ -24,7 +31,9 @@ export function InboxCard({ files }: InboxCardProps) {
         {files.map((file) => (
           <div key={file.id} className="flex gap-1 items-center">
             <IconFilesFilled className="text-destructive" />
-            <p className="text-muted-foreground font-medium text-sm">{file.name}</p>
+            <p className="text-muted-foreground font-medium text-sm">
+              {file.name}
+            </p>
           </div>
         ))}
       </Dashboard.Card.Content>

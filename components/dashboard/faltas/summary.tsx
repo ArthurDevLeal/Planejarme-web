@@ -1,10 +1,16 @@
-import { IconAlertOctagon, IconAlertTriangleFilled, IconChecks } from "@tabler/icons-react";
+import type { AsyncCardProps } from "../card-state";
+import {
+  IconAlertOctagon,
+  IconAlertTriangleFilled,
+  IconChecks,
+} from "@tabler/icons-react";
 import { SummaryCard } from "./summary-card";
 
-export function FaltasSummary() {
+export function FaltasSummary(state: AsyncCardProps) {
   return (
-    <div className="flex flex-wrap items-center gap-5">
+    <div className="card-grid gap-5">
       <SummaryCard
+        {...state}
         count={4}
         label="disciplinas"
         status="Frequência em dia"
@@ -13,6 +19,7 @@ export function FaltasSummary() {
         statusClassName="text-affirmative"
       />
       <SummaryCard
+        {...state}
         count={4}
         label="disciplinas"
         status="Frequência em atenção"
@@ -21,6 +28,7 @@ export function FaltasSummary() {
         statusClassName="text-orange-400"
       />
       <SummaryCard
+        {...state}
         count={4}
         label="disciplinas"
         status="Frequência em risco"

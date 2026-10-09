@@ -1,80 +1,77 @@
 "use client";
-
-import { apiClient } from "@/api/client";
-import { invalidateResource } from "@/api/invalidate";
+import { tasksApi } from "@/api/resources";
 import { routes } from "@/api/routes";
-import {
-  createTaskSchema,
-  taskSchema,
-  updateTaskSchema,
-  type CreateTaskInput,
-  type UpdateTaskInput,
-} from "@/schemas/dashboard/task-schema";
-import useSWR from "swr";
-import useSWRMutation from "swr/mutation";
-import * as v from "valibot";
+import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
-const listSchema = v.array(taskSchema);
-function useTaskList(path: string | null) {
-  const { data, error, isLoading, isValidating, mutate } = useSWR(path, (key: string) =>
-    apiClient(key).then((value) => v.parse(listSchema, value)),
-  );
-  return { tasks: data, error, isLoading, isValidating, refetch: mutate };
+export function useTasks(id: string | null | undefined) {
+  const key = id?.trim() ? routes.tasks.byUser(id) : null;
+  const { data, ...state } = useApiQuery(key, tasksApi.list);
+  return { tasks: data, ...state };
 }
-export function useTasks(userId: string | undefined) {
-  return useTaskList(userId ? routes.tasks.byUser(userId) : null);
+
+export function usePendingTasks(id: string | null | undefined) {
+  const key = id?.trim() ? routes.tasks.pendingByUser(id) : null;
+  const { data, ...state } = useApiQuery(key, tasksApi.list);
+  return { tasks: data, ...state };
 }
-export function usePendingTasks(userId: string | undefined) {
-  return useTaskList(userId ? routes.tasks.pendingByUser(userId) : null);
+
+export function useTask(id: string | null | undefined) {
+  const key = id?.trim() ? routes.tasks.byId(id) : null;
+  const { data, ...state } = useApiQuery(key, tasksApi.get);
+  return { task: data, ...state };
 }
-export function useTask(taskId: string | undefined) {
-  const key = taskId ? routes.tasks.byId(taskId) : null;
-  const { data, error, isLoading, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(taskSchema, value)),
-  );
-  return { task: data, error, isLoading, refetch: mutate };
-}
+
 export function useCreateTask() {
-  const { trigger, isMutating, error, data } = useSWRMutation(
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.tasks.collection,
-    async (path: string, { arg }: { arg: CreateTaskInput }) => {
-      const value = await apiClient(path, {
-        method: "POST",
-        body: JSON.stringify(v.parse(createTaskSchema, arg)),
-      });
-      return v.parse(taskSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/tasks") },
+    tasksApi.create,
+    "tasks",
   );
-  return { createTask: trigger, createdTask: data, error, isCreating: isMutating };
+  return {
+    createTask: trigger,
+    isCreating: isMutating,
+    error,
+    reset,
+    createdTask: data,
+  };
 }
-export function useUpdateTask(taskId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.tasks.byId(taskId),
-    async (path: string, { arg }: { arg: UpdateTaskInput }) => {
-      const value = await apiClient(path, {
-        method: "PUT",
-        body: JSON.stringify(v.parse(updateTaskSchema, arg)),
-      });
-      return v.parse(taskSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/tasks") },
+
+export function useUpdateTask(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.tasks.byId(id),
+    (input: Parameters<typeof tasksApi.update>[1]) =>
+      tasksApi.update(id, input),
+    "tasks",
   );
-  return { updateTask: trigger, updatedTask: data, error, isUpdating: isMutating };
+  return {
+    updateTask: trigger,
+    isUpdating: isMutating,
+    error,
+    reset,
+    updatedTask: data,
+  };
 }
-export function useCompleteTask(taskId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.tasks.complete(taskId),
-    (path: string) => apiClient(path, { method: "PATCH" }).then((value) => v.parse(taskSchema, value)),
-    { onSuccess: () => invalidateResource("/tasks") },
+
+export function useDeleteTask(id: string) {
+  const { trigger, isMutating, error, reset } = useApiMutation(
+    routes.tasks.byId(id),
+    () => tasksApi.remove(id),
+    "tasks",
   );
-  return { completeTask: trigger, completedTask: data, error, isCompleting: isMutating };
+  return { deleteTask: trigger, isDeleting: isMutating, error, reset };
 }
-export function useDeleteTask(taskId: string) {
-  const { trigger, isMutating, error } = useSWRMutation(
-    routes.tasks.byId(taskId),
-    (path: string) => apiClient<null>(path, { method: "DELETE" }),
-    { onSuccess: () => invalidateResource("/tasks") },
+
+export function useCompleteTask(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.tasks.byId(id),
+    () => tasksApi.complete(id),
+    "tasks",
   );
-  return { deleteTask: trigger, error, isDeleting: isMutating };
+  return {
+    completeTask: trigger,
+    completedTask: data,
+    error,
+    isCompleting: isMutating,
+    reset,
+  };
 }

@@ -1,67 +1,56 @@
 "use client";
-
-import { apiClient } from "@/api/client";
-import { invalidateResource } from "@/api/invalidate";
+import { disciplinesApi } from "@/api/resources";
 import { routes } from "@/api/routes";
-import {
-  createDisciplineSchema,
-  disciplineSchema,
-  updateDisciplineSchema,
-  type CreateDisciplineInput,
-  type UpdateDisciplineInput,
-} from "@/schemas/dashboard/discipline-schema";
-import useSWR from "swr";
-import useSWRMutation from "swr/mutation";
-import * as v from "valibot";
+import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
-const listSchema = v.array(disciplineSchema);
-const fetchDisciplines = (path: string) => apiClient(path).then((data) => v.parse(listSchema, data));
-
-export function useDisciplines(userId: string | undefined) {
-  const key = userId ? routes.disciplines.byUser(userId) : null;
-  const { data, error, isLoading, isValidating, mutate } = useSWR(key, fetchDisciplines);
-  return { disciplines: data, error, isLoading, isValidating, refetch: mutate };
+export function useDisciplines(id: string | null | undefined) {
+  const key = id?.trim() ? routes.disciplines.byUser(id) : null;
+  const { data, ...state } = useApiQuery(key, disciplinesApi.list);
+  return { disciplines: data, ...state };
 }
 
-export function useDiscipline(disciplineId: string | undefined) {
-  const key = disciplineId ? routes.disciplines.byId(disciplineId) : null;
-  const { data, error, isLoading, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(disciplineSchema, value)),
-  );
-  return { discipline: data, error, isLoading, refetch: mutate };
+export function useDiscipline(id: string | null | undefined) {
+  const key = id?.trim() ? routes.disciplines.byId(id) : null;
+  const { data, ...state } = useApiQuery(key, disciplinesApi.get);
+  return { discipline: data, ...state };
 }
 
 export function useCreateDiscipline() {
-  const { trigger, isMutating, error, data } = useSWRMutation(
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.disciplines.collection,
-    async (path: string, { arg }: { arg: CreateDisciplineInput }) => {
-      const payload = v.parse(createDisciplineSchema, arg);
-      const value = await apiClient(path, { method: "POST", body: JSON.stringify(payload) });
-      return v.parse(disciplineSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/disciplines") },
+    disciplinesApi.create,
+    "disciplines",
   );
-  return { createDiscipline: trigger, createdDiscipline: data, error, isCreating: isMutating };
+  return {
+    createDiscipline: trigger,
+    isCreating: isMutating,
+    error,
+    reset,
+    createdDiscipline: data,
+  };
 }
 
-export function useUpdateDiscipline(disciplineId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.disciplines.byId(disciplineId),
-    async (path: string, { arg }: { arg: UpdateDisciplineInput }) => {
-      const payload = v.parse(updateDisciplineSchema, arg);
-      const value = await apiClient(path, { method: "PUT", body: JSON.stringify(payload) });
-      return v.parse(disciplineSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/disciplines") },
+export function useUpdateDiscipline(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.disciplines.byId(id),
+    (input: Parameters<typeof disciplinesApi.update>[1]) =>
+      disciplinesApi.update(id, input),
+    "disciplines",
   );
-  return { updateDiscipline: trigger, updatedDiscipline: data, error, isUpdating: isMutating };
+  return {
+    updateDiscipline: trigger,
+    isUpdating: isMutating,
+    error,
+    reset,
+    updatedDiscipline: data,
+  };
 }
 
-export function useDeleteDiscipline(disciplineId: string) {
-  const { trigger, isMutating, error } = useSWRMutation(
-    routes.disciplines.byId(disciplineId),
-    (path: string) => apiClient<null>(path, { method: "DELETE" }),
-    { onSuccess: () => invalidateResource("/disciplines") },
+export function useDeleteDiscipline(id: string) {
+  const { trigger, isMutating, error, reset } = useApiMutation(
+    routes.disciplines.byId(id),
+    () => disciplinesApi.remove(id),
+    "disciplines",
   );
-  return { deleteDiscipline: trigger, error, isDeleting: isMutating };
+  return { deleteDiscipline: trigger, isDeleting: isMutating, error, reset };
 }

@@ -1,4 +1,5 @@
-import * as v from 'valibot';
+import { serializedDateSchema } from "./shared-schema";
+import * as v from "valibot";
 
 export const createUserSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(100)),
@@ -17,8 +18,8 @@ export const updateUserSchema = v.object({
   phone: v.optional(v.string()),
   course: v.optional(v.string()),
   institution: v.optional(v.string()),
-  passingScore: v.optional(v.number()),
-  maxAbsencePct: v.optional(v.number()),
+  passingScore: v.optional(v.pipe(v.number(), v.finite())),
+  maxAbsencePct: v.optional(v.pipe(v.number(), v.finite())),
 });
 export type UpdateUserInput = v.InferOutput<typeof updateUserSchema>;
 
@@ -26,11 +27,12 @@ export const userSchema = v.object({
   id: v.string(),
   name: v.string(),
   email: v.pipe(v.string(), v.email()),
-  phone: v.nullish(v.string()),
-  course: v.nullish(v.string()),
-  institution: v.nullish(v.string()),
-  passingScore: v.nullish(v.number()),
-  maxAbsencePct: v.nullish(v.number()),
-  createdAt: v.string(),
+  phone: v.nullable(v.string()),
+  course: v.nullable(v.string()),
+  institution: v.nullable(v.string()),
+  passingScore: v.pipe(v.number(), v.finite()),
+  maxAbsencePct: v.pipe(v.number(), v.finite()),
+  createdAt: serializedDateSchema,
+  updatedAt: serializedDateSchema,
 });
 export type User = v.InferOutput<typeof userSchema>;

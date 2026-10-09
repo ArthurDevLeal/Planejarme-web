@@ -1,67 +1,56 @@
 "use client";
-
-import { apiClient } from "@/api/client";
-import { invalidateResource } from "@/api/invalidate";
+import { inboxItemsApi } from "@/api/resources";
 import { routes } from "@/api/routes";
-import {
-  createInboxItemSchema,
-  inboxItemSchema,
-  updateInboxItemSchema,
-  type CreateInboxItemInput,
-  type UpdateInboxItemInput,
-} from "@/schemas/dashboard/inbox-item-schema";
-import useSWR from "swr";
-import useSWRMutation from "swr/mutation";
-import * as v from "valibot";
+import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
-const listSchema = v.array(inboxItemSchema);
-export function useInboxItems(userId: string | undefined) {
-  const key = userId ? routes.inboxItems.byUser(userId) : null;
-  const { data, error, isLoading, isValidating, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(listSchema, value)),
-  );
-  return { inboxItems: data, error, isLoading, isValidating, refetch: mutate };
+export function useInboxItems(id: string | null | undefined) {
+  const key = id?.trim() ? routes.inboxItems.byUser(id) : null;
+  const { data, ...state } = useApiQuery(key, inboxItemsApi.list);
+  return { inboxItems: data, ...state };
 }
-export function useInboxItem(itemId: string | undefined) {
-  const key = itemId ? routes.inboxItems.byId(itemId) : null;
-  const { data, error, isLoading, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(inboxItemSchema, value)),
-  );
-  return { inboxItem: data, error, isLoading, refetch: mutate };
+
+export function useInboxItem(id: string | null | undefined) {
+  const key = id?.trim() ? routes.inboxItems.byId(id) : null;
+  const { data, ...state } = useApiQuery(key, inboxItemsApi.get);
+  return { inboxItem: data, ...state };
 }
+
 export function useCreateInboxItem() {
-  const { trigger, isMutating, error, data } = useSWRMutation(
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.inboxItems.collection,
-    async (path: string, { arg }: { arg: CreateInboxItemInput }) => {
-      const value = await apiClient(path, {
-        method: "POST",
-        body: JSON.stringify(v.parse(createInboxItemSchema, arg)),
-      });
-      return v.parse(inboxItemSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/inbox-items") },
+    inboxItemsApi.create,
+    "inboxItems",
   );
-  return { createInboxItem: trigger, createdInboxItem: data, error, isCreating: isMutating };
+  return {
+    createInboxItem: trigger,
+    isCreating: isMutating,
+    error,
+    reset,
+    createdInboxItem: data,
+  };
 }
-export function useUpdateInboxItem(itemId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.inboxItems.byId(itemId),
-    async (path: string, { arg }: { arg: UpdateInboxItemInput }) => {
-      const value = await apiClient(path, {
-        method: "PUT",
-        body: JSON.stringify(v.parse(updateInboxItemSchema, arg)),
-      });
-      return v.parse(inboxItemSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/inbox-items") },
+
+export function useUpdateInboxItem(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.inboxItems.byId(id),
+    (input: Parameters<typeof inboxItemsApi.update>[1]) =>
+      inboxItemsApi.update(id, input),
+    "inboxItems",
   );
-  return { updateInboxItem: trigger, updatedInboxItem: data, error, isUpdating: isMutating };
+  return {
+    updateInboxItem: trigger,
+    isUpdating: isMutating,
+    error,
+    reset,
+    updatedInboxItem: data,
+  };
 }
-export function useDeleteInboxItem(itemId: string) {
-  const { trigger, isMutating, error } = useSWRMutation(
-    routes.inboxItems.byId(itemId),
-    (path: string) => apiClient<null>(path, { method: "DELETE" }),
-    { onSuccess: () => invalidateResource("/inbox-items") },
+
+export function useDeleteInboxItem(id: string) {
+  const { trigger, isMutating, error, reset } = useApiMutation(
+    routes.inboxItems.byId(id),
+    () => inboxItemsApi.remove(id),
+    "inboxItems",
   );
-  return { deleteInboxItem: trigger, error, isDeleting: isMutating };
+  return { deleteInboxItem: trigger, isDeleting: isMutating, error, reset };
 }

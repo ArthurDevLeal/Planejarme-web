@@ -1,81 +1,77 @@
 "use client";
-
-import { apiClient } from "@/api/client";
-import { invalidateResource } from "@/api/invalidate";
+import { notificationsApi } from "@/api/resources";
 import { routes } from "@/api/routes";
-import {
-  createNotificationSchema,
-  notificationSchema,
-  updateNotificationSchema,
-  type CreateNotificationInput,
-  type UpdateNotificationInput,
-} from "@/schemas/dashboard/notification-schema";
-import useSWR from "swr";
-import useSWRMutation from "swr/mutation";
-import * as v from "valibot";
+import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
-const listSchema = v.array(notificationSchema);
-function useNotificationList(path: string | null) {
-  const { data, error, isLoading, isValidating, mutate } = useSWR(path, (key: string) =>
-    apiClient(key).then((value) => v.parse(listSchema, value)),
-  );
-  return { notifications: data, error, isLoading, isValidating, refetch: mutate };
+export function useNotifications(id: string | null | undefined) {
+  const key = id?.trim() ? routes.notifications.byUser(id) : null;
+  const { data, ...state } = useApiQuery(key, notificationsApi.list);
+  return { notifications: data, ...state };
 }
-export function useNotifications(userId: string | undefined) {
-  return useNotificationList(userId ? routes.notifications.byUser(userId) : null);
+
+export function useUnreadNotifications(id: string | null | undefined) {
+  const key = id?.trim() ? routes.notifications.unreadByUser(id) : null;
+  const { data, ...state } = useApiQuery(key, notificationsApi.list);
+  return { notifications: data, ...state };
 }
-export function useUnreadNotifications(userId: string | undefined) {
-  return useNotificationList(userId ? routes.notifications.unreadByUser(userId) : null);
+
+export function useNotification(id: string | null | undefined) {
+  const key = id?.trim() ? routes.notifications.byId(id) : null;
+  const { data, ...state } = useApiQuery(key, notificationsApi.get);
+  return { notification: data, ...state };
 }
-export function useNotification(notificationId: string | undefined) {
-  const key = notificationId ? routes.notifications.byId(notificationId) : null;
-  const { data, error, isLoading, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(notificationSchema, value)),
-  );
-  return { notification: data, error, isLoading, refetch: mutate };
-}
+
 export function useCreateNotification() {
-  const { trigger, isMutating, error, data } = useSWRMutation(
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.notifications.collection,
-    async (path: string, { arg }: { arg: CreateNotificationInput }) => {
-      const value = await apiClient(path, {
-        method: "POST",
-        body: JSON.stringify(v.parse(createNotificationSchema, arg)),
-      });
-      return v.parse(notificationSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/notifications") },
+    notificationsApi.create,
+    "notifications",
   );
-  return { createNotification: trigger, createdNotification: data, error, isCreating: isMutating };
+  return {
+    createNotification: trigger,
+    isCreating: isMutating,
+    error,
+    reset,
+    createdNotification: data,
+  };
 }
-export function useUpdateNotification(notificationId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.notifications.byId(notificationId),
-    async (path: string, { arg }: { arg: UpdateNotificationInput }) => {
-      const value = await apiClient(path, {
-        method: "PUT",
-        body: JSON.stringify(v.parse(updateNotificationSchema, arg)),
-      });
-      return v.parse(notificationSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/notifications") },
+
+export function useUpdateNotification(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.notifications.byId(id),
+    (input: Parameters<typeof notificationsApi.update>[1]) =>
+      notificationsApi.update(id, input),
+    "notifications",
   );
-  return { updateNotification: trigger, updatedNotification: data, error, isUpdating: isMutating };
+  return {
+    updateNotification: trigger,
+    isUpdating: isMutating,
+    error,
+    reset,
+    updatedNotification: data,
+  };
 }
-export function useMarkNotificationAsRead(notificationId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.notifications.markAsRead(notificationId),
-    (path: string) =>
-      apiClient(path, { method: "PATCH" }).then((value) => v.parse(notificationSchema, value)),
-    { onSuccess: () => invalidateResource("/notifications") },
+
+export function useDeleteNotification(id: string) {
+  const { trigger, isMutating, error, reset } = useApiMutation(
+    routes.notifications.byId(id),
+    () => notificationsApi.remove(id),
+    "notifications",
   );
-  return { markAsRead: trigger, updatedNotification: data, error, isMarkingAsRead: isMutating };
+  return { deleteNotification: trigger, isDeleting: isMutating, error, reset };
 }
-export function useDeleteNotification(notificationId: string) {
-  const { trigger, isMutating, error } = useSWRMutation(
-    routes.notifications.byId(notificationId),
-    (path: string) => apiClient<null>(path, { method: "DELETE" }),
-    { onSuccess: () => invalidateResource("/notifications") },
+
+export function useMarkNotificationAsRead(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.notifications.byId(id),
+    () => notificationsApi.markAsRead(id),
+    "notifications",
   );
-  return { deleteNotification: trigger, error, isDeleting: isMutating };
+  return {
+    markAsRead: trigger,
+    updatedNotification: data,
+    error,
+    isMarkingAsRead: isMutating,
+    reset,
+  };
 }

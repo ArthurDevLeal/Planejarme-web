@@ -1,9 +1,46 @@
-import { mutate } from "swr";
+import type { ScopedMutator } from "swr";
+import { routes } from "@/api/routes";
 
-export function invalidateUsersList() {
-  return mutate((key) => typeof key === "string" && key.startsWith("/users/"));
+export type ApiResource = Exclude<keyof typeof routes, "auth">;
+const dependencies: Record<ApiResource, ApiResource[]> = {
+  users: [
+    "users",
+    "disciplines",
+    "tasks",
+    "evaluations",
+    "schedules",
+    "materials",
+    "inboxItems",
+    "notifications",
+  ],
+  disciplines: [
+    "disciplines",
+    "evaluations",
+    "schedules",
+    "materials",
+    "tasks",
+  ],
+  evaluations: ["evaluations", "disciplines"],
+  schedules: ["schedules", "disciplines"],
+  materials: ["materials", "disciplines"],
+  tasks: ["tasks"],
+  inboxItems: ["inboxItems"],
+  notifications: ["notifications"],
+};
+
+export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {
+  if (typeof key !== "string") return false;
+  if (/^\/users\/[^/]+\/dashboard$/.test(key)) return true;
+  return dependencies[resource].some((name) => {
+    const path = routes[name].collection;
+    return key === path || key.startsWith(`${path}/`);
+  });
 }
 
-export function invalidateResource(path: string) {
-  return mutate((key) => typeof key === "string" && key.startsWith(path));
+export async function invalidateResource(
+  resource: ApiResource,
+  mutate: ScopedMutator,
+) {
+  // Uma falha de revalidação pertence à consulta; a gravação já foi concluída.
+  await Promise.allSettled([mutate((key) => affectedCacheKey(resource, key))]);
 }

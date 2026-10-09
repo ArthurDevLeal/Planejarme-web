@@ -1,76 +1,62 @@
 "use client";
-
-import { apiClient } from "@/api/client";
-import { invalidateResource } from "@/api/invalidate";
+import { evaluationsApi } from "@/api/resources";
 import { routes } from "@/api/routes";
-import {
-  createEvaluationSchema,
-  evaluationSchema,
-  evaluationSummarySchema,
-  updateEvaluationSchema,
-  type CreateEvaluationInput,
-  type UpdateEvaluationInput,
-} from "@/schemas/dashboard/evaluation-schema";
-import useSWR from "swr";
-import useSWRMutation from "swr/mutation";
-import * as v from "valibot";
+import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
-const listSchema = v.array(evaluationSchema);
-export function useEvaluations(disciplineId: string | undefined) {
-  const key = disciplineId ? routes.evaluations.byDiscipline(disciplineId) : null;
-  const { data, error, isLoading, isValidating, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(listSchema, value)),
-  );
-  return { evaluations: data, error, isLoading, isValidating, refetch: mutate };
+export function useEvaluations(id: string | null | undefined) {
+  const key = id?.trim() ? routes.evaluations.byDiscipline(id) : null;
+  const { data, ...state } = useApiQuery(key, evaluationsApi.list);
+  return { evaluations: data, ...state };
 }
 
-export function useEvaluationSummary(disciplineId: string | undefined) {
-  const key = disciplineId ? routes.evaluations.summary(disciplineId) : null;
-  const { data, error, isLoading, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(evaluationSummarySchema, value)),
-  );
-  return { summary: data, error, isLoading, refetch: mutate };
+export function useEvaluationSummary(id: string | null | undefined) {
+  const key = id?.trim() ? routes.evaluations.summary(id) : null;
+  const { data, ...state } = useApiQuery(key, evaluationsApi.summary);
+  return { summary: data, ...state };
 }
 
-export function useEvaluation(evaluationId: string | undefined) {
-  const key = evaluationId ? routes.evaluations.byId(evaluationId) : null;
-  const { data, error, isLoading, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(evaluationSchema, value)),
-  );
-  return { evaluation: data, error, isLoading, refetch: mutate };
+export function useEvaluation(id: string | null | undefined) {
+  const key = id?.trim() ? routes.evaluations.byId(id) : null;
+  const { data, ...state } = useApiQuery(key, evaluationsApi.get);
+  return { evaluation: data, ...state };
 }
 
 export function useCreateEvaluation() {
-  const { trigger, isMutating, error, data } = useSWRMutation(
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.evaluations.collection,
-    async (path: string, { arg }: { arg: CreateEvaluationInput }) => {
-      const payload = v.parse(createEvaluationSchema, arg);
-      const value = await apiClient(path, { method: "POST", body: JSON.stringify(payload) });
-      return v.parse(evaluationSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/evaluations") },
+    evaluationsApi.create,
+    "evaluations",
   );
-  return { createEvaluation: trigger, createdEvaluation: data, error, isCreating: isMutating };
+  return {
+    createEvaluation: trigger,
+    isCreating: isMutating,
+    error,
+    reset,
+    createdEvaluation: data,
+  };
 }
 
-export function useUpdateEvaluation(evaluationId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.evaluations.byId(evaluationId),
-    async (path: string, { arg }: { arg: UpdateEvaluationInput }) => {
-      const payload = v.parse(updateEvaluationSchema, arg);
-      const value = await apiClient(path, { method: "PUT", body: JSON.stringify(payload) });
-      return v.parse(evaluationSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/evaluations") },
+export function useUpdateEvaluation(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.evaluations.byId(id),
+    (input: Parameters<typeof evaluationsApi.update>[1]) =>
+      evaluationsApi.update(id, input),
+    "evaluations",
   );
-  return { updateEvaluation: trigger, updatedEvaluation: data, error, isUpdating: isMutating };
+  return {
+    updateEvaluation: trigger,
+    isUpdating: isMutating,
+    error,
+    reset,
+    updatedEvaluation: data,
+  };
 }
 
-export function useDeleteEvaluation(evaluationId: string) {
-  const { trigger, isMutating, error } = useSWRMutation(
-    routes.evaluations.byId(evaluationId),
-    (path: string) => apiClient<null>(path, { method: "DELETE" }),
-    { onSuccess: () => invalidateResource("/evaluations") },
+export function useDeleteEvaluation(id: string) {
+  const { trigger, isMutating, error, reset } = useApiMutation(
+    routes.evaluations.byId(id),
+    () => evaluationsApi.remove(id),
+    "evaluations",
   );
-  return { deleteEvaluation: trigger, error, isDeleting: isMutating };
+  return { deleteEvaluation: trigger, isDeleting: isMutating, error, reset };
 }

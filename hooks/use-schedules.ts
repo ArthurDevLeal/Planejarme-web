@@ -1,72 +1,62 @@
 "use client";
-
-import { apiClient } from "@/api/client";
-import { invalidateResource } from "@/api/invalidate";
+import { schedulesApi } from "@/api/resources";
 import { routes } from "@/api/routes";
-import {
-  createScheduleSchema,
-  scheduleSchema,
-  updateScheduleSchema,
-  type CreateScheduleInput,
-  type UpdateScheduleInput,
-} from "@/schemas/dashboard/schedule-schema";
-import useSWR from "swr";
-import useSWRMutation from "swr/mutation";
-import * as v from "valibot";
+import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
-const listSchema = v.array(scheduleSchema);
-function useScheduleList(path: string | null) {
-  const { data, error, isLoading, isValidating, mutate } = useSWR(path, (key: string) =>
-    apiClient(key).then((value) => v.parse(listSchema, value)),
-  );
-  return { schedules: data, error, isLoading, isValidating, refetch: mutate };
+export function useSchedulesByUser(id: string | null | undefined) {
+  const key = id?.trim() ? routes.schedules.byUser(id) : null;
+  const { data, ...state } = useApiQuery(key, schedulesApi.list);
+  return { schedules: data, ...state };
 }
-export function useSchedulesByUser(userId: string | undefined) {
-  return useScheduleList(userId ? routes.schedules.byUser(userId) : null);
+
+export function useSchedulesByDiscipline(id: string | null | undefined) {
+  const key = id?.trim() ? routes.schedules.byDiscipline(id) : null;
+  const { data, ...state } = useApiQuery(key, schedulesApi.list);
+  return { schedules: data, ...state };
 }
-export function useSchedulesByDiscipline(disciplineId: string | undefined) {
-  return useScheduleList(disciplineId ? routes.schedules.byDiscipline(disciplineId) : null);
+
+export function useSchedule(id: string | null | undefined) {
+  const key = id?.trim() ? routes.schedules.byId(id) : null;
+  const { data, ...state } = useApiQuery(key, schedulesApi.get);
+  return { schedule: data, ...state };
 }
-export function useSchedule(scheduleId: string | undefined) {
-  const key = scheduleId ? routes.schedules.byId(scheduleId) : null;
-  const { data, error, isLoading, mutate } = useSWR(key, (path: string) =>
-    apiClient(path).then((value) => v.parse(scheduleSchema, value)),
-  );
-  return { schedule: data, error, isLoading, refetch: mutate };
-}
+
 export function useCreateSchedule() {
-  const { trigger, isMutating, error, data } = useSWRMutation(
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.schedules.collection,
-    async (path: string, { arg }: { arg: CreateScheduleInput }) => {
-      const value = await apiClient(path, {
-        method: "POST",
-        body: JSON.stringify(v.parse(createScheduleSchema, arg)),
-      });
-      return v.parse(scheduleSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/schedules") },
+    schedulesApi.create,
+    "schedules",
   );
-  return { createSchedule: trigger, createdSchedule: data, error, isCreating: isMutating };
+  return {
+    createSchedule: trigger,
+    isCreating: isMutating,
+    error,
+    reset,
+    createdSchedule: data,
+  };
 }
-export function useUpdateSchedule(scheduleId: string) {
-  const { trigger, isMutating, error, data } = useSWRMutation(
-    routes.schedules.byId(scheduleId),
-    async (path: string, { arg }: { arg: UpdateScheduleInput }) => {
-      const value = await apiClient(path, {
-        method: "PUT",
-        body: JSON.stringify(v.parse(updateScheduleSchema, arg)),
-      });
-      return v.parse(scheduleSchema, value);
-    },
-    { onSuccess: () => invalidateResource("/schedules") },
+
+export function useUpdateSchedule(id: string) {
+  const { trigger, isMutating, error, data, reset } = useApiMutation(
+    routes.schedules.byId(id),
+    (input: Parameters<typeof schedulesApi.update>[1]) =>
+      schedulesApi.update(id, input),
+    "schedules",
   );
-  return { updateSchedule: trigger, updatedSchedule: data, error, isUpdating: isMutating };
+  return {
+    updateSchedule: trigger,
+    isUpdating: isMutating,
+    error,
+    reset,
+    updatedSchedule: data,
+  };
 }
-export function useDeleteSchedule(scheduleId: string) {
-  const { trigger, isMutating, error } = useSWRMutation(
-    routes.schedules.byId(scheduleId),
-    (path: string) => apiClient<null>(path, { method: "DELETE" }),
-    { onSuccess: () => invalidateResource("/schedules") },
+
+export function useDeleteSchedule(id: string) {
+  const { trigger, isMutating, error, reset } = useApiMutation(
+    routes.schedules.byId(id),
+    () => schedulesApi.remove(id),
+    "schedules",
   );
-  return { deleteSchedule: trigger, error, isDeleting: isMutating };
+  return { deleteSchedule: trigger, isDeleting: isMutating, error, reset };
 }

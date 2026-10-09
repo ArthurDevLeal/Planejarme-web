@@ -1,4 +1,5 @@
-import * as v from 'valibot';
+import { serializedDateSchema } from "./shared-schema";
+import * as v from "valibot";
 
 export const createInboxItemSchema = v.object({
   title: v.optional(v.pipe(v.string(), v.maxLength(200))),
@@ -9,16 +10,18 @@ export const createInboxItemSchema = v.object({
 });
 export type CreateInboxItemInput = v.InferOutput<typeof createInboxItemSchema>;
 
-export const updateInboxItemSchema = v.partial(v.omit(createInboxItemSchema, ['userId']));
+export const updateInboxItemSchema = v.partial(
+  v.omit(createInboxItemSchema, ["userId"]),
+);
 export type UpdateInboxItemInput = v.InferOutput<typeof updateInboxItemSchema>;
 
 export const inboxItemSchema = v.object({
   id: v.string(),
-  title: v.nullish(v.string()),
+  title: v.nullable(v.string()),
   content: v.string(),
   type: v.string(),
-  fileUrl: v.nullish(v.string()),
+  fileUrl: v.nullable(v.string()),
   userId: v.string(),
-  createdAt: v.string(),
+  createdAt: serializedDateSchema,
 });
 export type InboxItem = v.InferOutput<typeof inboxItemSchema>;

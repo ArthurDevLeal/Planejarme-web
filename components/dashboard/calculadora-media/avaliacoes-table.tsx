@@ -1,62 +1,40 @@
 "use client";
 
 import * as React from "react";
+import {
+  dadosIniciais,
+  type Avaliacao,
+  type StatusAvaliacao,
+} from "./table-data";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { IconPlusFilled, IconTrashFilled } from "@tabler/icons-react";
-
-type StatusAvaliacao = "confirmada" | "pendente" | "simulada";
-
-interface Avaliacao {
-  id: string;
-  nome: string;
-  peso: number; // em pontos, ex: 4.0
-  pesoPercent: number; // em %, ex: 40
-  nota: number;
-  status: StatusAvaliacao;
-}
 
 const statusMap: Record<
   StatusAvaliacao,
-  { label: string; variant: "default" | "secondary" | "outline" | "destructive" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "outline" | "destructive";
+  }
 > = {
   confirmada: { label: "Confirmada", variant: "default" },
   pendente: { label: "Pendente", variant: "secondary" },
   simulada: { label: "Simulada", variant: "outline" },
 };
 
-const dadosIniciais: Avaliacao[] = [
-  {
-    id: "1",
-    nome: "Prova 1 (P1)",
-    peso: 4.0,
-    pesoPercent: 40,
-    nota: 8.0,
-    status: "confirmada",
-  },
-  {
-    id: "2",
-    nome: "Prova 2 (P2)",
-    peso: 3.0,
-    pesoPercent: 30,
-    nota: 7.5,
-    status: "pendente",
-  },
-  {
-    id: "3",
-    nome: "Trabalho Final",
-    peso: 3.0,
-    pesoPercent: 30,
-    nota: 0,
-    status: "simulada",
-  },
-];
-
 export function AvaliacoesTable() {
-  const [avaliacoes, setAvaliacoes] = React.useState<Avaliacao[]>(dadosIniciais);
+  const [avaliacoes, setAvaliacoes] =
+    React.useState<Avaliacao[]>(dadosIniciais);
 
   function handleAdicionarProva() {
     const novaProva: Avaliacao = {
@@ -75,12 +53,16 @@ export function AvaliacoesTable() {
   }
 
   function handleEditarNota(id: string, nota: number) {
-    setAvaliacoes((prev) => prev.map((a) => (a.id === id ? { ...a, nota } : a)));
+    setAvaliacoes((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, nota } : a)),
+    );
   }
 
   function handleEditarPeso(id: string, pesoPercent: number) {
     setAvaliacoes((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, pesoPercent, peso: (pesoPercent / 100) * 10 } : a)),
+      prev.map((a) =>
+        a.id === id ? { ...a, pesoPercent, peso: (pesoPercent / 100) * 10 } : a,
+      ),
     );
   }
 
@@ -101,17 +83,23 @@ export function AvaliacoesTable() {
             {avaliacoes.length ? (
               avaliacoes.map((avaliacao) => (
                 <TableRow key={avaliacao.id}>
-                  <TableCell className="font-medium">{avaliacao.nome}</TableCell>
+                  <TableCell className="font-medium">
+                    {avaliacao.nome}
+                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
                       <Input
                         type="number"
                         step="0.1"
                         value={avaliacao.pesoPercent}
-                        onChange={(e) => handleEditarPeso(avaliacao.id, Number(e.target.value))}
+                        onChange={(e) =>
+                          handleEditarPeso(avaliacao.id, Number(e.target.value))
+                        }
                         className="h-8 w-16"
                       />
-                      <span className="text-xs text-muted-foreground">% ({avaliacao.peso.toFixed(1)})</span>
+                      <span className="text-xs text-muted-foreground">
+                        % ({avaliacao.peso.toFixed(1)})
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -121,7 +109,9 @@ export function AvaliacoesTable() {
                       min={0}
                       max={10}
                       value={avaliacao.nota}
-                      onChange={(e) => handleEditarNota(avaliacao.id, Number(e.target.value))}
+                      onChange={(e) =>
+                        handleEditarNota(avaliacao.id, Number(e.target.value))
+                      }
                       className="h-8 w-16"
                     />
                   </TableCell>
@@ -144,7 +134,10 @@ export function AvaliacoesTable() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={5}
+                  className="h-24 text-center text-muted-foreground"
+                >
                   Nenhuma avaliação cadastrada.
                 </TableCell>
               </TableRow>
@@ -153,7 +146,7 @@ export function AvaliacoesTable() {
         </Table>
       </div>
 
-      <Button  className="w-fit" onClick={handleAdicionarProva}>
+      <Button className="w-fit" onClick={handleAdicionarProva}>
         <IconPlusFilled className="h-4 w-4" />
         Adicionar prova na simulação
       </Button>

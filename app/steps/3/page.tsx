@@ -8,7 +8,7 @@ export default function Step3() {
         title="Atalhos Iniciais (Opcional)"
         description="Cole os atalhos que você mais usa (WhatsApp da turma, Google Drive, Moodle ou Teams)"
       />
-      <div className="flex min-h-0 w-full flex-1 items-stretch justify-between gap-12">
+      <div className="flex min-h-0 w-full flex-1 flex-col-reverse gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
         <Steps.ShortcutBoard />
         <Steps.Step />
       </div>

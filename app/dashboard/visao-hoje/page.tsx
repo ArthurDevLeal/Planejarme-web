@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { Dashboard } from "@/components/dashboard";
-import { NewRecord } from "@/components/dashboard/new-record/index";
 import type { RecordType } from "@/components/dashboard/new-record/config";
+import { NewRecord } from "@/components/dashboard/new-record/index";
 import { AssignmentGroup } from "@/components/dashboard/visao-hoje/assignments-card";
 import { InboxFile } from "@/components/dashboard/visao-hoje/inbox-card";
 import { ClassItem } from "@/components/dashboard/visao-hoje/schedule-card";
 import { SubjectItem } from "@/components/dashboard/visao-hoje/subject-card";
+import { useState } from "react";
 
 const classes: ClassItem[] = Array.from({ length: 4 }, (_, i) => ({
   id: `class-${i}`,
@@ -66,12 +66,12 @@ export default function DashboardPage() {
         }
       />
 
-      <div className="flex gap-5 ">
-        <div className="flex flex-col gap-5">
+      <div className="grid min-w-0 grid-cols-1 gap-5 @5xl/dashboard:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-5">
           <Dashboard.VisaoHoje.Schedule classes={classes} />
           <Dashboard.VisaoHoje.Subjects subjects={subjects} />
         </div>
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           <Dashboard.VisaoHoje.Assignment groups={assignmentGroups} />
           <Dashboard.VisaoHoje.Inbox files={inboxFiles} />
         </div>

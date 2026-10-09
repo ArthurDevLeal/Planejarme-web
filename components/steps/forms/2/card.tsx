@@ -17,7 +17,7 @@ export function DisciplineCard({ discipline, onRemove, onToggleDay }: Discipline
     <article className="flex min-h-32 flex-col justify-between rounded-xl bg-card px-5 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-xl font-bold leading-tight">{discipline.name}</h2>
+          <h2 className="text-xl font-bold leading-tight [overflow-wrap:anywhere]">{discipline.name}</h2>
           <p className="mt-2 text-xs text-muted-foreground">Carga horária: {discipline.hours}</p>
         </div>
         <Button
@@ -32,7 +32,7 @@ export function DisciplineCard({ discipline, onRemove, onToggleDay }: Discipline
         </Button>
       </div>
 
-      <div className="mt-4 flex gap-1.5" aria-label={`Dias da semana de ${discipline.name}`}>
+      <div className="mt-4 flex flex-wrap gap-1.5" aria-label={`Dias da semana de ${discipline.name}`}>
         {weekDays.map((day, index) => {
           const selected = discipline.days.includes(index);
 
@@ -44,7 +44,7 @@ export function DisciplineCard({ discipline, onRemove, onToggleDay }: Discipline
               aria-pressed={selected}
               onClick={() => onToggleDay(discipline.id, index)}
               className={cn(
-                "flex size-7 items-center justify-center rounded-md text-sm font-bold transition-colors",
+                "flex size-11 items-center justify-center rounded-md text-sm font-bold transition-colors",
                 selected
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted-foreground/20 text-muted-foreground hover:bg-muted-foreground/30",

@@ -20,7 +20,7 @@ export function DisciplineForm({ onAdd }: DisciplineFormProps) {
   };
 
   return (
-    <Form of={form} onSubmit={handleSubmit} className="flex w-full items-start gap-5">
+    <Form of={form} onSubmit={handleSubmit} className="flex w-full min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-end sm:gap-5">
       <FormischField of={form} path={["name"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-1 flex-col gap-1.5">

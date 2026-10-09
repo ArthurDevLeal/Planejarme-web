@@ -28,7 +28,7 @@ export default function DisciplinaPage() {
       <div className="flex flex-col gap-5">
         <Dashboard.Disciplina.Search filters={filters} />
 
-        <div className="flex gap-5 items-center">
+        <div className="card-grid gap-5 items-start">
           <Dashboard.Disciplina.Card
             name="Algoritmos"
             teacher="Prof. Roberto"

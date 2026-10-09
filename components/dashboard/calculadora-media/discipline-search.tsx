@@ -23,11 +23,11 @@ export function CalculadoraMediaSearch() {
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor="discipline-search">Selecione aqui sua matéria</Label>
-      <div className="flex gap-2">
-        <Input id="discipline-search" className="min-w-100" placeholder="Selecione sua matéria aqui" />
+      <div className="flex min-w-0 flex-wrap gap-2">
+        <Input id="discipline-search" className="min-w-0 flex-1 basis-48" placeholder="Selecione sua matéria aqui" />
 
         <Select>
-          <SelectTrigger className="min-w-60 h-12">
+          <SelectTrigger className="w-full sm:w-60 h-12">
             <SelectValue placeholder="Selecione sua matéria aqui" />
           </SelectTrigger>
 

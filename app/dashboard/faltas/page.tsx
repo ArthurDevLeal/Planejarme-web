@@ -23,7 +23,7 @@ export default function FaltasPage() {
       <div className="flex flex-col gap-5">
         <Dashboard.Faltas.Summary />
 
-        <div className="flex flex-wrap gap-5">
+        <div className="card-grid gap-5">
           <Dashboard.Faltas.Card
             name="Algoritmos"
             teacher="Prof. Roberto"

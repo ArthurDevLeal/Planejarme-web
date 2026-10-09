@@ -11,10 +11,10 @@ export function DisciplineSearch({ filters }: DisciplineSearchProps) {
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor="discipline-search">Buscador de matérias</Label>
-      <div className="flex gap-2">
+      <div className="flex min-w-0 flex-wrap gap-2">
         <Input
           id="discipline-search"
-          className="min-w-100"
+          className="min-w-0 flex-1 basis-48"
           placeholder="Digite aqui para pesquisar sua matéria"
         />
         <Button size="icon-lg" className="size-12" aria-label="Filtrar disciplinas">

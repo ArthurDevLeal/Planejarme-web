@@ -5,7 +5,7 @@ import { records, spring } from "./config";
 
 export function NewRecordPicker({ onSelect }: { onSelect: (id: (typeof records)[number]["id"]) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       {records.map(({ id, label, Icon }) => (
         <motion.button
           key={id}

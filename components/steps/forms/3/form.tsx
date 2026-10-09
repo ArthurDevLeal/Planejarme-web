@@ -23,13 +23,13 @@ export function ShortcutForm({ onAdd }: ShortcutFormProps) {
     <Form
       of={form}
       onSubmit={handleSubmit}
-      className="grid w-full grid-cols-[1fr_1fr_auto] grid-rows-[auto_auto_auto] items-center gap-x-5 gap-y-1.5"
+      className="grid w-full grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:grid-rows-[auto_auto_auto] sm:gap-x-5 sm:gap-y-1.5"
     >
       <FormischField of={form} path={["name"]}>
         {(field) => (
           <Field
             data-invalid={field.errors !== null}
-            className="col-start-1 row-start-1 row-span-3 grid grid-rows-subgrid gap-1.5"
+            className="grid gap-1.5 sm:col-start-1 sm:row-start-1 sm:row-span-3 sm:grid-rows-subgrid"
           >
             <FieldLabel htmlFor="shortcut-name" className="text-xs font-medium">
               Digite o nome do atalho
@@ -51,7 +51,7 @@ export function ShortcutForm({ onAdd }: ShortcutFormProps) {
         {(field) => (
           <Field
             data-invalid={field.errors !== null}
-            className="col-start-2 row-start-1 row-span-3 grid grid-rows-subgrid gap-1.5"
+            className="grid gap-1.5 sm:col-start-2 sm:row-start-1 sm:row-span-3 sm:grid-rows-subgrid"
           >
             <FieldLabel htmlFor="shortcut-link" className="text-xs font-medium">
               Digite o link
@@ -74,7 +74,7 @@ export function ShortcutForm({ onAdd }: ShortcutFormProps) {
         type="submit"
         size="icon-lg"
         aria-label="Adicionar atalho"
-        className="col-start-3 row-start-2 size-10 self-center rounded-full"
+        className="sm:col-start-3 sm:row-start-2 size-11 self-center rounded-full"
       >
         <IconCirclePlus className="size-5" />
       </Button>

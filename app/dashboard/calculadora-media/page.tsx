@@ -11,7 +11,7 @@ export default function CalculadoraMediaPage() {
       <div className="flex flex-col gap-5">
         <Dashboard.CalculadoraMedia.Search />
 
-        <div className="flex gap-5 items-center">
+        <div className="card-grid gap-5 items-start">
           <Dashboard.CalculadoraMedia.Summary
             title="Média atual"
             score="8.5/10"

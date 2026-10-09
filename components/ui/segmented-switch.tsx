@@ -1,20 +1,20 @@
 "use client"
 
 import * as React from "react"
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 
-interface SegmentedSwitchOption {
-  value: string
+interface SegmentedSwitchOption<Value extends string> {
+  value: Value
   label: string
   disabled?: boolean
 }
 
-interface SegmentedSwitchProps
+interface SegmentedSwitchProps<Value extends string>
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
-  value: string
-  onValueChange: (value: string) => void
-  options: SegmentedSwitchOption[]
+  value: Value
+  onValueChange: (value: Value) => void
+  options: SegmentedSwitchOption<Value>[]
 }
 
 /**
@@ -36,20 +36,24 @@ interface SegmentedSwitchProps
  *   ]}
  * />
  */
-export function SegmentedSwitch({
+export function SegmentedSwitch<Value extends string>({
   value,
   onValueChange,
   options,
   className,
   ...props
-}: SegmentedSwitchProps) {
+}: SegmentedSwitchProps<Value>) {
   const layoutId = React.useId()
+  const groupRef = React.useRef<HTMLDivElement>(null)
+  const enabledOptions = options.filter((option) => !option.disabled)
+  const tabStop = enabledOptions.find((option) => option.value === value) ?? enabledOptions[0]
 
   return (
     <div
+      ref={groupRef}
       role="radiogroup"
       className={cn(
-        "inline-flex h-12 items-center rounded-full bg-muted p-1",
+        "inline-flex min-h-12 max-w-full flex-wrap items-center rounded-full bg-muted p-1",
         className
       )}
       {...props}
@@ -64,9 +68,37 @@ export function SegmentedSwitch({
             role="radio"
             aria-checked={isActive}
             disabled={option.disabled}
+            tabIndex={tabStop?.value === option.value ? 0 : -1}
             onClick={() => onValueChange(option.value)}
+            onKeyDown={(event) => {
+              const index = enabledOptions.findIndex((item) => item.value === option.value)
+              let nextIndex: number
+
+              switch (event.key) {
+                case "ArrowRight":
+                case "ArrowDown":
+                  nextIndex = (index + 1) % enabledOptions.length
+                  break
+                case "ArrowLeft":
+                case "ArrowUp":
+                  nextIndex = (index - 1 + enabledOptions.length) % enabledOptions.length
+                  break
+                case "Home":
+                  nextIndex = 0
+                  break
+                case "End":
+                  nextIndex = enabledOptions.length - 1
+                  break
+                default:
+                  return
+              }
+
+              event.preventDefault()
+              onValueChange(enabledOptions[nextIndex].value)
+              groupRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")[nextIndex]?.focus()
+            }}
             className={cn(
-              "relative rounded-full px-4 h-9 text-sm font-medium",
+              "relative min-h-10 min-w-0 flex-auto rounded-full px-3 py-1 text-sm font-medium",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
               "disabled:pointer-events-none disabled:opacity-50",
               isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"

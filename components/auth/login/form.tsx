@@ -46,7 +46,7 @@ export function FormComp() {
   };
 
   return (
-    <Form of={form} onSubmit={handleSubmit} className="flex min-w-60 w-full flex-col gap-4">
+    <Form of={form} onSubmit={handleSubmit} className="flex min-w-0 w-full flex-col gap-4">
       <FormischField of={form} path={["email"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
@@ -71,7 +71,7 @@ export function FormComp() {
 
       <FormischField of={form} path={["password"]}>
         {(field) => (
-          <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5 min-w-105">
+          <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5 min-w-0">
             <FieldLabel htmlFor="password" className="text-xs font-semibold text-foreground">
               Senha
             </FieldLabel>

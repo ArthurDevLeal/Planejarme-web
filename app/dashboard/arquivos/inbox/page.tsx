@@ -31,7 +31,7 @@ export default function InboxPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-5">
+      <div className="card-grid gap-5">
         {inboxItems.map((item) => (
           <Dashboard.Arquivos.Inbox.Card
             key={item.id}

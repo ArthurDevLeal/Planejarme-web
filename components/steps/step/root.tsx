@@ -12,7 +12,7 @@ export function Root({ activeStep = 0, children, className, ...props }: StepsRoo
   const items = Children.toArray(children);
 
   return (
-    <ol aria-label="Progresso da configuração" className={cn("flex flex-col", className)} {...props}>
+    <ol aria-label="Progresso da configuração" className={cn("flex flex-col gap-3 lg:gap-0", className)} {...props}>
       {items.map((child, index) => {
         if (!isValidElement<StepsItemProps>(child)) return child;
 

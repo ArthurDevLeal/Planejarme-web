@@ -39,7 +39,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
           )}
         </FormischField>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["workloadHours"]}>
             {(field) => (
               <NewRecordField label="Carga horária total" htmlFor="discipline-workload" errors={field.errors}>

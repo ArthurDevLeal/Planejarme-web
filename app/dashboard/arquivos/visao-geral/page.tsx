@@ -23,7 +23,7 @@ export default function ArquivosVisaoGeral() {
       />
 
       <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap gap-5">
+        <div className="card-grid gap-5">
           <Dashboard.Arquivos.VisaoGeral.Inbox />
           <Dashboard.Arquivos.Upload />
         </div>

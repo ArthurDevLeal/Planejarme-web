@@ -18,16 +18,16 @@ export function TarefasSearch({ filters, view, onViewChange }: DisciplineSearchP
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor="task-search">Buscar tarefas</Label>
-      <div className="flex gap-2">
+      <div className="flex min-w-0 flex-wrap gap-2">
         <Input
-          id="discipline-search"
-          className="min-w-100"
+          id="task-search"
+          className="min-w-0 flex-1 basis-48"
           placeholder="Digite aqui para pesquisar sua matéria"
         />
         <Button size="icon-lg" className="size-12" aria-label="Filtrar disciplinas">
           <IconAdjustments />
         </Button>
-        <div className="flex w-full gap-2">
+        <div className="flex gap-2">
           <Button
             size="icon-lg"
             variant={view === "list" ? "default" : "secondary"}

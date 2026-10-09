@@ -44,12 +44,12 @@ export default function Footer({
   }
 
   return (
-    <div className="mt-4 flex gap-3">
+    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <Button
         type="button"
         variant="outline"
         onClick={handleBack}
-        className="h-10 flex-1 gap-2 text-muted-foreground"
+        className="min-h-11 h-auto flex-1 gap-2 py-2 text-muted-foreground"
       >
         <IconArrowLeft className="size-3.5" />
         Voltar
@@ -59,7 +59,7 @@ export default function Footer({
           type="button"
           variant="outline"
           onClick={handleSkip}
-          className="h-10 flex-1 gap-2 text-muted-foreground"
+          className="min-h-11 h-auto flex-1 gap-2 py-2 text-muted-foreground"
         >
           <IconPlayerSkipForward className="size-3.5" />
           Pular configuração
@@ -69,7 +69,7 @@ export default function Footer({
         <Button
           type={actionType}
           onClick={actionType === "button" ? handleAction : undefined}
-          className="h-10 flex-1 gap-2"
+          className="min-h-11 h-auto flex-1 gap-2 py-2"
         >
           {actionLabel}
           <IconArrowRight className="size-3.5" />

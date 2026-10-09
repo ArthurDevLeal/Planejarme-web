@@ -55,7 +55,7 @@ function SidebarRoot({ defaultOpenGroups = [], className, children, ...props }: 
     <SidebarContext.Provider value={{ openGroups, toggleGroup }}>
       <aside
         className={cn(
-          "flex h-full min-h-0 w-64 shrink-0 flex-col justify-between",
+          "flex h-full min-h-0 w-full max-w-64 shrink-0 flex-col justify-between",
           className,
         )}
         {...props}
@@ -122,7 +122,7 @@ function SidebarBody({ className, children, ...props }: React.ComponentPropsWith
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-background/30 transition-opacity duration-200",
+          "pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-background/30 transition-opacity duration-200 hidden sm:block",
           canScrollDown ? "opacity-100" : "opacity-0",
         )}
       />
@@ -152,7 +152,7 @@ function SidebarGroup({ id, label, icon: Icon, children }: SidebarGroupProps) {
         onClick={() => toggleGroup(id)}
         aria-expanded={open}
         className={cn(
-          "flex w-full items-center justify-between rounded-lg px-2 py-2",
+          "flex w-full items-center justify-between min-h-11 rounded-lg px-2 py-2",
           "text-sm font-medium text-sidebar-foreground",
           "transition-colors hover:bg-sidebar-accent/30 hover:text-sidebar-foreground",
         )}
@@ -204,7 +204,7 @@ function SidebarItem({ href, className, children, badgeIcon: BadgeIcon, ...props
       <Link
         href={href}
         className={cn(
-          "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
+          "flex items-center justify-between gap-2 min-h-11 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
           active
             ? "text-foreground"
             : "text-muted-foreground hover:bg-sidebar-accent/30 hover:text-sidebar-foreground",
@@ -227,7 +227,7 @@ function SidebarFooter({ className, children, ...props }: React.ComponentPropsWi
   return (
     <div
       className={cn(
-        "flex shrink-0 flex-col gap-0.5 border-t border-sidebar-border px-2 pt-4",
+        "flex shrink-0 flex-col gap-0.5 px-2 pt-4",
         className,
       )}
       {...props}
@@ -253,7 +253,7 @@ function SidebarFooterItem({
     <button
       type="button"
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
+        "flex w-full items-center gap-2.5 min-h-11 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
         variant === "danger"
           ? "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground",

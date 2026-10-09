@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { InboxClassifyFormSchema } from "@/schemas/dashboard/inbox-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { IconDeviceFloppy, IconTrashFilled } from "@tabler/icons-react";
+import { useId } from "react";
 
 const modules = [
   { value: "material", label: "Material" },
@@ -25,6 +26,7 @@ interface InboxClassifyFormProps {
 }
 
 export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormProps) {
+  const disciplineId = useId();
   const form = useForm({ schema: InboxClassifyFormSchema });
 
   const handleSubmit: SubmitHandler<typeof InboxClassifyFormSchema> = () => {
@@ -39,12 +41,12 @@ export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormP
       <FormischField of={form} path={["discipline"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1">
-            <FieldLabel htmlFor="discipline" className="text-sm font-medium">
+            <FieldLabel htmlFor={disciplineId} className="text-sm font-medium">
               1. Vincular à disciplina
             </FieldLabel>
             <Select value={field.input ?? null} onValueChange={(value) => field.onChange(value ?? undefined)}>
               {" "}
-              <SelectTrigger id="discipline" aria-invalid={field.errors !== null}>
+              <SelectTrigger id={disciplineId} aria-invalid={field.errors !== null}>
                 <SelectValue placeholder="Selecionar matéria..." />
               </SelectTrigger>
               <SelectContent>

@@ -8,7 +8,7 @@ export default function StepComponent() {
   const stepNumber = Number(routeName);
   const activeStep = Number.isInteger(stepNumber) ? Math.max(stepNumber - 1, 0) : 0;
   return (
-    <Step.Root activeStep={activeStep} className="w-fit shrink-0">
+    <Step.Root activeStep={activeStep} className="w-full shrink-0 lg:w-fit">
       <Step.Item>
         <Step.Label>Dados iniciais</Step.Label>
         <Step.Indicator>1</Step.Indicator>

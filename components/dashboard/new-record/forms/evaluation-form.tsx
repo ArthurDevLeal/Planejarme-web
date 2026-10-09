@@ -47,7 +47,7 @@ export function EvaluationForm({
           )}
         </FormischField>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["disciplineId"]}>
             {(field) => (
               <NewRecordField label="Disciplina" htmlFor="evaluation-discipline" errors={field.errors}>
@@ -78,7 +78,7 @@ export function EvaluationForm({
           </FormischField>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["weight"]}>
             {(field) => (
               <NewRecordField label="Peso da nota" htmlFor="evaluation-weight" errors={field.errors}>

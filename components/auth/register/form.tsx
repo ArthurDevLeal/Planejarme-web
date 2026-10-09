@@ -48,7 +48,7 @@ export function FormComp() {
 
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormischField of={form} path={["fullName"]}>
           {(field) => (
             <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">

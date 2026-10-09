@@ -109,13 +109,38 @@
   html {
     @apply font-sans;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2, h3, h4, h5, h6, .skeleton-heading {
     font-family: var(--font-jakarta), var(--font-figtree), sans-serif;
   }
 }
 
-html, body {
-  overflow-x: hidden;
+@utility card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+@layer base {
+  body { overflow-wrap: anywhere; }
+  img { max-width: 100%; }
+  :where(button, a, summary, input, textarea, select):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+/* Compact controls remain comfortable on touch devices, including tablets. */
+@media (pointer: coarse), (max-width: 767px) {
+  [data-slot="button"], [data-slot="select-trigger"],
+  [data-slot="select-item"], [data-slot="context-menu-item"],
+  [data-slot="command-item"] { min-height: 44px; }
+  [data-slot="button"]:has(svg):not(:has(span)) { min-width: 44px; }
+  [data-slot="calendar-checkbox"], .calendar-skeleton-checkbox { min-width: 44px; min-height: 44px; }
+  [data-skeleton-control] { min-height: 44px; }
+  [data-skeleton-control][data-size^="icon"] { min-width: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]), textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }
 
 /* Scrollable areas that should not show a track (sidebar, panels). */

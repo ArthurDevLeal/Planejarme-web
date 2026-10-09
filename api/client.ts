@@ -1,9 +1,10 @@
-import { ApiException, type ApiResponse } from '@/types/api';
-import { getToken, removeToken } from '@/lib/auth/token';
+import { ErrorCode } from "@/types/api";
+import { createApiException, createClientException } from "@/lib/api-errors";
+import { getToken, removeToken } from "@/lib/auth/token";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-interface ApiClientOptions extends RequestInit {
+export interface ApiClientOptions extends RequestInit {
   params?: Record<string, string>;
   skipAuth?: boolean;
 }
@@ -16,27 +17,71 @@ export async function apiClient<T>(
   const url = new URL(`${BASE_URL}${path}`);
 
   if (params) {
-    Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+    Object.entries(params).forEach(([key, value]) =>
+      url.searchParams.set(key, value),
+    );
   }
 
   const token = skipAuth ? null : getToken();
-  const res = await fetch(url.toString(), {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: 'Bearer ' + token } : {}),
-      ...init.headers,
-    },
-  });
+  const headers = new Headers(init.headers);
+  if (!headers.has("Content-Type"))
+    headers.set("Content-Type", "application/json");
+  if (token && !headers.has("Authorization"))
+    headers.set("Authorization", `Bearer ${token}`);
+  let res: Response;
+  try {
+    res = await fetch(url.toString(), {
+      ...init,
+      headers,
+    });
+  } catch (error) {
+    // Cancelamentos intencionais continuam sendo identificados como tal.
+    if (
+      init.signal?.aborted ||
+      (error instanceof Error && error.name === "AbortError")
+    ) {
+      throw error;
+    }
+    throw createClientException(ErrorCode.NETWORK_ERROR);
+  }
 
-  const body: ApiResponse<T> = await res.json();
-
-  if (res.status === 401) {
+  if (res.status === 401 && !skipAuth) {
     removeToken();
   }
 
-  if (!res.ok || !body.success) {
-    throw new ApiException(body.message ?? 'Erro desconhecido', res.status);
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch (error) {
+    if (
+      init.signal?.aborted ||
+      (error instanceof Error && error.name === "AbortError")
+    ) {
+      throw error;
+    }
+    if (!res.ok) throw createApiException(res.status, null, { skipAuth });
+    throw createClientException(ErrorCode.INVALID_RESPONSE, res.status);
+  }
+
+  if (!res.ok) {
+    throw createApiException(res.status, body, { skipAuth });
+  }
+
+  if (
+    body === null ||
+    typeof body !== "object" ||
+    !("success" in body) ||
+    typeof body.success !== "boolean"
+  ) {
+    throw createClientException(ErrorCode.INVALID_RESPONSE, res.status);
+  }
+
+  if (!body.success) {
+    throw createApiException(res.status, body, { skipAuth });
+  }
+
+  if (!("data" in body)) {
+    throw createClientException(ErrorCode.INVALID_RESPONSE, res.status);
   }
 
   return body.data as T;

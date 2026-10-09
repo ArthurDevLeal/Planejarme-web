@@ -26,6 +26,7 @@ export function FormComp() {
       });
 
       toast.add({
+        type: "success",
         title: "Conta criada com sucesso!",
         description: "Sua conta foi criada com sucesso!",
       });
@@ -34,11 +35,13 @@ export function FormComp() {
     } catch (err) {
       if (err instanceof ApiException) {
         toast.add({
+          type: "error",
           title: "Não foi possível criar a conta",
           description: err.message,
         });
       } else {
         toast.add({
+          type: "error",
           title: "Erro inesperado",
           description: "Tente novamente em instantes.",
         });

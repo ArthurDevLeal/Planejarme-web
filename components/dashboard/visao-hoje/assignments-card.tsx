@@ -1,3 +1,5 @@
+import Link from "next/link";
+import type { RenderCheckbox } from "./checkboxes";
 import type { AsyncCardProps } from "../card-state";
 import { AssignmentsSkeleton } from "../skeletons/overview";
 import { Dashboard } from "@/components/dashboard";
@@ -8,22 +10,27 @@ export interface Assignment {
   title: string;
   detail: string;
   done?: boolean;
+  kind?: "task" | "evaluation";
+  isPending?: boolean;
 }
 
 export interface AssignmentGroup {
   id: string;
   dueDate: string;
   items: Assignment[];
+  total?: number;
 }
 
 interface AssignmentsCardProps extends AsyncCardProps {
   groups: AssignmentGroup[];
+  renderCheckbox?: RenderCheckbox<Assignment>;
   onToggle?: (assignmentId: string) => void;
 }
 
 export function AssignmentsCard({
   groups,
   onToggle,
+  renderCheckbox,
   ...state
 }: AssignmentsCardProps) {
   return (
@@ -38,16 +45,17 @@ export function AssignmentsCard({
         {groups.map((group) => (
           <div key={group.id} className="flex min-w-0 flex-col gap-5">
             <p className="text-sm font-semibold text-destructive">
-              Até {group.dueDate}
+              Até {group.dueDate}{group.total !== undefined && ` (${group.total})`}
             </p>
             <div className="flex flex-col gap-5">
               {group.items.map((item) => (
                 <div key={item.id} className="flex items-center gap-2">
-                  <Checkbox
+                  {item.kind !== "evaluation" && (renderCheckbox ? renderCheckbox(item) : <Checkbox
                     className="size-6"
                     checked={item.done}
                     onCheckedChange={() => onToggle?.(item.id)}
-                  />
+                    aria-label={`Concluir ${item.title}`}
+                  />)}
                   <div>
                     <p className="font-medium">{item.title}</p>
                     <p className="text-muted-foreground text-xs">
@@ -62,7 +70,7 @@ export function AssignmentsCard({
       </Dashboard.Card.Content>
 
       <Dashboard.Card.Footer>
-        Clique para verificar todas as avaliações
+        <Link href="/dashboard/tarefas/pendencias">Clique para verificar todas as entregas e avaliações</Link>
       </Dashboard.Card.Footer>
     </Dashboard.Card>
   );

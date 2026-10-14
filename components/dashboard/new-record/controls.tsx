@@ -13,20 +13,38 @@ export function SubjectSelect({
   id,
   value,
   onChange,
-  disciplines,
+  disciplines = [],
+  allowGeneral = false,
+  generalLabel = "Geral (sem matéria)",
 }: {
   id: string;
   value?: string;
   onChange: (value: string) => void;
-  disciplines: DisciplineOption[];
+  disciplines?: DisciplineOption[];
+  allowGeneral?: boolean;
+  generalLabel?: string;
 }) {
+  const safeDisciplines = disciplines ?? [];
+  const options = allowGeneral
+    ? [{ id: "general", name: generalLabel }, ...safeDisciplines]
+    : safeDisciplines;
+
   return (
-    <Select value={value ?? ""} onValueChange={(next) => onChange(next ?? "")}>
+    <Select
+      items={options.map((discipline) => ({
+        value: discipline.id,
+        label: discipline.name,
+      }))}
+      value={value ?? (allowGeneral ? "general" : "")}
+      onValueChange={(next) => onChange(next ?? "")}
+    >
       <SelectTrigger id={id} className={`${pillClass} w-full justify-between`}>
-        <SelectValue placeholder="Selecione a disciplina" />
+        <SelectValue
+          placeholder={allowGeneral ? generalLabel : "Selecione a disciplina"}
+        />
       </SelectTrigger>
       <SelectContent>
-        {disciplines.map((discipline) => (
+        {options.map((discipline) => (
           <SelectItem key={discipline.id} value={discipline.id}>
             {discipline.name}
           </SelectItem>

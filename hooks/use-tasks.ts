@@ -3,6 +3,16 @@ import { tasksApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
+export function useSetTaskCompletion() {
+  const { trigger } = useApiMutation(
+    routes.tasks.collection,
+    ({ id, completed }: { id: string; completed: boolean }) =>
+      completed ? tasksApi.complete(id) : tasksApi.update(id, { status: "PENDING" }),
+    "tasks",
+  );
+  return { setTaskCompletion: trigger };
+}
+
 export function useTasks(id: string | null | undefined) {
   const key = id?.trim() ? routes.tasks.byUser(id) : null;
   const { data, ...state } = useApiQuery(key, tasksApi.list);

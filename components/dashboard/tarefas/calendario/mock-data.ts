@@ -2,10 +2,10 @@ import type { CalendarEvent, SubjectMeta } from "./types";
 import { addDays, toKey } from "./utils";
 
 export const SUBJECTS: SubjectMeta[] = [
-  { name: "Algoritmos", whatsappHref: "#" },
-  { name: "Cálculo I", whatsappHref: "#" },
-  { name: "Física", whatsappHref: "#" },
-  { name: "Química", whatsappHref: "#" },
+  { id: "algoritmos", name: "Algoritmos", whatsappHref: "#" },
+  { id: "calculo", name: "Cálculo I", whatsappHref: "#" },
+  { id: "fisica", name: "Física", whatsappHref: "#" },
+  { id: "quimica", name: "Química", whatsappHref: "#" },
 ];
 
 export const INITIAL_ABSENCES = {

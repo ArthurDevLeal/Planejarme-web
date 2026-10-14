@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-export const CALENDAR_EVENT_KINDS = ["task", "evaluation", "class"] as const;
+export const CALENDAR_EVENT_KINDS = ["task", "evaluation"] as const;
 
 /** Mesmos valores usados pelo DifficultyPicker do TaskForm. */
 export const CALENDAR_EVENT_PRIORITIES = ["low", "medium", "high"] as const;

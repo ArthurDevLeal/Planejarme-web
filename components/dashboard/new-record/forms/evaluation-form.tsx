@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordIntegration } from "../integration";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import type { CreateEvaluationInput } from "@/schemas/dashboard/evaluation-schema";
@@ -20,9 +21,14 @@ export function EvaluationForm({
   onClose: () => void;
   onBack?: () => void;
 }) {
+  const integration = useRecordIntegration();
   const form = useForm({ schema: EvaluationFormSchema });
 
-  const handleSubmit: SubmitHandler<typeof EvaluationFormSchema> = (values) => {
+  const handleSubmit: SubmitHandler<typeof EvaluationFormSchema> = async (values) => {
+    if (integration) {
+      await integration.createEvaluation(values);
+      return;
+    }
     const payload: CreateEvaluationInput = { ...values, date: new Date().toISOString() };
     console.info("create evaluation", payload); // TODO: chamar a API
     toast.add({ title: "Nota lançada!", description: "Sua nota foi registrada." });
@@ -31,6 +37,7 @@ export function EvaluationForm({
 
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
+      <fieldset disabled={Boolean(integration?.isSaving)} className="contents">
       <NewRecordShell id="evaluation" onBack={onBack}>
         <FormischField of={form} path={["title"]}>
           {(field) => (
@@ -96,6 +103,7 @@ export function EvaluationForm({
           </FormischField>
         </div>
       </NewRecordShell>
+      </fieldset>
     </Form>
   );
 }

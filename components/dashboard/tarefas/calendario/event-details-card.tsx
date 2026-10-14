@@ -5,6 +5,7 @@ import { EventDetailsSkeleton } from "../../skeletons/calendar";
 import { Dashboard } from "@/components/dashboard";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { academicDate } from "@/lib/academic-date";
 import {
   IconCalculator,
   IconFolder,
@@ -58,7 +59,8 @@ interface EventDetailsCardProps extends AsyncCardProps {
   absence?: AbsenceCount;
   subject?: SubjectMeta;
   onToggleTask: (id: string) => void;
-  onRegisterAbsence: (subject: string) => void;
+  onRegisterAbsence: (event: CalendarEvent) => void;
+  onEditSchedule?: (event: CalendarEvent) => void;
   /** Ações ainda sem tela própria (editar prova, lançar nota, ver materiais...). */
   onAction?: (
     action: "edit-evaluation" | "add-grade" | "materials" | "open-attachment",
@@ -72,6 +74,7 @@ export function EventDetailsCard({
   subject,
   onToggleTask,
   onRegisterAbsence,
+  onEditSchedule,
   onAction,
   ...state
 }: EventDetailsCardProps) {
@@ -100,6 +103,7 @@ export function EventDetailsCard({
   }
 
   const risk = absence ? getRiskLevel(absence) : null;
+  const futureClass = event.kind === "class" && event.date > academicDate();
 
   return (
     <Dashboard.Card
@@ -236,10 +240,13 @@ export function EventDetailsCard({
 
           {event.kind === "class" && (
             <>
+              <Button type="button" variant="outline" onClick={() => onEditSchedule?.(event)}>
+                Editar horário
+              </Button>
               <Button
                 type="button"
-                disabled={!absence || absence.used >= absence.max}
-                onClick={() => onRegisterAbsence(event.subject)}
+                disabled={!absence || absence.used >= absence.max || futureClass}
+                onClick={() => onRegisterAbsence(event)}
               >
                 + Registrar falta
               </Button>

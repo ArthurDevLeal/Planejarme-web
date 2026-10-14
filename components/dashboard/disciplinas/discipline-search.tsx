@@ -5,9 +5,11 @@ import { IconAdjustments, IconTrashFilled } from "@tabler/icons-react";
 
 interface DisciplineSearchProps {
   filters: string[];
+  value?: string;
+  onChange?: (value: string) => void;
 }
 
-export function DisciplineSearch({ filters }: DisciplineSearchProps) {
+export function DisciplineSearch({ filters, value = "", onChange }: DisciplineSearchProps) {
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor="discipline-search">Buscador de matérias</Label>
@@ -16,6 +18,8 @@ export function DisciplineSearch({ filters }: DisciplineSearchProps) {
           id="discipline-search"
           className="min-w-0 flex-1 basis-48"
           placeholder="Digite aqui para pesquisar sua matéria"
+          value={value}
+          onChange={(event) => onChange?.(event.target.value)}
         />
         <Button size="icon-lg" className="size-12" aria-label="Filtrar disciplinas">
           <IconAdjustments />

@@ -11,7 +11,9 @@ export interface CalendarEvent {
   /** YYYY-MM-DD */
   date: string;
   /** HH:mm */
-  time: string;
+  time: string | null;
+  scheduleId?: string;
+  disciplineId?: string;
   room?: string;
   professor?: string;
   // Evaluation
@@ -31,6 +33,7 @@ export interface AbsenceCount {
 }
 
 export interface SubjectMeta {
+  id: string;
   name: string;
   whatsappHref?: string;
 }

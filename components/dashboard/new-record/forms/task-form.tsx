@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordIntegration } from "../integration";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { TaskFormSchema } from "@/schemas/dashboard/forms/task-form-schema";
@@ -20,9 +21,14 @@ export function TaskForm({
   onClose: () => void;
   onBack?: () => void;
 }) {
+  const integration = useRecordIntegration();
   const form = useForm({ schema: TaskFormSchema, initialInput: { priority: "low" } });
 
-  const handleSubmit: SubmitHandler<typeof TaskFormSchema> = (values) => {
+  const handleSubmit: SubmitHandler<typeof TaskFormSchema> = async (values) => {
+    if (integration) {
+      await integration.createTask(values);
+      return;
+    }
     const payload: Omit<CreateTaskInput, "userId"> = values;
     console.info("create task", payload); // TODO: chamar a API (adicionar userId)
     toast.add({ title: "Tarefa criada!", description: "Sua tarefa foi adicionada." });
@@ -31,6 +37,7 @@ export function TaskForm({
 
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
+      <fieldset disabled={Boolean(integration?.isSaving)} className="contents">
       <NewRecordShell id="task" onBack={onBack}>
         <FormischField of={form} path={["title"]}>
           {(field) => (
@@ -68,6 +75,7 @@ export function TaskForm({
                   {...field.props}
                   id="task-due-date"
                   value={field.input ?? ""}
+                  onInput={(event) => field.onChange(event.currentTarget.value)}
                   aria-invalid={field.errors !== null}
                 />
               </NewRecordField>
@@ -83,6 +91,7 @@ export function TaskForm({
           )}
         </FormischField>
       </NewRecordShell>
+      </fieldset>
     </Form>
   );
 }

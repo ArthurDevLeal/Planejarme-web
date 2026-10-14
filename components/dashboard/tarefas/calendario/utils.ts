@@ -48,13 +48,13 @@ export function getPeriodTitle(view: CalendarView, cursor: Date) {
   return "Próximos 30 dias";
 }
 
-export function formatLongDate(key: string, time: string) {
+export function formatLongDate(key: string, time: string | null) {
   const text = new Intl.DateTimeFormat("pt-BR", {
     weekday: "long",
     day: "numeric",
     month: "long",
   }).format(fromKey(key));
-  return `${text} às ${time}`;
+  return time ? `${text} às ${time}` : `${text} · Horário sem definição`;
 }
 
 export function groupByDay(events: CalendarEvent[]) {
@@ -64,13 +64,14 @@ export function groupByDay(events: CalendarEvent[]) {
     list.push(e);
     map.set(e.date, list);
   }
-  for (const list of map.values()) list.sort((a, b) => a.time.localeCompare(b.time));
+  for (const list of map.values()) list.sort((a, b) => (a.time ?? "99:99").localeCompare(b.time ?? "99:99"));
   return map;
 }
 
 /** RN02: verde < 60% do limite, amarelo 60–89%, vermelho >= 90%. */
 export function getRiskLevel({ used, max }: AbsenceCount): RiskLevel {
-  const ratio = max === 0 ? 1 : used / max;
+  if (max === 0) return used > 0 ? "critical" : "ok";
+  const ratio = used / max;
   if (ratio >= 0.9) return "critical";
   if (ratio >= 0.6) return "warning";
   return "ok";

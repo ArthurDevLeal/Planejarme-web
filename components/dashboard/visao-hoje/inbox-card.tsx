@@ -1,7 +1,8 @@
 import type { AsyncCardProps } from "../card-state";
 import { TodayInboxSkeleton } from "../skeletons/overview";
 import { Dashboard } from "@/components/dashboard";
-import { IconFilesFilled } from "@tabler/icons-react";
+import { IconArrowRight, IconFilesFilled } from "@tabler/icons-react";
+import Link from "next/link";
 
 export interface InboxFile {
   id: string;
@@ -12,7 +13,15 @@ interface InboxCardProps extends AsyncCardProps {
   files: InboxFile[];
 }
 
-export function InboxCard({ files, ...state }: InboxCardProps) {
+export function InboxCard({ files = [], isEmpty: _isEmpty, ...state }: InboxCardProps) {
+  const count = files.length;
+  const description =
+    count === 0
+      ? "Nenhum arquivo ou link pendente para classificar."
+      : count === 1
+        ? "Você possui 1 novo arquivo/link para classificar."
+        : `Você possui ${count} novos arquivos/links para classificar.`;
+
   return (
     <Dashboard.Card
       className="w-full"
@@ -23,22 +32,43 @@ export function InboxCard({ files, ...state }: InboxCardProps) {
       <Dashboard.Card.Header>
         <Dashboard.Card.Title>Caixa de entrada</Dashboard.Card.Title>
         <Dashboard.Card.Description>
-          Você possui {files.length} novos arquivos/links para classificar.
+          {description}
         </Dashboard.Card.Description>
       </Dashboard.Card.Header>
 
       <Dashboard.Card.Content className="flex flex-col gap-2">
-        {files.map((file) => (
-          <div key={file.id} className="flex gap-1 items-center">
-            <IconFilesFilled className="text-destructive" />
-            <p className="text-muted-foreground font-medium text-sm">
-              {file.name}
-            </p>
-          </div>
-        ))}
+        {count === 0 ? (
+          <p className="text-sm text-muted-foreground py-1">
+            Tudo limpo por aqui! Nenhum arquivo pendente de classificação.
+          </p>
+        ) : (
+          <>
+            {files.slice(0, 4).map((file) => (
+              <div key={file.id} className="flex gap-2 items-center min-w-0">
+                <IconFilesFilled className="size-4 shrink-0 text-muted-foreground/70" />
+                <p className="text-muted-foreground font-medium text-sm truncate" title={file.name}>
+                  {file.name}
+                </p>
+              </div>
+            ))}
+            {count > 4 && (
+              <p className="text-xs text-muted-foreground italic pt-1">
+                + {count - 4} outros {count - 4 === 1 ? "item" : "itens"} na caixa de entrada
+              </p>
+            )}
+          </>
+        )}
       </Dashboard.Card.Content>
 
-      <Dashboard.Card.Footer>Organizar caixa de entrada</Dashboard.Card.Footer>
+      <Dashboard.Card.Footer>
+        <Link
+          href="/dashboard/arquivos/inbox"
+          className="text-xs font-semibold hover:text-primary transition-colors inline-flex items-center gap-1"
+        >
+          Organizar caixa de entrada
+          <IconArrowRight className="size-3.5" />
+        </Link>
+      </Dashboard.Card.Footer>
     </Dashboard.Card>
   );
 }

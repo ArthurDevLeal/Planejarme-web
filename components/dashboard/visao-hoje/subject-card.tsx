@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { AsyncCardProps } from "../card-state";
 import { SubjectsSkeleton } from "../skeletons/overview";
 import { Dashboard } from "@/components/dashboard";
@@ -7,7 +8,9 @@ import { IconFilesFilled, IconUsers } from "@tabler/icons-react";
 export interface SubjectItem {
   id: string;
   name: string;
-  averages: number[];
+  averages?: number[];
+  average?: number | null;
+  absences?: number;
 }
 
 interface SubjectsCardProps extends AsyncCardProps {
@@ -28,29 +31,23 @@ export function SubjectsCard({ subjects, ...state }: SubjectsCardProps) {
           <div key={s.id} className="flex gap-4 min-w-0">
             <div className="flex flex-col">
               <p className="font-medium">{s.name}</p>
-              {s.averages.map((avg, i) => (
-                <p key={i} className="text-muted-foreground">
-                  Média atual:{" "}
-                  <span className="font-heading text-lg font-bold text-primary">
-                    {avg}/10
-                  </span>
-                </p>
-              ))}
+              <p className="text-muted-foreground">
+                Média atual: <span className="font-heading text-lg font-bold text-primary">
+                  {s.average == null ? "Sem notas" : `${s.average.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/10`}
+                </span>
+              </p>
+              <p className="text-muted-foreground">Faltas: <span className="font-heading text-lg font-bold text-primary">{s.absences ?? 0}</span> aulas</p>
             </div>
             <div className="flex shrink-0 flex-col justify-between">
-              <Button size="icon-sm">
-                <IconUsers />
-              </Button>
-              <Button size="icon-sm">
-                <IconFilesFilled />
-              </Button>
+              <Button size="icon-sm" nativeButton={false} aria-label={`Ver faltas de ${s.name}`} render={<Link href={`/dashboard/faltas?disciplineId=${encodeURIComponent(s.id)}`} />}><IconUsers /></Button>
+              <Button size="icon-sm" nativeButton={false} aria-label={`Ver materiais de ${s.name}`} render={<Link href={`/dashboard/arquivos/materiais?disciplineId=${encodeURIComponent(s.id)}`} />}><IconFilesFilled /></Button>
             </div>
           </div>
         ))}
       </Dashboard.Card.Content>
 
       <Dashboard.Card.Footer>
-        Clique para acessar o resumo de todas as disciplinas
+        <Link href="/dashboard/disciplinas">Clique para acessar o resumo de todas as disciplinas</Link>
       </Dashboard.Card.Footer>
     </Dashboard.Card>
   );

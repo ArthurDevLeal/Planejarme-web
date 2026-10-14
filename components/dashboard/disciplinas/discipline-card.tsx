@@ -13,6 +13,7 @@ import {
   IconBrandWhatsappFilled,
   IconCalendarPlus,
   IconDotsVertical,
+  IconAlertTriangle,
   IconFoldersFilled,
   IconHomeLink,
   IconLink,
@@ -24,11 +25,15 @@ export interface DisciplineCardProps extends AsyncCardProps {
   teacher: string;
   room: string;
   schedule: string;
+  hasScheduleWarning?: boolean;
   average: string;
   result: string;
   attendanceProgress: number;
+  riskStatus?: "normal" | "attention" | "critical";
   linksCount: number;
   completedItemsCount: number;
+  isLimitReached?: boolean;
+  onRegisterAbsence?: () => void;
 }
 
 export function DisciplineCard(props: DisciplineCardProps) {
@@ -37,11 +42,15 @@ export function DisciplineCard(props: DisciplineCardProps) {
     teacher,
     room,
     schedule,
+    hasScheduleWarning,
     average,
     result,
     attendanceProgress,
+    riskStatus = "normal",
     linksCount,
     completedItemsCount,
+    isLimitReached = false,
+    onRegisterAbsence,
     isLoading,
     error,
     isEmpty,
@@ -70,6 +79,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
         </div>
         <Dashboard.Card.Description>
           {teacher} · Sala {room} · {schedule}
+          {hasScheduleWarning && <IconAlertTriangle className="ml-1 inline size-4 text-amber-500" aria-label="Horário pendente" />}
         </Dashboard.Card.Description>
       </Dashboard.Card.Header>
 
@@ -87,29 +97,51 @@ export function DisciplineCard(props: DisciplineCardProps) {
         <Progress value={attendanceProgress}>
           <ProgressLabel>Frequência</ProgressLabel>
           <ProgressValue />
-          <ProgressTrack className="bg-destructive/30">
-            <ProgressIndicator className="bg-destructive" />
+          <ProgressTrack
+            className={
+              riskStatus === "normal"
+                ? "bg-affirmative/30"
+                : riskStatus === "attention"
+                  ? "bg-orange-500/30"
+                  : "bg-destructive/30"
+            }
+          >
+            <ProgressIndicator
+              className={
+                riskStatus === "normal"
+                  ? "bg-affirmative"
+                  : riskStatus === "attention"
+                    ? "bg-orange-500"
+                    : "bg-destructive"
+              }
+            />
           </ProgressTrack>
         </Progress>
       </Dashboard.Card.Content>
 
       <Dashboard.Card.Footer className="flex flex-col gap-4">
         <div className="flex w-full flex-col items-stretch gap-2 @sm/card:flex-row @sm/card:items-center">
-          <Button size="lg" className="flex-1">
+          <Button
+            size="lg"
+            className="flex-1"
+            onClick={onRegisterAbsence}
+            disabled={isLimitReached}
+            aria-label={`Registrar falta em ${name}`}
+          >
             <IconCalendarPlus className="size-5" />
             Registrar falta
           </Button>
-          <Button size="lg" className="flex-1">
+          <Button size="lg" className="flex-1" disabled aria-label="Todas as informações pendente">
             Todas as informações
             <IconHomeLink className="size-5" />
           </Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1">
-            <Button size="icon-sm" aria-label={`WhatsApp de ${name}`}>
+            <Button size="icon-sm" disabled aria-label={`WhatsApp de ${name} pendente`}>
               <IconBrandWhatsappFilled />
             </Button>
-            <Button size="icon-sm" aria-label={`Arquivos de ${name}`}>
+            <Button size="icon-sm" disabled aria-label={`Arquivos de ${name} pendente`}>
               <IconFoldersFilled />
             </Button>
           </div>

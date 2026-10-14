@@ -130,7 +130,7 @@ export function CalendarSkeleton({
                   className="flex min-h-12 min-w-0 flex-col gap-1 border-b border-l border-border p-1"
                 >
                   {(eventsByDay.get(toKey(day)) ?? [])
-                    .filter((event) => Number(event.time.slice(0, 2)) === hour)
+                    .filter((event) => event.time !== null && Number(event.time.slice(0, 2)) === hour)
                     .map((event) => (
                       <EventSkeleton key={event.id} event={event} />
                     ))}

@@ -67,7 +67,7 @@ export function WeekGrid({
               const key = toKey(day);
               const cellId = `${key}-${hour}`;
               const time = `${String(hour).padStart(2, "0")}:00`;
-              const events = (eventsByDay.get(key) ?? []).filter((e) => Number(e.time.slice(0, 2)) === hour);
+              const events = (eventsByDay.get(key) ?? []).filter((e) => e.time !== null && Number(e.time.slice(0, 2)) === hour);
               return (
                 <CalendarCellMenu
                   key={cellId}

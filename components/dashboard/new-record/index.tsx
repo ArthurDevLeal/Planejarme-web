@@ -14,6 +14,7 @@ import { NewRecordSingleFormDialog } from "./single-form-dialog";
 
 export type { DisciplineOption } from "./types";
 export type { CalendarFormExtras } from "./forms/calendar-form";
+export type { ScheduleFormExtras } from "./forms/schedule-form";
 export type { RecordType, SingleRecordType } from "./config";
 
 export const NewRecord = {

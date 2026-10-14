@@ -1,6 +1,6 @@
 "use client";
 
-import type { CalendarEvent, EventKind } from "@/components/dashboard/tarefas/calendario/types";
+import type { CalendarEvent } from "@/components/dashboard/tarefas/calendario/types";
 import { Input } from "@/components/ui/input";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { toast } from "@/components/ui/toast";
@@ -11,16 +11,16 @@ import { NewRecordField } from "../field";
 import { pillClass } from "../config";
 import { DateInput, DifficultyPicker, SubjectSelect } from "../controls";
 import type { DisciplineOption } from "../types";
+import { useRecordIntegration } from "../integration";
 /** Extras opcionais: valores iniciais (ex.: célula clicada) e callback com o evento criado. */
 export type CalendarFormExtras = {
-  defaults?: { kind?: EventKind; date?: string; time?: string };
+  defaults?: { kind?: "task" | "evaluation"; date?: string; time?: string };
   onSubmit?: (event: CalendarEvent) => void;
 };
 
-const KIND_LABEL: Record<EventKind, string> = {
+const KIND_LABEL: Record<"task" | "evaluation", string> = {
   task: "Tarefa",
   evaluation: "Avaliação",
-  class: "Aula",
 };
 
 const PRIORITY_LABEL = { low: "Baixa", medium: "Média", high: "Alta" } as const;
@@ -47,9 +47,15 @@ export function CalendarForm({
       priority: "low",
     },
   });
+  const integration = useRecordIntegration();
   const kind = useField(form, { path: ["kind"] }).input;
 
-  const handleSubmit: SubmitHandler<typeof CalendarEventFormSchema> = (values) => {
+  const handleSubmit: SubmitHandler<typeof CalendarEventFormSchema> = async (values) => {
+    if (integration?.createCalendarEvent) {
+      const saved = await integration.createCalendarEvent(values);
+      if (saved) onClose();
+      return;
+    }
     const base = {
       id: `calendar-${crypto.randomUUID()}`,
       title: values.title,
@@ -62,9 +68,7 @@ export function CalendarForm({
     const event: CalendarEvent =
       values.kind === "task"
         ? { ...base, kind: "task", status: "pending", priority: PRIORITY_LABEL[values.priority] }
-        : values.kind === "evaluation"
-          ? { ...base, kind: "evaluation", grade: null }
-          : { ...base, kind: "class" };
+        : { ...base, kind: "evaluation", grade: null };
 
     calendar?.onSubmit?.(event); // TODO: chamar a API
     toast.add({ title: "Evento adicionado!", description: "Ele já aparece no seu calendário." });

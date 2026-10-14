@@ -10,10 +10,12 @@ export function NewRecordShell({
   id,
   children,
   onBack,
+  isSubmitting = false,
 }: {
   id: SingleRecordType;
   children: ReactNode;
   onBack?: () => void;
+  isSubmitting?: boolean;
 }) {
   const record = singleRecordDetails[id];
 
@@ -56,8 +58,13 @@ export function NewRecordShell({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.25 }}
       >
-        <Button type="submit" size="lg" className="h-14 w-full rounded-full text-base">
-          <record.Icon /> {record.submitLabel}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isSubmitting}
+          className="h-14 w-full rounded-full text-base"
+        >
+          <record.Icon /> {isSubmitting ? "Salvando..." : record.submitLabel}
         </Button>
       </motion.div>
     </>

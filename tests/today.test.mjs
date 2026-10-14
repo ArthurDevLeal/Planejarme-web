@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setup } from "./helpers/runtime.mjs";
+
+const { load } = setup(() => { throw new Error("Unexpected request"); });
+const { todayView, disciplineAverage, presence, taskStatus } = load("@/hooks/today-dashboard-data");
+const { academicDate, endOfAcademicDay } = load("@/lib/academic-date");
+const date = "2026-10-12";
+const evaluation = (id, score, weight = 1, day = date) => ({ id, title: id, score, weight, date: `${day}T15:00:00Z`, disciplineId: "d" });
+const discipline = { id: "d", name: "Algoritmos", absences: 4, gradingSystem: "ARITHMETIC", evaluations: [], schedules: [
+  { id: "s", dayOfWeek: 1, startTime: null, endTime: null, attended: false },
+  { id: "t", dayOfWeek: 2, startTime: "00:00", endTime: "01:00", attended: false },
+] };
+const task = (id, day = date, status = "PENDING") => ({ id, title: id, dueDate: `${day}T15:00:00Z`, status, disciplineId: "d", completedAt: null, updatedAt: `${date}T15:00:00Z` });
+const dashboard = { user: { id: "u" }, disciplines: [discipline], tasks: [] };
+
+test("datas usam Brasília e vencimento é 23h59, mesmo em UTC no dia seguinte", () => {
+  assert.equal(academicDate(new Date("2026-10-13T02:59:00Z")), date);
+  assert.equal(endOfAcademicDay(date), "2026-10-13T02:59:00.000Z");
+});
+test("médias simples e ponderadas ignoram avaliações sem nota e preservam nota zero", () => {
+  const evaluations = [evaluation("a", 0, 1), evaluation("b", 10, 3), evaluation("c", null, 4)];
+  assert.equal(disciplineAverage({ ...discipline, evaluations }), 5);
+  assert.equal(disciplineAverage({ ...discipline, gradingSystem: "WEIGHTED", evaluations }), 7.5);
+  assert.equal(disciplineAverage(discipline), null);
+});
+test("cronograma filtra hoje e distingue horário pendente de meia-noite real", () => {
+  const monday = todayView(dashboard, date);
+  assert.equal(monday.classes.length, 1);
+  assert.equal(monday.classes[0].time, "00:00");
+  assert.equal(monday.classes[0].timePending, true);
+  assert.equal(todayView(dashboard, "2026-10-13").classes[0].timePending, false);
+});
+test("entregas incluem concluídas e avaliações com nota, limitam quatro e contam todas por dia", () => {
+  const data = { ...dashboard, tasks: [task("a"), task("b", date, "COMPLETED"), task("c"), task("d"), task("e"), task("old", "2026-10-11"), task("later", "2026-10-15")],
+    disciplines: [{ ...discipline, evaluations: [evaluation("assessment", 8), evaluation("tomorrow", null, 1, "2026-10-13")] }] };
+  const view = todayView(data, date);
+  assert.equal(view.groups[0].total, 6);
+  assert.equal(view.groups[0].items.length, 4);
+  assert.equal(view.groups.length, 2);
+  assert.equal(view.groups[1].items[0].kind, "evaluation");
+  assert.ok(view.groups.flatMap((group) => group.items).every((item) => !["old", "later"].includes(item.id)));
+});
+test("semana é domingo até o domingo seguinte exclusivo; cabeçalho conta só pendências", () => {
+  const data = { ...dashboard, tasks: [task("sun", "2026-10-11"), task("sat", "2026-10-17"), task("next", "2026-10-18"), task("done", date, "COMPLETED")],
+    disciplines: [{ ...discipline, evaluations: [evaluation("pending", null), evaluation("graded", 8)] }] };
+  assert.match(todayView(data, date).message, /3 entregas/);
+});
+test("presença otimista é idempotente, afeta só sua disciplina e pode ser revertida", () => {
+  const original = structuredClone(dashboard);
+  const checked = presence("s", true)(dashboard);
+  assert.equal(checked.disciplines[0].absences, 3);
+  assert.equal(presence("s", true)(checked).disciplines[0].absences, 3);
+  assert.equal(presence("s", false)(checked).disciplines[0].absences, 4);
+  assert.deepEqual(dashboard, original);
+});
+test("reabrir tarefa limpa estado de conclusão sem alterar outras tarefas", () => {
+  const data = { ...dashboard, tasks: [task("a"), task("b")] };
+  const completed = taskStatus("a", true)(data);
+  assert.equal(completed.tasks[0].status, "COMPLETED");
+  assert.equal(completed.tasks[1].status, "PENDING");
+  const reopened = taskStatus("a", false)(completed);
+  assert.equal(reopened.tasks[0].status, "PENDING");
+  assert.equal(reopened.tasks[0].completedAt, null);
+});
+test("caixa de entrada mapeia inboxItems em inboxFiles preservando título ou conteúdo", () => {
+  const data = {
+    ...dashboard,
+    inboxItems: [
+      { id: "i1", title: "Resumo Aula 1.pdf", content: "upload", type: "FILE" },
+      { id: "i2", title: null, content: "Nota de áudio rápida", type: "AUDIO" },
+      { id: "i3", title: "", content: "", type: "NOTE" },
+    ],
+  };
+  const view = todayView(data, date);
+  assert.equal(view.inboxFiles.length, 3);
+  assert.equal(view.inboxFiles[0].id, "i1");
+  assert.equal(view.inboxFiles[0].name, "Resumo Aula 1.pdf");
+  assert.equal(view.inboxFiles[1].id, "i2");
+  assert.equal(view.inboxFiles[1].name, "Nota de áudio rápida");
+  assert.equal(view.inboxFiles[2].id, "i3");
+  assert.equal(view.inboxFiles[2].name, "Item da caixa de entrada");
+});
+

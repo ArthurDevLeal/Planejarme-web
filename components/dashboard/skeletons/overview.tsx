@@ -49,7 +49,8 @@ export function SubjectsSkeleton({ subjects }: { subjects: SubjectItem[] }) {
     : Array.from({ length: 4 }, (_, i) => ({
         id: String(i),
         name: "Disciplina",
-        averages: [0, 0],
+        average: null,
+        absences: 0,
       }));
   return (
     <>
@@ -61,14 +62,8 @@ export function SubjectsSkeleton({ subjects }: { subjects: SubjectItem[] }) {
           <div key={row.id} className="flex min-w-0 gap-4">
             <div className="flex flex-col">
               <SkeletonText className="font-medium">{row.name}</SkeletonText>
-              {row.averages.map((avg, i) => (
-                <SkeletonText key={i}>
-                  Média atual:{" "}
-                  <span className="font-heading text-lg font-bold">
-                    {avg}/10
-                  </span>
-                </SkeletonText>
-              ))}
+              <SkeletonText>Média atual: <span className="font-heading text-lg font-bold">0,0/10</span></SkeletonText>
+              <SkeletonText>Faltas: <span className="font-heading text-lg font-bold">0</span> aulas</SkeletonText>
             </div>
             <div className="flex shrink-0 flex-col justify-between">
               <SkeletonAction size="icon-sm" />

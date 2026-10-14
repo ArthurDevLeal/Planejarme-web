@@ -1,5 +1,6 @@
 "use client";
 
+import { useRecordIntegration } from "../integration";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import type { CreateDisciplineInput } from "@/schemas/dashboard/discipline-schema";
@@ -11,9 +12,15 @@ import { NewRecordField } from "../field";
 import { NewRecordShell } from "../shell";
 
 export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
+  const integration = useRecordIntegration();
   const form = useForm({ schema: DisciplineFormSchema, initialInput: { days: [] } });
 
-  const handleSubmit: SubmitHandler<typeof DisciplineFormSchema> = ({ days, ...discipline }) => {
+  const handleSubmit: SubmitHandler<typeof DisciplineFormSchema> = async (values) => {
+    if (integration) {
+      await integration.createDiscipline(values);
+      return;
+    }
+    const { days, ...discipline } = values;
     const payload: Omit<CreateDisciplineInput, "userId"> = discipline;
     // TODO: chamar a API (adicionar userId). `days` vira schedules (dayOfWeek), mas o design não tem horário.
     console.info("create discipline", payload, days);
@@ -23,6 +30,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
 
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
+      <fieldset disabled={Boolean(integration?.isSaving)} className="contents">
       <NewRecordShell id="discipline" onBack={onBack}>
         <FormischField of={form} path={["name"]}>
           {(field) => (
@@ -65,6 +73,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
           )}
         </FormischField>
       </NewRecordShell>
+      </fieldset>
     </Form>
   );
 }

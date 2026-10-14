@@ -3,6 +3,24 @@ import { schedulesApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 
+export function useSetAttendance() {
+  const { trigger, isMutating } = useApiMutation(
+    routes.schedules.collection,
+    ({ id, attended }: { id: string; attended: boolean }) => schedulesApi.setAttendance(id, attended),
+    "schedules",
+  );
+  return { setAttendance: trigger, isSaving: isMutating };
+}
+
+export function useSetHistoricalAttendance() {
+  const { trigger, isMutating } = useApiMutation(
+    routes.schedules.collection,
+    ({ id, date, attended }: { id: string; date: string; attended: boolean }) => schedulesApi.setAttendanceOn(id, date, attended),
+    "schedules",
+  );
+  return { setHistoricalAttendance: trigger, isSaving: isMutating };
+}
+
 export function useSchedulesByUser(id: string | null | undefined) {
   const key = id?.trim() ? routes.schedules.byUser(id) : null;
   const { data, ...state } = useApiQuery(key, schedulesApi.list);

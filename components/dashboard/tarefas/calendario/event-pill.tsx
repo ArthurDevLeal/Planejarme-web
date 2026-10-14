@@ -66,7 +66,7 @@ export function EventPill({ event, selected, full, draggable = false, onSelect, 
         }}
         className={cn("min-w-0 flex-1 text-left font-medium focus-visible:outline-2 focus-visible:outline-ring", !full && "truncate")}
       >
-        <span className="tabular-nums">{event.time}</span> {event.title}
+        <span className="tabular-nums">{event.time ?? "Sem definição"}</span> {event.title}
       </button>
     </div>
   );

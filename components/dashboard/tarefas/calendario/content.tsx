@@ -1,22 +1,16 @@
 "use client";
-import type { AsyncCardProps } from "../../card-state";
 import { CalendarSkeleton } from "../../skeletons/calendar";
 import { Dashboard } from "@/components/dashboard";
+import { NewRecord } from "@/components/dashboard/new-record";
+import { Button } from "@/components/ui/button";
+import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { AgendaList } from "./agenda-list";
 import { CalendarToolbar } from "./calendar-toolbar";
 import { EventDetailsCard } from "./event-details-card";
 import { MonthGrid } from "./month-grid";
 import { WeekGrid } from "./week-grid";
 import { useCalendar } from "./root";
-interface CalendarioContentProps extends AsyncCardProps {
-  detailsLoading?: boolean;
-  detailsError?: string | null;
-}
-export function CalendarioContent({
-  detailsLoading,
-  detailsError,
-  ...state
-}: CalendarioContentProps) {
+export function CalendarioContent() {
   const {
     today,
     subjects,
@@ -30,6 +24,14 @@ export function CalendarioContent({
     absences,
     eventsByDay,
     listDays,
+    listHasMore,
+    listExpanded,
+    setListExpanded,
+    undefinedDays,
+    undefinedHasMore,
+    undefinedExpanded,
+    setUndefinedExpanded,
+    state: calendarState,
     setView,
     setSubject,
     setSearch,
@@ -40,6 +42,10 @@ export function CalendarioContent({
     registerAbsence,
     openEventForm,
     moveEvent,
+    onEventAction,
+    openScheduleForm,
+    scheduleEditor,
+    setScheduleEditor,
     onToday,
   } = useCalendar();
   return (
@@ -62,7 +68,7 @@ export function CalendarioContent({
       </Dashboard.Card>
 
       <Dashboard.Card
-        {...state}
+            {...calendarState}
         requestKey="calendar-events"
         skeleton={
           <CalendarSkeleton
@@ -131,15 +137,40 @@ export function CalendarioContent({
         </Dashboard.Card.Content>
       </Dashboard.Card>
 
+      {view === "list" && listHasMore && <div className="flex justify-center"><Button type="button" variant="outline" onClick={() => setListExpanded((value) => !value)}>{listExpanded ? <IconChevronUp /> : <IconChevronDown />}{listExpanded ? "Mostrar menos" : "Ver mais eventos"}</Button></div>}
+
+      {undefinedDays.length > 0 && (
+        <div className="flex flex-col items-center gap-3">
+          <Dashboard.Card className="w-full">
+            <Dashboard.Card.Header>
+              <Dashboard.Card.Title>Sem definição</Dashboard.Card.Title>
+              <Dashboard.Card.Description>Eventos cadastrados sem horário definido.</Dashboard.Card.Description>
+            </Dashboard.Card.Header>
+            <Dashboard.Card.Content>
+              <AgendaList
+                days={undefinedDays}
+                selectedId={selectedId}
+                onSelectEvent={setSelectedId}
+                onToggleTask={toggleTask}
+              />
+            </Dashboard.Card.Content>
+          </Dashboard.Card>
+          {undefinedHasMore && <Button type="button" variant="outline" onClick={() => setUndefinedExpanded((value) => !value)}>{undefinedExpanded ? <IconChevronUp /> : <IconChevronDown />}{undefinedExpanded ? "Mostrar menos" : "Ver mais eventos"}</Button>}
+        </div>
+      )}
+
       <EventDetailsCard
-        isLoading={detailsLoading}
-        error={detailsError}
+        isLoading={calendarState.isLoading}
+        error={calendarState.error}
         event={selectedEvent}
         absence={selectedEvent ? absences[selectedEvent.subject] : undefined}
         subject={subjects.find((s) => s.name === selectedEvent?.subject)}
         onToggleTask={toggleTask}
         onRegisterAbsence={registerAbsence}
+        onAction={onEventAction}
+        onEditSchedule={openScheduleForm}
       />
+      {scheduleEditor && <NewRecord.SingleFormDialog type="schedule" disciplines={subjects.map((subject) => ({ id: subject.id, name: subject.name }))} hideTrigger open onOpenChange={(open) => { if (!open) setScheduleEditor(null); }} schedule={scheduleEditor} title={scheduleEditor.defaults.mode === "create" ? "Nova aula" : "Editar horário da aula"} description={scheduleEditor.defaults.mode === "create" ? "Escolha a disciplina, os dias e a duração da aula." : "Defina o horário padrão ou altere apenas esta aula."} />}
     </div>
   );
 }

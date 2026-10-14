@@ -24,6 +24,7 @@ import { MaterialForm } from "./material-form";
 import { AbsenceForm } from "./absence-form";
 import { ShortcutForm } from "./shortcut-form";
 import { CalendarForm, type CalendarFormExtras } from "./calendar-form";
+import { ScheduleForm, type ScheduleFormExtras } from "./schedule-form";
 
 type NewRecordFormProps = {
   disciplines: DisciplineOption[];
@@ -31,6 +32,7 @@ type NewRecordFormProps = {
   onBack?: () => void;
   /** Usado apenas pelo formulário `calendar`. */
   calendar?: CalendarFormExtras;
+  schedule?: ScheduleFormExtras;
 };
 
 type NewRecordContentBaseProps = {
@@ -51,6 +53,7 @@ type NewRecordSingleFormContentProps = NewRecordContentBaseProps & {
   mode: "single-form";
   type: SingleRecordType;
   calendar?: CalendarFormExtras;
+  schedule?: ScheduleFormExtras;
 };
 
 const forms = {
@@ -61,6 +64,7 @@ const forms = {
   absence: AbsenceForm,
   shortcut: ShortcutForm,
   calendar: CalendarForm,
+  schedule: ScheduleForm,
 } satisfies Record<SingleRecordType, ComponentType<NewRecordFormProps>>;
 
 const fade = { opacity: 0, transition: { duration: 0.15 } };
@@ -84,14 +88,16 @@ export function NewRecordRoot({
 export function NewRecordTrigger({
   label = "Novo registro",
   className,
+  disabled = false,
 }: {
   label?: string;
   className?: string;
+  disabled?: boolean;
 }) {
   return (
     <DialogTrigger
       render={
-        <Button size="lg" className={cn("h-12", className)}>
+        <Button size="lg" className={cn("h-12", className)} disabled={disabled}>
           <IconLibraryPlusFilled /> {label}
         </Button>
       }
@@ -106,6 +112,7 @@ export function NewRecordContent(props: NewRecordPickerContentProps | NewRecordS
   const onBack = isSingleForm ? undefined : props.onBack;
   const onSelect = isSingleForm ? undefined : props.onSelect;
   const calendar = isSingleForm ? props.calendar : undefined;
+  const schedule = isSingleForm ? props.schedule : undefined;
   const ActiveForm = selected ? forms[selected] : null;
 
   const [height, setHeight] = useState<number | "auto">("auto");
@@ -133,11 +140,12 @@ export function NewRecordContent(props: NewRecordPickerContentProps | NewRecordS
             {ActiveForm ? (
               <motion.div key="form" exit={fade}>
                 <ActiveForm
-                  key={calendar ? `${selected}-${calendar.defaults?.kind}-${calendar.defaults?.date}-${calendar.defaults?.time}` : selected}
+                  key={calendar ? `${selected}-${calendar.defaults?.kind}-${calendar.defaults?.date}-${calendar.defaults?.time}` : schedule ? `${selected}-${schedule.defaults?.disciplineId}-${schedule.defaults?.scheduleId}-${schedule.defaults?.startTime}` : selected}
                   disciplines={disciplines}
                   onClose={onClose}
                   onBack={onBack}
                   calendar={calendar}
+                  schedule={schedule}
                 />
               </motion.div>
             ) : onSelect ? (

@@ -4,7 +4,7 @@ import { materialSchema } from "./material-schema";
 import { evaluationSchema } from "./evaluation-schema";
 import * as v from "valibot";
 
-export const createDisciplineSchema = v.object({
+const baseCreateDisciplineSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
   professor: v.optional(v.pipe(v.string(), v.maxLength(150))),
   classroom: v.optional(v.pipe(v.string(), v.maxLength(100))),
@@ -20,19 +20,44 @@ export const createDisciplineSchema = v.object({
     v.pipe(v.string(), v.minLength(1), v.maxLength(50)),
   ),
   userId: v.pipe(v.string(), v.minLength(1)),
+  days: v.optional(v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.minLength(1))),
 });
+
+export const createDisciplineSchema = v.pipe(
+  baseCreateDisciplineSchema,
+  v.forward(
+    v.check(
+      (data) => data.absences === undefined || data.absences <= data.workloadHours,
+      "O número de faltas não pode ultrapassar a carga horária total.",
+    ),
+    ["absences"],
+  ),
+);
 export type CreateDisciplineInput = v.InferOutput<
   typeof createDisciplineSchema
 >;
 
-export const updateDisciplineSchema = v.partial(
-  v.omit(createDisciplineSchema, ["userId"]),
+export const updateDisciplineSchema = v.pipe(
+  v.partial(v.omit(baseCreateDisciplineSchema, ["userId", "days"])),
+  v.forward(
+    v.check(
+      (data) =>
+        data.absences === undefined ||
+        data.workloadHours === undefined ||
+        data.absences <= data.workloadHours,
+      "O número de faltas não pode ultrapassar a carga horária total.",
+    ),
+    ["absences"],
+  ),
 );
 export type UpdateDisciplineInput = v.InferOutput<
   typeof updateDisciplineSchema
 >;
 
-export const scheduleSummarySchema = scheduleSchema;
+export const scheduleSummarySchema = v.object({
+  ...scheduleSchema.entries,
+  attendances: v.optional(v.array(v.object({ id: v.string(), scheduleId: v.string(), date: v.string(), attended: v.boolean() }))),
+});
 export const materialSummarySchema = materialSchema;
 
 export const disciplineSchema = v.object({
@@ -42,8 +67,11 @@ export const disciplineSchema = v.object({
   classroom: v.nullable(v.string()),
   workloadHours: v.pipe(v.number(), v.finite()),
   absences: v.pipe(v.number(), v.finite()),
+  manualAbsences: v.optional(v.pipe(v.number(), v.finite())),
+  scheduleAbsences: v.optional(v.pipe(v.number(), v.finite())),
   gradingSystem: v.string(),
   userId: v.string(),
+  semesterId: v.optional(v.nullable(v.string())),
   schedules: v.optional(v.array(scheduleSummarySchema)),
   materials: v.optional(v.array(materialSummarySchema)),
   evaluations: v.optional(v.array(evaluationSchema)),

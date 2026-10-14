@@ -10,7 +10,7 @@ export const createEvaluationSchema = v.object({
       v.check((value) => value > 0, "O peso deve ser maior que zero."),
     ),
   ),
-  score: v.optional(v.pipe(v.pipe(v.number(), v.finite()), v.minValue(0))),
+  score: v.optional(v.pipe(v.pipe(v.number(), v.finite()), v.minValue(0), v.maxValue(10))),
   date: dateStringSchema,
   disciplineId: v.pipe(v.string(), v.minLength(1)),
 });

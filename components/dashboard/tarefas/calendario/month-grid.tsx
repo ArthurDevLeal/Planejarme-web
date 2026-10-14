@@ -83,14 +83,14 @@ export function MonthGrid({
                 "block min-h-16 min-w-0 cursor-pointer border-b border-r border-border p-1 @3xl/card:min-h-28 @3xl/card:p-2",
                 "[&:nth-child(7n)]:border-r-0",
                 outside && "bg-surface-muted/40 opacity-60",
-                selectedDay === key && "@3xl/card:bg-transparent bg-primary/10",
+                selectedDay === key && "bg-primary/15 ring-2 ring-inset ring-primary",
                 dragOver === key && "bg-primary/15 ring-2 ring-inset ring-primary"
               )}
             >
               <span
                 className={cn(
                   "mb-1 inline-grid size-6 place-items-center rounded-full text-xs font-semibold",
-                  isToday ? "bg-primary text-primary-foreground" : "text-foreground"
+                  selectedDay === key || isToday ? "bg-primary text-primary-foreground" : "text-foreground"
                 )}
                 aria-label={isToday ? `Hoje, dia ${day.getDate()}` : undefined}
               >

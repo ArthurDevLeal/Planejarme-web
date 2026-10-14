@@ -25,6 +25,27 @@ export function ShortcutBoard() {
     }));
 
   async function addShortcut(values: { name: string; link: string }) {
+    const previousMaterials = materials;
+    const tempId = `temp-${crypto.randomUUID()}`;
+    const provisional = {
+      id: tempId,
+      title: values.name.trim(),
+      url: values.link.trim(),
+      type: "SHORTCUT" as const,
+      fileSizeMb: null,
+      mimeType: null,
+      disciplineId: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    // Atualização otimista
+    await mutate(
+      routes.materials.byUser("me"),
+      [provisional, ...(previousMaterials ?? [])],
+      false,
+    );
+
     try {
       await materialsApi.create({
         title: values.name.trim(),
@@ -39,15 +60,26 @@ export function ShortcutBoard() {
         description: `${values.name} foi salvo nos seus atalhos.`,
       });
     } catch {
+      // Rollback se falhar
+      await mutate(routes.materials.byUser("me"), previousMaterials, false);
       toast.add({
         type: "error",
         title: "Erro ao adicionar",
-        description: "Não foi possível cadastrar o atalho. Tente novamente.",
+        description: "Não foi possível cadastrar o atalho. A alteração foi desfeita.",
       });
     }
   }
 
   async function removeShortcut(id: string) {
+    const previousMaterials = materials;
+
+    // Atualização otimista
+    await mutate(
+      routes.materials.byUser("me"),
+      (previousMaterials ?? []).filter((m) => m.id !== id),
+      false,
+    );
+
     try {
       await materialsApi.remove(id);
       await mutate(routes.materials.byUser("me"));
@@ -57,10 +89,12 @@ export function ShortcutBoard() {
         description: "O atalho foi excluído com sucesso.",
       });
     } catch {
+      // Rollback se falhar
+      await mutate(routes.materials.byUser("me"), previousMaterials, false);
       toast.add({
         type: "error",
         title: "Erro ao remover",
-        description: "Não foi possível remover o atalho.",
+        description: "Não foi possível remover o atalho. A alteração foi desfeita.",
       });
     }
   }

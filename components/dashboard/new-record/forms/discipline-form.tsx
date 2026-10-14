@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import type { CreateDisciplineInput } from "@/schemas/dashboard/discipline-schema";
-import { DisciplineFormSchema, type DisciplineFormValues } from "@/schemas/dashboard/forms/discipline-form-schema";
+import { DisciplineFormSchema, type DisciplineFormValues, type DaySchedule } from "@/schemas/dashboard/forms/discipline-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
 import { WeekdayPicker } from "../controls";
@@ -16,6 +16,15 @@ import { addHoursToTime } from "../form-helpers";
 import { IconClock, IconSchoolFilled } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
 
+const DAY_NAMES = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+
+interface DayScheduleItem {
+  dayOfWeek: number;
+  hasSchedule: boolean;
+  startTime: string;
+  durationHours: number;
+}
+
 export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBack?: () => void }) {
   const integration = useRecordIntegration();
   const form = useForm({ schema: DisciplineFormSchema, initialInput: { days: [] } });
@@ -23,54 +32,86 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
   const [step, setStep] = useState<1 | 2>(1);
   const [step1Data, setStep1Data] = useState<DisciplineFormValues | null>(null);
 
-  // Estados do Passo 2 (Horário da aula)
-  const [scheduleDays, setScheduleDays] = useState<number[]>([]);
-  const [startTime, setStartTime] = useState("08:00");
-  const [durationHours, setDurationHours] = useState(2);
-  const [daysError, setDaysError] = useState<string[] | null>(null);
-  const [startTimeError, setStartTimeError] = useState<string[] | null>(null);
-  const [durationError, setDurationError] = useState<string[] | null>(null);
+  // Estados dos horários por dia no Passo 2
+  const [daySchedules, setDaySchedules] = useState<DayScheduleItem[]>([]);
+  const [scheduleErrors, setScheduleErrors] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Avança para o Passo 2 ao validar os dados iniciais
   const handleStep1Submit: SubmitHandler<typeof DisciplineFormSchema> = (values) => {
     setStep1Data(values);
-    setScheduleDays(values.days);
+    // Inicializa horários para cada dia selecionado
+    setDaySchedules(
+      values.days.map((dayOfWeek) => ({
+        dayOfWeek,
+        hasSchedule: true,
+        startTime: "08:00",
+        durationHours: 2,
+      })),
+    );
+    setScheduleErrors(null);
     setStep(2);
   };
+
+  function updateDaySchedule(dayOfWeek: number, patch: Partial<DayScheduleItem>) {
+    setDaySchedules((prev) =>
+      prev.map((item) => (item.dayOfWeek === dayOfWeek ? { ...item, ...patch } : item)),
+    );
+    setScheduleErrors(null);
+  }
+
+  function copyFirstDayToAll() {
+    if (daySchedules.length < 2) return;
+    const first = daySchedules[0];
+    setDaySchedules((prev) =>
+      prev.map((item) => ({
+        ...item,
+        hasSchedule: first.hasSchedule,
+        startTime: first.startTime,
+        durationHours: first.durationHours,
+      })),
+    );
+    toast.add({
+      type: "success",
+      title: "Horários replicados",
+      description: `O horário de ${DAY_NAMES[first.dayOfWeek]} foi copiado para todos os dias.`,
+    });
+  }
 
   // Salva a disciplina com ou sem horários definidos
   async function handleFinalSave(withSchedule: boolean) {
     if (!step1Data) return;
 
     if (withSchedule) {
-      let hasError = false;
-      if (!scheduleDays || scheduleDays.length === 0) {
-        setDaysError(["Selecione ao menos um dia para a aula"]);
-        hasError = true;
+      const invalid = daySchedules.some(
+        (d) => d.hasSchedule && (!d.startTime || !/^\d{2}:\d{2}$/.test(d.startTime)),
+      );
+      if (invalid) {
+        setScheduleErrors("Informe um horário válido (HH:mm) para os dias com horário ativado.");
+        return;
       }
-      if (!startTime || !/^\d{2}:\d{2}$/.test(startTime)) {
-        setStartTimeError(["Informe um horário válido no formato HH:mm"]);
-        hasError = true;
-      }
-      if (!durationHours || durationHours < 1) {
-        setDurationError(["A duração deve ser de pelo menos 1 hora"]);
-        hasError = true;
-      }
-      if (hasError) return;
     }
 
-    const finalDays = withSchedule ? scheduleDays : step1Data.days;
-    const computedEndTime = withSchedule ? addHoursToTime(startTime, durationHours) : undefined;
-    const finalStartTime = withSchedule ? startTime : undefined;
+    const schedulesPayload: DaySchedule[] = withSchedule
+      ? daySchedules.map((d) => ({
+          dayOfWeek: d.dayOfWeek,
+          startTime: d.hasSchedule ? d.startTime : null,
+          durationHours: d.hasSchedule ? d.durationHours : undefined,
+          endTime: d.hasSchedule ? addHoursToTime(d.startTime, d.durationHours) : null,
+        }))
+      : daySchedules.map((d) => ({
+          dayOfWeek: d.dayOfWeek,
+          startTime: null,
+          endTime: null,
+        }));
+
+    const finalDays = daySchedules.map((d) => d.dayOfWeek);
 
     const payload: DisciplineFormValues = {
       name: step1Data.name.trim(),
       workloadHours: step1Data.workloadHours,
       days: finalDays,
-      startTime: finalStartTime,
-      endTime: computedEndTime,
-      durationHours: withSchedule ? durationHours : undefined,
+      schedules: schedulesPayload,
     };
 
     setIsSubmitting(true);
@@ -83,16 +124,19 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
         return;
       }
 
-      const { days, startTime: st, endTime: et, durationHours: dh, ...discipline } = payload;
+      const { days, schedules, ...discipline } = payload;
       const apiPayload: Omit<CreateDisciplineInput, "userId"> = {
         ...discipline,
-        startTime: st,
-        endTime: et,
+        schedules: schedules?.map((s) => ({
+          dayOfWeek: s.dayOfWeek,
+          startTime: s.startTime ?? null,
+          endTime: s.endTime ?? null,
+        })),
       };
-      console.info("create discipline with schedule", apiPayload, days);
+      console.info("create discipline with per-day schedule", apiPayload, days);
       toast.add({
         title: "Disciplina adicionada!",
-        description: withSchedule ? "Horários salvos na sua grade." : "Ela já aparece na sua grade.",
+        description: withSchedule ? "Horários das aulas salvos na sua grade." : "Ela já aparece na sua grade.",
       });
       onClose();
     } catch {
@@ -106,7 +150,6 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
     }
   }
 
-  const computedEndTime = addHoursToTime(startTime, durationHours);
   const isSaving = isSubmitting || Boolean(integration?.isSaving);
 
   return (
@@ -189,7 +232,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
             <fieldset disabled={isSaving} className="contents">
               <NewRecordShell
                 id="schedule"
-                title="Horário da aula"
+                title="Horários das aulas"
                 onBack={() => setStep(1)}
                 submitLabel="Adicionar disciplina"
                 submitIcon={IconSchoolFilled}
@@ -202,7 +245,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                     onClick={() => void handleFinalSave(false)}
                     className="h-10 w-full rounded-full text-xs text-muted-foreground hover:text-foreground"
                   >
-                    Pular horário e salvar apenas os dias
+                    Pular horários e salvar apenas os dias
                   </Button>
                 }
               >
@@ -216,56 +259,99 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                   />
                 </NewRecordField>
 
-                {/* Dias da aula selecionados no Passo 1 (ajustáveis se necessário) */}
-                <NewRecordField label="Dias da aula" errors={daysError}>
-                  <WeekdayPicker
-                    value={scheduleDays}
-                    onChange={(days) => {
-                      setScheduleDays(days);
-                      if (days.length > 0) setDaysError(null);
-                    }}
-                  />
-                </NewRecordField>
+                {/* Lista de dias para configurar horário individualmente */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-primary-foreground">
+                      Horários por dia de aula
+                    </span>
+                    {daySchedules.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={copyFirstDayToAll}
+                        className="text-xs font-medium text-primary-foreground/80 hover:text-primary-foreground underline underline-offset-2"
+                      >
+                        Copiar horário do 1º dia para todos
+                      </button>
+                    )}
+                  </div>
 
-                {/* Horário inicial */}
-                <NewRecordField label="Horário inicial" htmlFor="schedule-start" errors={startTimeError}>
-                  <Input
-                    id="schedule-start"
-                    type="time"
-                    step={300}
-                    value={startTime}
-                    onChange={(e) => {
-                      setStartTime(e.target.value);
-                      if (e.target.value) setStartTimeError(null);
-                    }}
-                    className={pillClass}
-                  />
-                </NewRecordField>
+                  {scheduleErrors && (
+                    <p className="text-xs text-destructive bg-destructive/10 rounded-xl px-3 py-2 font-medium">
+                      {scheduleErrors}
+                    </p>
+                  )}
 
-                {/* Duração em horas */}
-                <NewRecordField label="Duração em horas" htmlFor="schedule-duration" errors={durationError}>
-                  <Input
-                    id="schedule-duration"
-                    type="number"
-                    min={1}
-                    max={12}
-                    step={1}
-                    value={durationHours}
-                    onChange={(e) => {
-                      const val = Number(e.target.value) || 1;
-                      setDurationHours(val);
-                      if (val >= 1) setDurationError(null);
-                    }}
-                    className={pillClass}
-                  />
-                </NewRecordField>
+                  {daySchedules.map((day) => {
+                    const computedEnd = addHoursToTime(day.startTime, day.durationHours);
+                    return (
+                      <div
+                        key={day.dayOfWeek}
+                        className="rounded-2xl bg-primary-foreground/70 p-4 text-foreground flex flex-col gap-3 transition-colors"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm">
+                              {DAY_NAMES[day.dayOfWeek]}
+                            </span>
+                            {day.hasSchedule && (
+                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                                {day.startTime} – {computedEnd} ({day.durationHours}h)
+                              </span>
+                            )}
+                          </div>
+                          <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={day.hasSchedule}
+                              onChange={(e) =>
+                                updateDaySchedule(day.dayOfWeek, { hasSchedule: e.target.checked })
+                              }
+                              className="size-3.5 accent-primary rounded"
+                            />
+                            <span>Definir horário</span>
+                          </label>
+                        </div>
 
-                {/* Resumo visual do horário */}
-                <div className="flex items-center justify-between rounded-2xl bg-primary-foreground/70 px-4 py-3 text-xs text-foreground">
-                  <span className="font-medium text-muted-foreground">Previsão das aulas:</span>
-                  <span className="font-semibold text-foreground">
-                    {startTime} – {computedEndTime} ({durationHours}h)
-                  </span>
+                        {day.hasSchedule && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                                Horário inicial
+                              </label>
+                              <Input
+                                type="time"
+                                step={300}
+                                value={day.startTime}
+                                onChange={(e) =>
+                                  updateDaySchedule(day.dayOfWeek, { startTime: e.target.value })
+                                }
+                                className="h-10 rounded-xl border-none bg-background px-3 text-xs text-foreground focus-visible:ring-1"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                                Duração em horas
+                              </label>
+                              <Input
+                                type="number"
+                                min={1}
+                                max={12}
+                                step={1}
+                                value={day.durationHours}
+                                onChange={(e) =>
+                                  updateDaySchedule(day.dayOfWeek, {
+                                    durationHours: Number(e.target.value) || 1,
+                                  })
+                                }
+                                className="h-10 rounded-xl border-none bg-background px-3 text-xs text-foreground focus-visible:ring-1"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </NewRecordShell>
             </fieldset>

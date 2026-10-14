@@ -6,6 +6,8 @@ import { IconTrash } from "@tabler/icons-react";
 import type { Discipline } from "./types";
 import { weekDays } from "./types";
 
+const DAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
 interface DisciplineCardProps {
   discipline: Discipline;
   onRemove: (id: string) => void;
@@ -13,12 +15,23 @@ interface DisciplineCardProps {
 }
 
 export function DisciplineCard({ discipline, onRemove, onToggleDay }: DisciplineCardProps) {
+  const scheduleSummary = (discipline.schedules ?? [])
+    .filter((s) => s.startTime)
+    .sort((a, b) => (a.dayOfWeek === 0 ? 7 : a.dayOfWeek) - (b.dayOfWeek === 0 ? 7 : b.dayOfWeek))
+    .map((s) => `${DAY_LABELS[s.dayOfWeek]} ${s.startTime}${s.endTime ? `–${s.endTime}` : ""}`)
+    .join(" • ");
+
   return (
     <article className="flex min-h-32 flex-col justify-between rounded-xl bg-card px-5 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-xl font-bold leading-tight [overflow-wrap:anywhere]">{discipline.name}</h2>
-          <p className="mt-2 text-xs text-muted-foreground">Carga horária: {discipline.hours}</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">Carga horária: {discipline.hours}</p>
+          {scheduleSummary && (
+            <p className="mt-1 text-xs font-semibold text-primary">
+              {scheduleSummary}
+            </p>
+          )}
         </div>
         <Button
           type="button"

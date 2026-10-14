@@ -28,10 +28,75 @@ export function DisciplineBoard() {
     name: d.name,
     hours: `${d.workloadHours} Horas`,
     days: (d.schedules ?? []).map((s) => dayOfWeekToUiIndex(s.dayOfWeek)),
+    schedules: (d.schedules ?? []).map((s) => ({
+      dayOfWeek: s.dayOfWeek,
+      startTime: s.startTime,
+      endTime: s.endTime,
+    })),
   }));
 
-  async function addDiscipline(values: { name: string; hours: string }) {
+  async function addDiscipline(values: {
+    name: string;
+    hours: string;
+    days: number[];
+    schedules?: { dayOfWeek: number; startTime?: string | null; endTime?: string | null }[];
+  }) {
     const hoursNum = parseInt(values.hours.replace(/\D/g, ""), 10) || 60;
+    const daysToSave = values.days.map(uiIndexToDayOfWeek);
+    const tempId = `temp-${crypto.randomUUID()}`;
+
+    const previousDashboard = dashboard;
+
+    const provisionalSchedules = values.schedules && values.schedules.length > 0
+      ? values.schedules.map((s, idx) => ({
+          id: `temp-sched-${idx}`,
+          dayOfWeek: s.dayOfWeek,
+          startTime: s.startTime ?? null,
+          endTime: s.endTime ?? null,
+          disciplineId: tempId,
+          attended: false,
+          attendanceSince: new Date().toISOString(),
+          attendances: [],
+        }))
+      : daysToSave.map((dow, idx) => ({
+          id: `temp-sched-${idx}`,
+          dayOfWeek: dow,
+          startTime: null,
+          endTime: null,
+          disciplineId: tempId,
+          attended: false,
+          attendanceSince: new Date().toISOString(),
+          attendances: [],
+        }));
+
+    const provisionalDiscipline = {
+      id: tempId,
+      name: values.name.trim(),
+      workloadHours: hoursNum,
+      professor: null,
+      classroom: null,
+      gradingSystem: "ARITHMETIC",
+      absences: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      evaluations: [],
+      materials: [],
+      schedules: provisionalSchedules,
+    };
+
+    // 1. Atualização Otimista no SWR
+    await mutate(
+      routes.users.dashboard("me"),
+      (current: typeof dashboard) => {
+        if (!current) return current;
+        return {
+          ...current,
+          disciplines: [...(current.disciplines ?? []), provisionalDiscipline as any],
+        };
+      },
+      false,
+    );
+
     try {
       setIsProcessing("adding");
       await disciplinesApi.create({
@@ -39,7 +104,8 @@ export function DisciplineBoard() {
         workloadHours: hoursNum,
         userId: dashboard?.user?.id || "me",
         gradingSystem: (dashboard?.user as { defaultGradingSystem?: string | null } | undefined)?.defaultGradingSystem || "ARITHMETIC",
-        days: [1, 3], // Padrão inicial: Segunda e Quarta
+        days: daysToSave,
+        schedules: values.schedules,
       });
 
       markAccountConfigured();
@@ -50,10 +116,12 @@ export function DisciplineBoard() {
         description: `${values.name} foi cadastrada com sucesso.`,
       });
     } catch {
+      // Rollback se falhar
+      await mutate(routes.users.dashboard("me"), previousDashboard, false);
       toast.add({
         type: "error",
-        title: "Erro ao adicionar",
-        description: "Não foi possível cadastrar a disciplina. Tente novamente.",
+        title: "Erro ao adicionar disciplina",
+        description: "Não foi possível cadastrar a disciplina. A alteração foi desfeita.",
       });
     } finally {
       setIsProcessing(null);
@@ -61,6 +129,21 @@ export function DisciplineBoard() {
   }
 
   async function removeDiscipline(id: string) {
+    const previousDashboard = dashboard;
+
+    // 1. Atualização Otimista
+    await mutate(
+      routes.users.dashboard("me"),
+      (current: typeof dashboard) => {
+        if (!current) return current;
+        return {
+          ...current,
+          disciplines: (current.disciplines ?? []).filter((d) => d.id !== id),
+        };
+      },
+      false,
+    );
+
     try {
       setIsProcessing(id);
       await disciplinesApi.remove(id);
@@ -71,10 +154,12 @@ export function DisciplineBoard() {
         description: "A disciplina foi excluída com sucesso.",
       });
     } catch {
+      // Rollback se falhar
+      await mutate(routes.users.dashboard("me"), previousDashboard, false);
       toast.add({
         type: "error",
-        title: "Erro ao remover",
-        description: "Não foi possível remover a disciplina.",
+        title: "Erro ao remover disciplina",
+        description: "Não foi possível remover a disciplina. A alteração foi desfeita.",
       });
     } finally {
       setIsProcessing(null);
@@ -90,6 +175,40 @@ export function DisciplineBoard() {
       (s) => s.dayOfWeek === targetDayOfWeek,
     );
 
+    const previousDashboard = dashboard;
+
+    // 1. Atualização Otimista
+    await mutate(
+      routes.users.dashboard("me"),
+      (current: typeof dashboard) => {
+        if (!current) return current;
+        return {
+          ...current,
+          disciplines: (current.disciplines ?? []).map((d) => {
+            if (d.id !== disciplineId) return d;
+            const exists = (d.schedules ?? []).some((s) => s.dayOfWeek === targetDayOfWeek);
+            const nextSchedules = exists
+              ? (d.schedules ?? []).filter((s) => s.dayOfWeek !== targetDayOfWeek)
+              : [
+                  ...(d.schedules ?? []),
+                  {
+                    id: `temp-sched-${disciplineId}-${targetDayOfWeek}`,
+                    dayOfWeek: targetDayOfWeek,
+                    startTime: "08:00",
+                    endTime: "10:00",
+                    disciplineId,
+                    attended: false,
+                    attendanceSince: new Date().toISOString(),
+                    attendances: [],
+                  },
+                ];
+            return { ...d, schedules: nextSchedules };
+          }),
+        };
+      },
+      false,
+    );
+
     try {
       setIsProcessing(`${disciplineId}-${uiDayIndex}`);
       if (existingSchedule) {
@@ -103,11 +222,18 @@ export function DisciplineBoard() {
         });
       }
       await mutate(routes.users.dashboard("me"));
+      toast.add({
+        type: "success",
+        title: "Horário atualizado!",
+        description: existingSchedule ? "Dia removido da disciplina." : "Dia adicionado à disciplina.",
+      });
     } catch {
+      // Rollback se falhar
+      await mutate(routes.users.dashboard("me"), previousDashboard, false);
       toast.add({
         type: "error",
         title: "Erro ao atualizar horário",
-        description: "Não foi possível alterar o dia da aula.",
+        description: "Não foi possível alterar o dia da aula. A alteração foi desfeita.",
       });
     } finally {
       setIsProcessing(null);
@@ -116,7 +242,7 @@ export function DisciplineBoard() {
 
   return (
     <section className="flex w-full flex-col gap-5 max-w-200" aria-label="Cadastro de disciplinas">
-      <DisciplineForm onAdd={addDiscipline} />
+      <DisciplineForm onAdd={addDiscipline} isSaving={isProcessing === "adding"} />
 
       {isLoading ? (
         <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-border/50">
@@ -127,7 +253,7 @@ export function DisciplineBoard() {
           <IconBooks className="size-10 text-muted-foreground/50 mb-2" />
           <h3 className="text-sm font-semibold text-foreground">Nenhuma disciplina cadastrada ainda</h3>
           <p className="text-xs text-muted-foreground max-w-sm mt-1">
-            Digite o nome da matéria e a carga horária no formulário acima para adicionar suas disciplinas do semestre.
+            Digite o nome da matéria, a carga horária e os dias das aulas no formulário acima para adicionar suas disciplinas do semestre.
           </p>
         </div>
       ) : (

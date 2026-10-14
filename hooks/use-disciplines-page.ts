@@ -110,16 +110,27 @@ export function useDisciplinesPage({ initialData, initialError, initialDate }: D
       updatedAt: timestamp,
       evaluations: [],
       materials: [],
-      schedules: values.days.map((dayOfWeek) => ({
-        id: `${id}-${dayOfWeek}`,
-        dayOfWeek,
-        startTime: values.startTime ?? null,
-        endTime: values.endTime ?? null,
-        disciplineId: id,
-        attended: false,
-        attendanceSince: `${today}T00:00:00.000Z`,
-        attendances: [],
-      })),
+      schedules: values.schedules && values.schedules.length > 0
+        ? values.schedules.map((s) => ({
+            id: `${id}-${s.dayOfWeek}`,
+            dayOfWeek: s.dayOfWeek,
+            startTime: s.startTime ?? null,
+            endTime: s.endTime ?? null,
+            disciplineId: id,
+            attended: false,
+            attendanceSince: `${today}T00:00:00.000Z`,
+            attendances: [],
+          }))
+        : values.days.map((dayOfWeek) => ({
+            id: `${id}-${dayOfWeek}`,
+            dayOfWeek,
+            startTime: values.startTime ?? null,
+            endTime: values.endTime ?? null,
+            disciplineId: id,
+            attended: false,
+            attendanceSince: `${today}T00:00:00.000Z`,
+            attendances: [],
+          })),
     };
     const operation = new Promise<boolean>((resolve) => startTransition(async () => {
       setOptimistic({ type: "add", discipline: provisional });

@@ -2,6 +2,15 @@ import { integerString, requiredString } from "@/components/dashboard/new-record
 import { createScheduleSchema } from "@/schemas/dashboard/schedule-schema";
 import * as v from "valibot";
 
+export const DayScheduleSchema = v.object({
+  dayOfWeek: createScheduleSchema.entries.dayOfWeek,
+  startTime: v.optional(v.nullable(v.string())),
+  durationHours: v.optional(v.number()),
+  endTime: v.optional(v.nullable(v.string())),
+});
+
+export type DaySchedule = v.InferOutput<typeof DayScheduleSchema>;
+
 export const DisciplineFormSchema = v.object({
   name: v.pipe(
     requiredString("Informe o nome da disciplina"),
@@ -15,7 +24,9 @@ export const DisciplineFormSchema = v.object({
   startTime: v.optional(v.string()),
   durationHours: v.optional(v.number()),
   endTime: v.optional(v.string()),
+  schedules: v.optional(v.array(DayScheduleSchema)),
 });
 
 export type DisciplineFormValues = v.InferOutput<typeof DisciplineFormSchema>;
+
 

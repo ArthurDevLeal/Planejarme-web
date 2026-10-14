@@ -277,8 +277,21 @@ test("DisciplineForm possui estrutura de 2 passos com definição de horários",
 
   assert.ok(code.includes("step === 1"), "DisciplineForm deve suportar passo 1");
   assert.ok(code.includes("Próximo: Definir horários"), "Passo 1 deve ter botão para avançar para horários");
-  assert.ok(code.includes("Horário da aula"), "Passo 2 deve exibir título no padrão de horários");
-  assert.ok(code.includes("Pular horário e salvar apenas os dias"), "Passo 2 deve permitir salvar sem horário");
+  assert.ok(code.includes("Horários das aulas"), "Passo 2 deve exibir título no padrão de horários");
+  assert.ok(code.includes("Pular horários e salvar apenas os dias"), "Passo 2 deve permitir salvar sem horário");
   assert.ok(code.includes("addHoursToTime"), "Passo 2 deve calcular o horário de término");
+  assert.ok(code.includes("updateDaySchedule"), "Passo 2 deve permitir configurar horários por dia individualmente");
+});
+
+test("Steps 2 e 3 possuem atualizações otimistas com rollback em caso de falha", () => {
+  const step2Code = fs.readFileSync(path.resolve(process.cwd(), "components/steps/forms/2/board.tsx"), "utf8");
+  assert.ok(step2Code.includes("previousDashboard"), "Step 2 deve guardar snapshot para rollback");
+  assert.ok(step2Code.includes("mutate("), "Step 2 deve atualizar otimisticamente via mutate");
+  assert.ok(step2Code.includes("A alteração foi desfeita"), "Step 2 deve ter toast informando rollback em caso de erro");
+
+  const step3Code = fs.readFileSync(path.resolve(process.cwd(), "components/steps/forms/3/board.tsx"), "utf8");
+  assert.ok(step3Code.includes("previousMaterials"), "Step 3 deve guardar snapshot para rollback");
+  assert.ok(step3Code.includes("mutate("), "Step 3 deve atualizar otimisticamente via mutate");
+  assert.ok(step3Code.includes("A alteração foi desfeita"), "Step 3 deve ter toast informando rollback em caso de erro");
 });
 

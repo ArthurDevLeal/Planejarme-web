@@ -1,9 +1,13 @@
-import { Logo } from "@/components/ui/logo";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <Logo />
-    </div>
-  );
+export default async function Page() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
+
+  if (token) {
+    redirect("/dashboard/visao-hoje");
+  }
+
+  redirect("/auth/login");
 }

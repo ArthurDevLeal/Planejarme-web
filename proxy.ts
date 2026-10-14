@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_ROUTES = ["/auth/login", "/auth/register", "/auth/session-expired"];
+const PUBLIC_ROUTES = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/session-expired",
+  "/steps",
+];
 const HOME_AUTENTICADO = "/dashboard/visao-hoje";
 
 export function proxy(request: NextRequest) {

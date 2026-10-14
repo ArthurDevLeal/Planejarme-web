@@ -29,7 +29,12 @@ function backendSchema(file) {
     exports: testModule.exports,
     require: (name) =>
       name.startsWith(".")
-        ? backendSchema(path.resolve(path.dirname(file), name + ".ts"))
+        ? backendSchema(
+            path.resolve(
+              path.dirname(file),
+              name.endsWith(".ts") ? name : name + ".ts",
+            ),
+          )
         : backendRequire(name),
   });
   backendCache.set(file, testModule.exports);

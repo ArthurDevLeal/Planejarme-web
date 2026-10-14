@@ -30,7 +30,7 @@ export function FormComp() {
         description: "Seja bem-vindo de volta!",
       });
 
-      router.push(searchParams.get("redirect") ?? "/dashboard/visao-hoje");
+      router.push("/dashboard/visao-hoje");
     } catch (err) {
       if (err instanceof ApiException) {
         toast.add({

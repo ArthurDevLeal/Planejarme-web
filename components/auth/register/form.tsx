@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { useSignIn } from "@/hooks/use-auth";
 import { useCreateUser } from "@/hooks/use-user";
 import { FormSchema } from "@/schemas/auth/register-form-schema";
 import { ApiException } from "@/types/api";
@@ -12,8 +13,10 @@ import { useRouter } from "next/navigation";
 
 export function FormComp() {
   const { createUser, isCreating } = useCreateUser();
+  const { signIn, isSigningIn } = useSignIn();
   const router = useRouter();
 
+  const isLoading = isCreating || isSigningIn;
   const form = useForm({ schema: FormSchema });
 
   const handleSubmit: SubmitHandler<typeof FormSchema> = async (formData) => {
@@ -25,13 +28,22 @@ export function FormComp() {
         phone: formData.number,
       });
 
+      try {
+        await signIn({
+          email: formData.email,
+          password: formData.password,
+        });
+      } catch (signInErr) {
+        console.warn("Auto sign-in after registration failed:", signInErr);
+      }
+
       toast.add({
         type: "success",
         title: "Conta criada com sucesso!",
-        description: "Sua conta foi criada com sucesso!",
+        description: "Vamos configurar seus estudos!",
       });
 
-      router.push("/auth/login");
+      router.push("/steps/1");
     } catch (err) {
       if (err instanceof ApiException) {
         toast.add({
@@ -65,7 +77,7 @@ export function FormComp() {
                 aria-invalid={field.errors !== null}
                 placeholder="Digite seu nome aqui..."
                 autoComplete="name"
-                disabled={isCreating}
+                disabled={isLoading}
                 className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1  font-medium"
               />
               {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
@@ -86,7 +98,7 @@ export function FormComp() {
                 aria-invalid={field.errors !== null}
                 placeholder="Digite seu telefone aqui..."
                 autoComplete="tel"
-                disabled={isCreating}
+                disabled={isLoading}
                 className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1 font-medium"
               />
               {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
@@ -109,7 +121,7 @@ export function FormComp() {
               aria-invalid={field.errors !== null}
               placeholder="Digite seu email aqui..."
               autoComplete="email"
-              disabled={isCreating}
+              disabled={isLoading}
               className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1  font-medium"
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
@@ -131,7 +143,7 @@ export function FormComp() {
               aria-invalid={field.errors !== null}
               placeholder="Digite sua senha aqui..."
               autoComplete="new-password"
-              disabled={isCreating}
+              disabled={isLoading}
               className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1  font-medium"
             />
 
@@ -147,11 +159,11 @@ export function FormComp() {
         )}
       </FormischField>
 
-      <Button type="submit" className="h-11" disabled={isCreating}>
-        {isCreating ? (
+      <Button type="submit" className="h-11" disabled={isLoading}>
+        {isLoading ? (
           <>
             <IconLoader2 className="h-4 w-4 animate-spin" />
-            <span>Criando conta...</span>
+            <span>{isCreating ? "Criando conta..." : "Entrando..."}</span>
           </>
         ) : (
           <>

@@ -40,7 +40,7 @@ export default function Footer({
   function handleAction() {
     if (onAction) return onAction();
     if (Number.isInteger(currentStep) && currentStep < 3) return router.push(`/steps/${currentStep + 1}`);
-    router.push("/");
+    router.push("/dashboard/visao-hoje");
   }
 
   return (

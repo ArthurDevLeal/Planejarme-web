@@ -4,6 +4,11 @@ import { routes } from "@/api/routes";
 import { signInSchema, signInResponseSchema } from "@/schemas/auth/auth-schema";
 import { dashboardSchema } from "@/schemas/dashboard/dashboard-schema";
 import {
+  semesterItemSchema,
+  createSemesterSchema,
+  updateSemesterSchema,
+} from "@/schemas/dashboard/semester-schema";
+import {
   userSchema,
   createUserSchema,
   updateUserSchema,
@@ -28,11 +33,13 @@ import {
   scheduleSchema,
   createScheduleSchema,
   updateScheduleSchema,
+  attendanceSchema,
 } from "@/schemas/dashboard/schedule-schema";
 import {
   materialSchema,
   createMaterialSchema,
   updateMaterialSchema,
+  downloadUrlSchema,
 } from "@/schemas/dashboard/material-schema";
 import {
   inboxItemSchema,
@@ -93,6 +100,18 @@ export const usersApi = {
   }),
   dashboard: (path: string) => request(path, dashboardSchema),
 };
+export const semestersApi = {
+  ...resource(
+    routes.semesters,
+    semesterItemSchema,
+    createSemesterSchema,
+    updateSemesterSchema,
+  ),
+  setCurrent: (id: string) =>
+    request(routes.semesters.setCurrent(validId(id)), semesterItemSchema, {
+      method: "PATCH",
+    }),
+};
 export const disciplinesApi = resource(
   routes.disciplines,
   disciplineSchema,
@@ -115,18 +134,37 @@ export const evaluationsApi = {
   ),
   summary: (path: string) => request(path, evaluationSummarySchema),
 };
-export const schedulesApi = resource(
+export const schedulesApi = { ...resource(
   routes.schedules,
   scheduleSchema,
   createScheduleSchema,
   updateScheduleSchema,
-);
-export const materialsApi = resource(
-  routes.materials,
-  materialSchema,
-  createMaterialSchema,
-  updateMaterialSchema,
-);
+),
+  updateSeries: (id: string, input: v.InferInput<typeof updateScheduleSchema>) => request(routes.schedules.series(validId(id)), v.array(scheduleSchema), {
+    method: "PUT", body: JSON.stringify(parseInput(updateScheduleSchema, input)),
+  }),
+  setAttendance: (id: string, attended: boolean) => request(routes.schedules.attendance(validId(id)), attendanceSchema, {
+    method: "PATCH", body: JSON.stringify(parseInput(v.object({ attended: v.boolean() }), { attended })),
+  }),
+  setAttendanceOn: (id: string, date: string, attended: boolean) => request(routes.schedules.attendanceOn(validId(id), date), attendanceSchema, {
+    method: "PATCH", body: JSON.stringify(parseInput(v.object({ attended: v.boolean() }), { attended })),
+  }),
+};
+export const materialsApi = {
+  ...resource(
+    routes.materials,
+    materialSchema,
+    createMaterialSchema,
+    updateMaterialSchema,
+  ),
+  upload: (formData: FormData) =>
+    request(routes.materials.upload, materialSchema, {
+      method: "POST",
+      body: formData,
+    }),
+  downloadUrl: (id: string) =>
+    request(routes.materials.downloadUrl(validId(id)), downloadUrlSchema),
+};
 export const inboxItemsApi = resource(
   routes.inboxItems,
   inboxItemSchema,

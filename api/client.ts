@@ -24,7 +24,7 @@ export async function apiClient<T>(
 
   const token = skipAuth ? null : getToken();
   const headers = new Headers(init.headers);
-  if (!headers.has("Content-Type"))
+  if (!headers.has("Content-Type") && !(typeof FormData !== "undefined" && init.body instanceof FormData))
     headers.set("Content-Type", "application/json");
   if (token && !headers.has("Authorization"))
     headers.set("Authorization", `Bearer ${token}`);

@@ -1,13 +1,16 @@
 "use client";
 
+import { useState, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { InboxClassifyFormSchema } from "@/schemas/dashboard/inbox-schema";
+import {
+  InboxClassifyFormSchema,
+  type InboxClassifyFormValues,
+} from "@/schemas/dashboard/inbox-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { IconDeviceFloppy, IconTrashFilled } from "@tabler/icons-react";
-import { useId } from "react";
 
 const modules = [
   { value: "material", label: "Material" },
@@ -22,18 +25,52 @@ interface Discipline {
 
 interface InboxClassifyFormProps {
   disciplines: Discipline[];
-  onDiscard?: () => void;
+  onDiscard?: () => void | Promise<void | boolean>;
+  onSubmit?: (values: InboxClassifyFormValues) => void | Promise<void | boolean>;
+  isSubmitting?: boolean;
+  isDiscarding?: boolean;
 }
 
-export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormProps) {
+export function InboxClassifyForm({
+  disciplines,
+  onDiscard,
+  onSubmit,
+  isSubmitting: isSubmittingProp,
+  isDiscarding: isDiscardingProp,
+}: InboxClassifyFormProps) {
   const disciplineId = useId();
   const form = useForm({ schema: InboxClassifyFormSchema });
+  const [internalSubmitting, setInternalSubmitting] = useState(false);
+  const [internalDiscarding, setInternalDiscarding] = useState(false);
 
-  const handleSubmit: SubmitHandler<typeof InboxClassifyFormSchema> = () => {
+  const isSubmitting = isSubmittingProp ?? internalSubmitting;
+  const isDiscarding = isDiscardingProp ?? internalDiscarding;
+  const isBusy = isSubmitting || isDiscarding;
+
+  const handleSubmit: SubmitHandler<typeof InboxClassifyFormSchema> = async (values) => {
+    if (onSubmit) {
+      setInternalSubmitting(true);
+      try {
+        await onSubmit(values);
+      } finally {
+        setInternalSubmitting(false);
+      }
+      return;
+    }
     toast.add({
       title: "Item vinculado!",
       description: "O conteúdo foi movido para o módulo selecionado.",
     });
+  };
+
+  const handleDiscard = async () => {
+    if (!onDiscard) return;
+    setInternalDiscarding(true);
+    try {
+      await onDiscard();
+    } finally {
+      setInternalDiscarding(false);
+    }
   };
 
   return (
@@ -44,9 +81,16 @@ export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormP
             <FieldLabel htmlFor={disciplineId} className="text-sm font-medium">
               1. Vincular à disciplina
             </FieldLabel>
-            <Select value={field.input ?? null} onValueChange={(value) => field.onChange(value ?? undefined)}>
-              {" "}
-              <SelectTrigger id={disciplineId} aria-invalid={field.errors !== null}>
+            <Select
+              value={field.input ?? null}
+              onValueChange={(value) => field.onChange(value ?? undefined)}
+            >
+              <SelectTrigger
+                id={disciplineId}
+                aria-invalid={field.errors !== null}
+                className="w-full"
+                disabled={isBusy}
+              >
                 <SelectValue placeholder="Selecionar matéria..." />
               </SelectTrigger>
               <SelectContent>
@@ -74,6 +118,7 @@ export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormP
                   size="sm"
                   variant={field.input === module.value ? "default" : "outline"}
                   aria-pressed={field.input === module.value}
+                  disabled={isBusy}
                   onClick={() => field.onChange(module.value)}
                 >
                   {module.label}
@@ -86,13 +131,19 @@ export function InboxClassifyForm({ disciplines, onDiscard }: InboxClassifyFormP
       </FormischField>
 
       <div className="flex items-center gap-3">
-        <Button type="submit" className="h-10 flex-1">
+        <Button type="submit" className="h-10 flex-1" disabled={isBusy}>
           <IconDeviceFloppy className="h-4 w-4" />
-          Salvar e vincular
+          {isSubmitting ? "Salvando..." : "Salvar e vincular"}
         </Button>
-        <Button type="button" variant={"destructive"} onClick={onDiscard} className="h-10">
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={handleDiscard}
+          className="h-10"
+          disabled={isBusy}
+        >
           <IconTrashFilled className="h-4 w-4" />
-          Descartar
+          {isDiscarding ? "Descartando..." : "Descartar"}
         </Button>
       </div>
     </Form>

@@ -50,6 +50,8 @@ const messages: Record<ErrorCode, string> = {
     "O item da caixa de entrada não foi encontrado. Atualize a página e tente novamente.",
   [ErrorCode.NOTIFICATION_NOT_FOUND]:
     "A notificação não foi encontrada. Atualize a página e tente novamente.",
+  [ErrorCode.SEMESTER_NOT_FOUND]:
+    "O semestre não foi encontrado. Ele pode ter sido removido. Atualize a página e tente novamente.",
   [ErrorCode.ROUTE_NOT_FOUND]:
     "O endereço solicitado não está disponível. Atualize a página e tente novamente.",
   [ErrorCode.DUPLICATE_RECORD]:

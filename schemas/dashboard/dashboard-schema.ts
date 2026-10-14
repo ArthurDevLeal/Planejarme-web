@@ -3,9 +3,14 @@ import * as v from "valibot";
 import { disciplineSchema } from "./discipline-schema";
 import { inboxItemSchema } from "./inbox-item-schema";
 import { notificationSchema } from "./notification-schema";
+import { semesterItemSchema } from "./semester-schema";
 import { taskSchema } from "./task-schema";
 
 export const dashboardSchema = v.object({
+  today: v.optional(v.string()),
+  currentSemesterId: v.optional(v.nullable(v.string())),
+  currentSemesterName: v.optional(v.nullable(v.string())),
+  semesters: v.optional(v.array(semesterItemSchema)),
   user: v.pick(userSchema, [
     "id",
     "name",

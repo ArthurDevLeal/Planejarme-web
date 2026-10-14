@@ -2,6 +2,7 @@
 import { usersApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { useApiQuery, useApiMutation } from "@/hooks/use-api";
+import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 
 export function useUser(id: string | null | undefined) {
   const key = id?.trim() ? routes.users.byId(id) : null;
@@ -9,9 +10,11 @@ export function useUser(id: string | null | undefined) {
   return { user: data, ...state };
 }
 
-export function useUserDashboard(id: string | null | undefined) {
-  const key = id?.trim() ? routes.users.dashboard(id) : null;
-  const { data, ...state } = useApiQuery(key, usersApi.dashboard);
+export function useUserDashboard(id: string | null | undefined, initialData?: Dashboard, semesterId?: string) {
+  const key = id?.trim() ? routes.users.dashboard(id, semesterId) : null;
+  const { data, ...state } = useApiQuery(key, usersApi.dashboard, initialData ? {
+    fallbackData: initialData, revalidateOnMount: false,
+  } : undefined);
   return { dashboard: data, ...state };
 }
 

@@ -1,6 +1,7 @@
 import type { AsyncCardProps } from "../../card-state";
 import { FileInboxSkeleton } from "../../skeletons/files";
 import { Dashboard } from "@/components/dashboard";
+import type { InboxClassifyFormValues } from "@/schemas/dashboard/inbox-schema";
 
 interface Discipline {
   value: string;
@@ -11,7 +12,10 @@ interface InboxCardProps extends AsyncCardProps {
   title: string;
   description: string;
   disciplines: Discipline[];
-  onDiscard?: () => void;
+  onDiscard?: () => void | Promise<void | boolean>;
+  onClassify?: (values: InboxClassifyFormValues) => void | Promise<void | boolean>;
+  isSubmitting?: boolean;
+  isDiscarding?: boolean;
 }
 
 export function InboxCard({
@@ -19,6 +23,9 @@ export function InboxCard({
   description,
   disciplines,
   onDiscard,
+  onClassify,
+  isSubmitting,
+  isDiscarding,
   ...state
 }: InboxCardProps) {
   return (
@@ -35,6 +42,9 @@ export function InboxCard({
         <Dashboard.Arquivos.Inbox.Form
           disciplines={disciplines}
           onDiscard={onDiscard}
+          onSubmit={onClassify}
+          isSubmitting={isSubmitting}
+          isDiscarding={isDiscarding}
         />
       </Dashboard.Card.Content>
     </Dashboard.Card>

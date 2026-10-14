@@ -7,12 +7,12 @@ import {
 } from "../skeleton-parts";
 
 export function FileInboxSkeleton({
-  title,
-  description,
+  title = "Carregando...",
+  description = "Aguarde enquanto os detalhes do arquivo são carregados",
 }: {
-  title: string;
-  description: string;
-}) {
+  title?: string;
+  description?: string;
+} = {}) {
   return (
     <>
       <SkeletonHeader title={title} description={description} />
@@ -107,14 +107,39 @@ export function ResourceSkeleton({
 
 export function ShortcutsSkeleton() {
   return (
-    <>
+    <div className="flex flex-col gap-6" aria-busy="true">
       <SkeletonHeader
         title="Seus atalhos"
         description="Links importantes para acessar rapidamente durante o semestre."
       />
-      <SkeletonText className="text-sm">
-        Seus atalhos adicionados aparecerão aqui.
-      </SkeletonText>
-    </>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <Skeleton className="h-10 w-full max-w-sm rounded-full" />
+          <Skeleton className="h-10 w-44 rounded-full" />
+        </div>
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div
+            key={i}
+            className="flex flex-col justify-between gap-4 rounded-3xl border border-border/60 bg-card p-5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="size-8 rounded-full" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Skeleton className="h-5 w-3/4 rounded-md" />
+              <Skeleton className="h-4 w-1/2 rounded-md" />
+            </div>
+            <div className="mt-2 flex gap-2">
+              <Skeleton className="h-10 flex-1 rounded-full" />
+              <Skeleton className="h-10 w-10 rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

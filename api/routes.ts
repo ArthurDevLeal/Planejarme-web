@@ -4,9 +4,15 @@ export const routes = {
   },
   users: {
     byId: (userId: string) => `/users/${encodeURIComponent(userId)}`,
-    dashboard: (userId: string) =>
-      `/users/${encodeURIComponent(userId)}/dashboard`,
+    dashboard: (userId: string, semesterId?: string) =>
+      `/users/${encodeURIComponent(userId)}/dashboard${semesterId ? `?semesterId=${encodeURIComponent(semesterId)}` : ""}`,
     collection: "/users",
+  },
+  semesters: {
+    collection: "/semesters",
+    byId: (semesterId: string) => `/semesters/${encodeURIComponent(semesterId)}`,
+    setCurrent: (semesterId: string) =>
+      `/semesters/${encodeURIComponent(semesterId)}/current`,
   },
   disciplines: {
     collection: "/disciplines",
@@ -26,19 +32,26 @@ export const routes = {
   },
   schedules: {
     collection: "/schedules",
+    attendance: (scheduleId: string) => `/schedules/${encodeURIComponent(scheduleId)}/attendance`,
+    attendanceOn: (scheduleId: string, date: string) => `/schedules/${encodeURIComponent(scheduleId)}/attendance/${encodeURIComponent(date)}`,
     byUser: (userId: string) => `/schedules/user/${encodeURIComponent(userId)}`,
     byDiscipline: (disciplineId: string) =>
       `/schedules/discipline/${encodeURIComponent(disciplineId)}`,
     byId: (scheduleId: string) =>
       `/schedules/${encodeURIComponent(scheduleId)}`,
+    series: (scheduleId: string) => `/schedules/${encodeURIComponent(scheduleId)}/series`,
   },
   materials: {
     collection: "/materials",
-    byUser: (userId: string) => `/materials/user/${encodeURIComponent(userId)}`,
+    upload: "/materials/upload",
+    byUser: (userId: string, semesterId?: string) =>
+      `/materials/user/${encodeURIComponent(userId)}${semesterId ? `?semesterId=${encodeURIComponent(semesterId)}` : ""}`,
     byDiscipline: (disciplineId: string) =>
       `/materials/discipline/${encodeURIComponent(disciplineId)}`,
     byId: (materialId: string) =>
       `/materials/${encodeURIComponent(materialId)}`,
+    downloadUrl: (materialId: string) =>
+      `/materials/${encodeURIComponent(materialId)}/download-url`,
   },
   tasks: {
     collection: "/tasks",

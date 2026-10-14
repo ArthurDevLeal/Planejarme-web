@@ -5,6 +5,7 @@ export type ApiResource = Exclude<keyof typeof routes, "auth">;
 const dependencies: Record<ApiResource, ApiResource[]> = {
   users: [
     "users",
+    "semesters",
     "disciplines",
     "tasks",
     "evaluations",
@@ -13,6 +14,7 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
     "inboxItems",
     "notifications",
   ],
+  semesters: ["semesters", "disciplines", "tasks"],
   disciplines: [
     "disciplines",
     "evaluations",
@@ -30,7 +32,7 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
 
 export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {
   if (typeof key !== "string") return false;
-  if (/^\/users\/[^/]+\/dashboard$/.test(key)) return true;
+  if (/^\/users\/[^/]+\/dashboard(?:\?.*)?$/.test(key)) return true;
   return dependencies[resource].some((name) => {
     const path = routes[name].collection;
     return key === path || key.startsWith(`${path}/`);

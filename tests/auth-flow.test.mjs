@@ -47,13 +47,42 @@ function loadProxyModule() {
   return testModule.exports;
 }
 
-function createMockRequest(pathname, token) {
+function loadAccountConfigModule() {
+  const filePath = path.join(__dirname, "../lib/auth/account-config.ts");
+  const source = ts.transpileModule(fs.readFileSync(filePath, "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+
+  const testModule = { exports: {} };
+
+  vm.runInNewContext(
+    source,
+    {
+      module: testModule,
+      exports: testModule.exports,
+      require: () => ({ get: () => undefined, set: () => {} }),
+      process: { env: { NODE_ENV: "test" } },
+    },
+    { filename: filePath },
+  );
+
+  return testModule.exports;
+}
+
+function createMockRequest(pathname, token, isConfigured = false) {
   const url = `https://planejarme.app${pathname}`;
   return {
     url,
     nextUrl: new URL(url),
     cookies: {
-      get: (name) => (name === "auth_token" && token ? { value: token } : undefined),
+      get: (name) => {
+        if (name === "auth_token" && token) return { value: token };
+        if (name === "account_configured" && isConfigured) return { value: "true" };
+        return undefined;
+      },
     },
   };
 }
@@ -61,14 +90,12 @@ function createMockRequest(pathname, token) {
 test("RN01: Usuário não autenticado em rotas públicas (/auth/login, /auth/register, /steps/1)", () => {
   const { proxy } = loadProxyModule();
 
-  // /auth/login e /auth/register são públicos
   const resLogin = proxy(createMockRequest("/auth/login"));
   assert.equal(resLogin.status, 200);
 
   const resRegister = proxy(createMockRequest("/auth/register"));
   assert.equal(resRegister.status, 200);
 
-  // /steps e /steps/1 são permitidos após registro
   const resSteps = proxy(createMockRequest("/steps/1"));
   assert.equal(resSteps.status, 200);
 });
@@ -85,32 +112,46 @@ test("RN02: Usuário não autenticado em rota protegida é redirecionado para /a
   assert.ok(resDashboard.url.includes("/auth/login?redirect="));
 });
 
-test("RN03: Usuário já autenticado acessando /auth/login, /auth/register ou / é redirecionado para /dashboard/visao-hoje", () => {
+test("RN03: Usuário já autenticado: redireciona para /steps/1 se conta NÃO configurada ou para /dashboard/visao-hoje se configurada", () => {
   const { proxy } = loadProxyModule();
   const token = "mock-valid-jwt-token";
 
-  const resLogin = proxy(createMockRequest("/auth/login", token));
-  assert.equal(resLogin.status, 307);
-  assert.equal(resLogin.url, "https://planejarme.app/dashboard/visao-hoje");
+  // Conta NÃO configurada
+  const resLoginUnconfigured = proxy(createMockRequest("/auth/login", token, false));
+  assert.equal(resLoginUnconfigured.status, 307);
+  assert.equal(resLoginUnconfigured.url, "https://planejarme.app/steps/1");
 
-  const resRegister = proxy(createMockRequest("/auth/register", token));
-  assert.equal(resRegister.status, 307);
-  assert.equal(resRegister.url, "https://planejarme.app/dashboard/visao-hoje");
+  const resRegisterUnconfigured = proxy(createMockRequest("/auth/register", token, false));
+  assert.equal(resRegisterUnconfigured.status, 307);
+  assert.equal(resRegisterUnconfigured.url, "https://planejarme.app/steps/1");
 
-  const resRoot = proxy(createMockRequest("/", token));
-  assert.equal(resRoot.status, 307);
-  assert.equal(resRoot.url, "https://planejarme.app/dashboard/visao-hoje");
+  // Conta CONFIGURADA
+  const resLoginConfigured = proxy(createMockRequest("/auth/login", token, true));
+  assert.equal(resLoginConfigured.status, 307);
+  assert.equal(resLoginConfigured.url, "https://planejarme.app/dashboard/visao-hoje");
+
+  const resRegisterConfigured = proxy(createMockRequest("/auth/register", token, true));
+  assert.equal(resRegisterConfigured.status, 307);
+  assert.equal(resRegisterConfigured.url, "https://planejarme.app/dashboard/visao-hoje");
 });
 
-test("RN04: Usuário já autenticado pode acessar /steps e /dashboard sem redirecionamento forçado", () => {
-  const { proxy } = loadProxyModule();
-  const token = "mock-valid-jwt-token";
+test("RN04: isAccountConfigured detecta corretamente contas configuradas e não configuradas", () => {
+  const { isAccountConfigured } = loadAccountConfigModule();
 
-  const resSteps = proxy(createMockRequest("/steps/1", token));
-  assert.equal(resSteps.status, 200);
+  // Conta vazia/recém-criada
+  assert.equal(isAccountConfigured(undefined), false);
+  assert.equal(isAccountConfigured({ course: null, institution: null, disciplinesCount: 0 }), false);
+  assert.equal(isAccountConfigured({ course: "   ", institution: "", disciplinesCount: 0 }), false);
 
-  const resDashboard = proxy(createMockRequest("/dashboard/visao-hoje", token));
-  assert.equal(resDashboard.status, 200);
+  // Conta com curso ou instituição
+  assert.equal(isAccountConfigured({ course: "Engenharia de Software" }), true);
+  assert.equal(isAccountConfigured({ institution: "USP" }), true);
+
+  // Conta com disciplinas cadastradas
+  assert.equal(isAccountConfigured({ disciplinesCount: 3 }), true);
+
+  // Conta com cookie ativo
+  assert.equal(isAccountConfigured(undefined, "true"), true);
 });
 
 test("RN05: Componentes de Auth e Steps redirecionam para as rotas corretas", () => {
@@ -119,11 +160,12 @@ test("RN05: Componentes de Auth e Steps redirecionam para as rotas corretas", ()
   assert.ok(registerContent.includes("useSignIn"), "Register deve invocar auto sign-in");
 
   const loginContent = fs.readFileSync(path.join(__dirname, "../components/auth/login/form.tsx"), "utf8");
-  assert.ok(loginContent.includes('router.push("/dashboard/visao-hoje")'), "Login deve redirecionar para /dashboard/visao-hoje");
+  assert.ok(loginContent.includes('isAccountConfigured'), "Login deve checar se a conta está configurada");
+  assert.ok(loginContent.includes('router.push("/steps/1")'), "Login deve enviar contas não configuradas para /steps/1");
 
   const footerContent = fs.readFileSync(path.join(__dirname, "../components/steps/footer.tsx"), "utf8");
-  assert.ok(footerContent.includes('router.push("/dashboard/visao-hoje")'), "Concluir steps deve redirecionar para /dashboard/visao-hoje");
+  assert.ok(footerContent.includes('markAccountConfigured'), "Steps footer deve marcar conta configurada");
 
-  const rootPageContent = fs.readFileSync(path.join(__dirname, "../app/page.tsx"), "utf8");
-  assert.ok(rootPageContent.includes('redirect("/dashboard/visao-hoje")'), "Página raiz deve redirecionar para /dashboard/visao-hoje quando logado");
+  const todayContent = fs.readFileSync(path.join(__dirname, "../lib/server/today-dashboard.ts"), "utf8");
+  assert.ok(todayContent.includes('redirect("/steps/1")'), "Dashboard server helper deve redirecionar conta não configurada para /steps/1");
 });

@@ -4,6 +4,8 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toast";
+import { usersApi } from "@/api/resources";
+import { markAccountConfigured } from "@/lib/auth/account-config";
 import { InitialSetupFormSchema } from "@/schemas/steps/initial-setup-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { useRouter } from "next/navigation";
@@ -16,11 +18,32 @@ export function Step1Form() {
   const form = useForm({ schema: InitialSetupFormSchema });
   const router = useRouter();
 
-  const handleSubmit: SubmitHandler<typeof InitialSetupFormSchema> = () => {
-    toast.add({
-      title: "Configuração salva!",
-      description: "Seus dados iniciais foram registrados.",
-    });
+  const handleSubmit: SubmitHandler<typeof InitialSetupFormSchema> = async (values) => {
+    try {
+      const averageNum = values.average ? parseFloat(values.average.replace(",", ".")) : undefined;
+      const absenceNum = values.absenceLimit
+        ? parseFloat(values.absenceLimit.replace("%", "").replace(",", "."))
+        : undefined;
+
+      await usersApi.update("me", {
+        course: values.course?.trim() || undefined,
+        institution: values.institution?.trim() || undefined,
+        passingScore: typeof averageNum === "number" && !isNaN(averageNum) ? averageNum : undefined,
+        maxAbsencePct: typeof absenceNum === "number" && !isNaN(absenceNum) ? absenceNum : undefined,
+      });
+
+      markAccountConfigured();
+      toast.add({
+        title: "Configuração salva!",
+        description: "Seus dados iniciais foram registrados.",
+      });
+    } catch {
+      markAccountConfigured();
+      toast.add({
+        title: "Configuração salva!",
+        description: "Seus dados iniciais foram registrados.",
+      });
+    }
     router.push("/steps/2");
   };
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { usersApi } from "@/api/resources";
+import { isAccountConfigured, markAccountConfigured } from "@/lib/auth/account-config";
 import { Login } from "@/components/auth/login";
 import { getToken } from "@/lib/auth/token";
 import { useRouter } from "next/navigation";
@@ -10,7 +12,24 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (getToken()) {
-      router.replace("/dashboard/visao-hoje");
+      if (isAccountConfigured()) {
+        router.replace("/dashboard/visao-hoje");
+      } else {
+        usersApi.dashboard("me").then((dashboard) => {
+          if (isAccountConfigured({
+            course: dashboard?.user?.course,
+            institution: dashboard?.user?.institution,
+            disciplinesCount: dashboard?.disciplines?.length,
+          })) {
+            markAccountConfigured();
+            router.replace("/dashboard/visao-hoje");
+          } else {
+            router.replace("/steps/1");
+          }
+        }).catch(() => {
+          router.replace("/steps/1");
+        });
+      }
     }
   }, [router]);
 

@@ -1,3 +1,4 @@
+import { markAccountConfigured } from "@/lib/auth/account-config";
 import { IconArrowLeft, IconArrowRight, IconPlayerSkipForward } from "@tabler/icons-react";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -34,12 +35,14 @@ export default function Footer({
 
   function handleSkip() {
     if (onSkip) return onSkip();
-    router.push("/steps/3");
+    markAccountConfigured();
+    router.push("/dashboard/visao-hoje");
   }
 
   function handleAction() {
     if (onAction) return onAction();
     if (Number.isInteger(currentStep) && currentStep < 3) return router.push(`/steps/${currentStep + 1}`);
+    markAccountConfigured();
     router.push("/dashboard/visao-hoje");
   }
 

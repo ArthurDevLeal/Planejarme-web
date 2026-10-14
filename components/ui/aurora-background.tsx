@@ -37,7 +37,7 @@ const blobs = [
 
 export function AuroraBackground() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden hidden md:block">
       {blobs.map((blob, i) => (
         <motion.div
           key={i}

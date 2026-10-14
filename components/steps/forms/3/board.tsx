@@ -1,37 +1,94 @@
 "use client";
 
-import { useState } from "react";
+import { useMaterialsByUser } from "@/hooks/use-materials";
+import { materialsApi } from "@/api/resources";
+import { routes } from "@/api/routes";
+import { useSWRConfig } from "swr";
+import { toast } from "@/components/ui/toast";
+import { markAccountConfigured } from "@/lib/auth/account-config";
 import Footer from "../../footer";
 import { ShortcutCard } from "./card";
 import { ShortcutForm } from "./form";
 import type { Shortcut } from "./types";
-
-const defaultShortcuts: Shortcut[] = [
-  { id: "shortcut-1", name: "Nome do atalho", link: "https://nomedolink.com.br" },
-  { id: "shortcut-2", name: "Nome do atalho", link: "https://nomedolink.com.br" },
-  { id: "shortcut-3", name: "Nome do atalho", link: "https://nomedolink.com.br" },
-  { id: "shortcut-4", name: "Nome do atalho", link: "https://nomedolink.com.br" },
-];
+import { IconLink, IconLoader2 } from "@tabler/icons-react";
 
 export function ShortcutBoard() {
-  const [shortcuts, setShortcuts] = useState(defaultShortcuts);
+  const { materials, isLoading } = useMaterialsByUser("me");
+  const { mutate } = useSWRConfig();
 
-  function addShortcut(values: { name: string; link: string }) {
-    setShortcuts((current) => [...current, { ...values, id: crypto.randomUUID() }]);
+  const shortcuts: Shortcut[] = (materials ?? [])
+    .filter((m) => m.type === "SHORTCUT" || m.type === "LINK")
+    .map((m) => ({
+      id: m.id,
+      name: m.title,
+      link: m.url ?? "",
+    }));
+
+  async function addShortcut(values: { name: string; link: string }) {
+    try {
+      await materialsApi.create({
+        title: values.name.trim(),
+        url: values.link.trim(),
+        type: "SHORTCUT",
+      });
+      markAccountConfigured();
+      await mutate(routes.materials.byUser("me"));
+      toast.add({
+        type: "success",
+        title: "Atalho adicionado!",
+        description: `${values.name} foi salvo nos seus atalhos.`,
+      });
+    } catch {
+      toast.add({
+        type: "error",
+        title: "Erro ao adicionar",
+        description: "Não foi possível cadastrar o atalho. Tente novamente.",
+      });
+    }
   }
 
-  function removeShortcut(id: string) {
-    setShortcuts((current) => current.filter((shortcut) => shortcut.id !== id));
+  async function removeShortcut(id: string) {
+    try {
+      await materialsApi.remove(id);
+      await mutate(routes.materials.byUser("me"));
+      toast.add({
+        type: "success",
+        title: "Atalho removido",
+        description: "O atalho foi excluído com sucesso.",
+      });
+    } catch {
+      toast.add({
+        type: "error",
+        title: "Erro ao remover",
+        description: "Não foi possível remover o atalho.",
+      });
+    }
   }
 
   return (
     <section className="flex w-full max-w-200 flex-col gap-5" aria-label="Cadastro de atalhos">
       <ShortcutForm onAdd={addShortcut} />
-      <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2">
-        {shortcuts.map((shortcut) => (
-          <ShortcutCard key={shortcut.id} shortcut={shortcut} onRemove={removeShortcut} />
-        ))}
-      </div>
+
+      {isLoading ? (
+        <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-border/50">
+          <IconLoader2 className="size-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : shortcuts.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 p-8 text-center bg-card/40">
+          <IconLink className="size-10 text-muted-foreground/50 mb-2" />
+          <h3 className="text-sm font-semibold text-foreground">Nenhum atalho salvo ainda</h3>
+          <p className="text-xs text-muted-foreground max-w-sm mt-1">
+            Cole seus links mais usados (WhatsApp, Drive, Classroom, Moodle) para acessá-los rapidamente depois.
+          </p>
+        </div>
+      ) : (
+        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2">
+          {shortcuts.map((shortcut) => (
+            <ShortcutCard key={shortcut.id} shortcut={shortcut} onRemove={removeShortcut} />
+          ))}
+        </div>
+      )}
+
       <Footer actionLabel="Finalizar configuração" showSkip={false} />
     </section>
   );

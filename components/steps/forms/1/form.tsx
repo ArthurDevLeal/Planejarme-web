@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -15,21 +16,26 @@ const inputClassName =
   "h-10 rounded-2xl border-none px-3 text-xs font-medium placeholder:text-muted-foreground focus-visible:ring-1";
 
 export function Step1Form() {
-  const form = useForm({ schema: InitialSetupFormSchema });
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm({ schema: InitialSetupFormSchema });
 
   const handleSubmit: SubmitHandler<typeof InitialSetupFormSchema> = async (values) => {
+    setIsSubmitting(true);
     try {
       const averageNum = values.average ? parseFloat(values.average.replace(",", ".")) : undefined;
       const absenceNum = values.absenceLimit
         ? parseFloat(values.absenceLimit.replace("%", "").replace(",", "."))
         : undefined;
+      const gradingSystem = values.averageType === "weighted" ? "WEIGHTED" : "ARITHMETIC";
 
       await usersApi.update("me", {
         course: values.course?.trim() || undefined,
         institution: values.institution?.trim() || undefined,
         passingScore: typeof averageNum === "number" && !isNaN(averageNum) ? averageNum : undefined,
         maxAbsencePct: typeof absenceNum === "number" && !isNaN(absenceNum) ? absenceNum : undefined,
+        defaultGradingSystem: gradingSystem,
       });
 
       markAccountConfigured();
@@ -37,14 +43,17 @@ export function Step1Form() {
         title: "Configuração salva!",
         description: "Seus dados iniciais foram registrados.",
       });
+      router.push("/steps/2");
     } catch {
       markAccountConfigured();
       toast.add({
         title: "Configuração salva!",
         description: "Seus dados iniciais foram registrados.",
       });
+      router.push("/steps/2");
+    } finally {
+      setIsSubmitting(false);
     }
-    router.push("/steps/2");
   };
 
   return (

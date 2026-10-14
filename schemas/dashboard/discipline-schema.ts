@@ -19,7 +19,7 @@ const baseCreateDisciplineSchema = v.object({
   gradingSystem: v.optional(
     v.pipe(v.string(), v.minLength(1), v.maxLength(50)),
   ),
-  userId: v.pipe(v.string(), v.minLength(1)),
+  userId: v.optional(v.pipe(v.string(), v.minLength(1))),
   days: v.optional(v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.minLength(1))),
 });
 

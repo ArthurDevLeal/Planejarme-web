@@ -169,3 +169,21 @@ test("RN05: Componentes de Auth e Steps redirecionam para as rotas corretas", ()
   const todayContent = fs.readFileSync(path.join(__dirname, "../lib/server/today-dashboard.ts"), "utf8");
   assert.ok(todayContent.includes('redirect("/steps/1")'), "Dashboard server helper deve redirecionar conta não configurada para /steps/1");
 });
+
+test("RN06: Integração de Steps 1, 2 e 3 com a API e SWR", () => {
+  const step1 = fs.readFileSync(path.join(__dirname, "../components/steps/forms/1/form.tsx"), "utf8");
+  assert.ok(step1.includes("usersApi.update"), "Step 1 deve chamar usersApi.update com dados do curso e média");
+  assert.ok(step1.includes('router.push("/steps/2")'), "Step 1 deve avançar para /steps/2 ao salvar");
+
+  const step2 = fs.readFileSync(path.join(__dirname, "../components/steps/forms/2/board.tsx"), "utf8");
+  assert.ok(step2.includes('useUserDashboard("me")'), "Step 2 deve carregar dashboard do usuário via SWR");
+  assert.ok(step2.includes("disciplinesApi.create"), "Step 2 deve persistir novas disciplinas na API");
+  assert.ok(step2.includes("schedulesApi.create"), "Step 2 deve vincular dias via schedulesApi");
+  assert.ok(step2.includes("disciplinesApi.remove"), "Step 2 deve remover disciplinas na API");
+
+  const step3 = fs.readFileSync(path.join(__dirname, "../components/steps/forms/3/board.tsx"), "utf8");
+  assert.ok(step3.includes('useMaterialsByUser("me")'), "Step 3 deve consultar atalhos via useMaterialsByUser");
+  assert.ok(step3.includes("materialsApi.create"), "Step 3 deve salvar atalho na API");
+  assert.ok(step3.includes("materialsApi.remove"), "Step 3 deve remover atalho na API");
+});
+

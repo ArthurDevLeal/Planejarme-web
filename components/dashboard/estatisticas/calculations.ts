@@ -99,9 +99,10 @@ export function evolution(period: StatisticsPeriod) {
   ].sort();
   return dates.map((date) => ({
     date,
-    label: period.subjects
-      .flatMap((s) => s.assessments)
-      .find((a) => a.date === date)!.label,
+    label:
+      period.subjects
+        .flatMap((s) => s.assessments)
+        .find((a) => a.date === date)?.label ?? date,
     grades: period.subjects.map(
       (s) => s.assessments.find((a) => a.date === date)?.grade ?? null,
     ),
@@ -110,7 +111,7 @@ export function evolution(period: StatisticsPeriod) {
 export function buildStatisticsCsv(period: StatisticsPeriod) {
   const summary = summarize(period);
   const rows: (string | number | null)[][] = [
-    ["RELATÓRIO DEMONSTRATIVO — dados fictícios locais"],
+    ["RELATÓRIO DEMONSTRATIVO DE DESEMPENHO ACADÊMICO — PLANEJAR-ME"],
     ["Período", period.label],
     ["Indicador", "Valor"],
     ["CR", summary.cr === null ? "Sem dados" : number(summary.cr)],

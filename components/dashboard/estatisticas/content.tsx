@@ -10,12 +10,19 @@ import {
 } from "./cards";
 import { useStatistics } from "./root";
 
-export function StatisticsContent(state: AsyncCardProps) {
-  const { data, exportError } = useStatistics();
+export function StatisticsContent(state: AsyncCardProps = {}) {
+  const { data, exportError, loading, error } = useStatistics();
+  const effectiveState: AsyncCardProps = {
+    isLoading: state.isLoading ?? loading,
+    error: state.error !== undefined ? state.error : error,
+    isEmpty: state.isEmpty,
+    emptyMessage: state.emptyMessage,
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <p className="text-xs text-muted-foreground">
-        Dados demonstrativos · {data?.label ?? "Sem períodos disponíveis"}
+        {data?.label ?? "Sem períodos disponíveis"}
       </p>
       {exportError && (
         <p role="alert" className="text-sm text-destructive">
@@ -24,13 +31,13 @@ export function StatisticsContent(state: AsyncCardProps) {
       )}
       {data ? (
         <>
-          <IndicatorCards data={data} {...state} />
-          <PerformanceCard data={data} {...state} />
+          <IndicatorCards data={data} {...effectiveState} />
+          <PerformanceCard data={data} {...effectiveState} />
           <div className="grid grid-cols-1 items-start gap-5 @min-[56rem]/dashboard:grid-cols-2">
-            <AbsencesCard data={data} {...state} />
-            <EvolutionCard key={data.id} data={data} {...state} />
+            <AbsencesCard data={data} {...effectiveState} />
+            <EvolutionCard key={data.id} data={data} {...effectiveState} />
           </div>
-          <InsightsCard data={data} {...state} />
+          <InsightsCard data={data} {...effectiveState} />
         </>
       ) : (
         <p className="rounded-3xl bg-card p-6">Sem dados para análise.</p>

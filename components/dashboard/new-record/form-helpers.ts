@@ -19,4 +19,13 @@ export const optionalDecimalString = () =>
   );
 
 export const integerString = (message: string) =>
-  v.pipe(requiredString(message), v.regex(/^\d+$/, "Use apenas números inteiros"), v.transform(Number));
+  v.union([
+    v.pipe(v.number(), v.integer()),
+    v.pipe(requiredString(message), v.regex(/^\d+$/, "Use apenas números inteiros"), v.transform(Number)),
+  ]);
+
+export function addHoursToTime(startTime: string, durationHours: number): string {
+  const [hour = 0, minute = 0] = startTime.split(":").map(Number);
+  const total = Math.min(23 * 60 + 59, hour * 60 + minute + durationHours * 60);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}

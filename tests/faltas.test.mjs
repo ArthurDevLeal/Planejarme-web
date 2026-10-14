@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import fs from "node:fs";
+import path from "node:path";
 import * as v from "valibot";
 import { setup } from "./helpers/runtime.mjs";
 
@@ -233,3 +235,50 @@ test("disciplineSchema aceita manualAbsences e scheduleAbsences opcionais", () =
     assert.equal(parsed.output.absences, 5);
   }
 });
+
+test("addHoursToTime calcula corretamente horários e respeita limite diário", () => {
+  const { addHoursToTime } = load("@/components/dashboard/new-record/form-helpers");
+
+  assert.equal(addHoursToTime("08:00", 2), "10:00");
+  assert.equal(addHoursToTime("14:30", 3), "17:30");
+  assert.equal(addHoursToTime("19:00", 4), "23:00");
+  assert.equal(addHoursToTime("23:00", 2), "23:59");
+});
+
+test("DisciplineFormSchema valida criação com e sem horários", () => {
+  const { DisciplineFormSchema } = load("@/schemas/dashboard/forms/discipline-form-schema");
+
+  const withoutSchedule = {
+    name: "Cálculo I",
+    workloadHours: 60,
+    days: [1, 3],
+  };
+  const parsed1 = v.safeParse(DisciplineFormSchema, withoutSchedule);
+  assert.equal(parsed1.success, true);
+
+  const withSchedule = {
+    name: "Cálculo I",
+    workloadHours: 60,
+    days: [1, 3],
+    startTime: "08:00",
+    durationHours: 2,
+    endTime: "10:00",
+  };
+  const parsed2 = v.safeParse(DisciplineFormSchema, withSchedule);
+  assert.equal(parsed2.success, true);
+  if (parsed2.success) {
+    assert.equal(parsed2.output.startTime, "08:00");
+    assert.equal(parsed2.output.endTime, "10:00");
+  }
+});
+
+test("DisciplineForm possui estrutura de 2 passos com definição de horários", () => {
+  const code = fs.readFileSync(path.resolve(process.cwd(), "components/dashboard/new-record/forms/discipline-form.tsx"), "utf8");
+
+  assert.ok(code.includes("step === 1"), "DisciplineForm deve suportar passo 1");
+  assert.ok(code.includes("Próximo: Definir horários"), "Passo 1 deve ter botão para avançar para horários");
+  assert.ok(code.includes("Horário da aula"), "Passo 2 deve exibir título no padrão de horários");
+  assert.ok(code.includes("Pular horário e salvar apenas os dias"), "Passo 2 deve permitir salvar sem horário");
+  assert.ok(code.includes("addHoursToTime"), "Passo 2 deve calcular o horário de término");
+});
+

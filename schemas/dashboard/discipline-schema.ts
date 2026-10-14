@@ -21,6 +21,8 @@ const baseCreateDisciplineSchema = v.object({
   ),
   userId: v.optional(v.pipe(v.string(), v.minLength(1))),
   days: v.optional(v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.minLength(1))),
+  startTime: v.optional(v.pipe(v.string(), v.maxLength(20))),
+  endTime: v.optional(v.pipe(v.string(), v.maxLength(20))),
 });
 
 export const createDisciplineSchema = v.pipe(

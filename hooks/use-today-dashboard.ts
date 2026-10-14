@@ -228,8 +228,8 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
       schedules: values.days.map((dayOfWeek) => ({
         id: `${id}-${dayOfWeek}`,
         dayOfWeek,
-        startTime: null,
-        endTime: null,
+        startTime: values.startTime ?? null,
+        endTime: values.endTime ?? null,
         disciplineId: id,
         attended: false,
         attendanceSince: `${today}T00:00:00.000Z`,
@@ -240,7 +240,9 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
         putDiscipline(await saveDiscipline(input), today, id),
       ),
       "Disciplina adicionada!",
-      "Os dias foram salvos. Defina os horários no calendário.",
+      values.startTime
+        ? "Os dias e horários foram salvos com sucesso."
+        : "Os dias foram salvos. Defina os horários no calendário.",
     );
   }
 

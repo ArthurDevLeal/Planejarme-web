@@ -99,11 +99,48 @@ export function useDisciplinesPage({ initialData, initialError, initialDate }: D
   async function createDiscipline(values: DisciplineFormValues) {
     const timestamp = new Date().toISOString(); const id = `pending-${crypto.randomUUID()}`;
     const input = { ...values, userId: base.user.id };
-    const provisional: Discipline = { ...input, id, professor: null, classroom: null, gradingSystem: "ARITHMETIC", absences: 0, createdAt: timestamp, updatedAt: timestamp, evaluations: [], materials: [], schedules: values.days.map((dayOfWeek) => ({ id: `${id}-${dayOfWeek}`, dayOfWeek, startTime: null, endTime: null, disciplineId: id, attended: false, attendanceSince: `${today}T00:00:00.000Z`, attendances: [] })) };
+    const provisional: Discipline = {
+      ...input,
+      id,
+      professor: null,
+      classroom: null,
+      gradingSystem: "ARITHMETIC",
+      absences: 0,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      evaluations: [],
+      materials: [],
+      schedules: values.days.map((dayOfWeek) => ({
+        id: `${id}-${dayOfWeek}`,
+        dayOfWeek,
+        startTime: values.startTime ?? null,
+        endTime: values.endTime ?? null,
+        disciplineId: id,
+        attended: false,
+        attendanceSince: `${today}T00:00:00.000Z`,
+        attendances: [],
+      })),
+    };
     const operation = new Promise<boolean>((resolve) => startTransition(async () => {
       setOptimistic({ type: "add", discipline: provisional });
-      try { const saved = await createDisciplineApi(input); await refetch(); toast.add({ type: "success", title: "Disciplina adicionada!", description: "Defina os horários no calendário." }); resolve(Boolean(saved)); }
-      catch (failure) { toast.add({ type: "error", title: "Não foi possível salvar", description: failure instanceof ApiException ? failure.message : "A disciplina não foi adicionada." }); resolve(false); }
+      try {
+        const saved = await createDisciplineApi(input);
+        await refetch();
+        toast.add({
+          type: "success",
+          title: "Disciplina adicionada!",
+          description: values.startTime ? "Horários salvos com sucesso." : "Defina os horários no calendário.",
+        });
+        resolve(Boolean(saved));
+      }
+      catch (failure) {
+        toast.add({
+          type: "error",
+          title: "Não foi possível salvar",
+          description: failure instanceof ApiException ? failure.message : "A disciplina não foi adicionada.",
+        });
+        resolve(false);
+      }
     }));
     return operation;
   }

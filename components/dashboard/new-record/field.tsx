@@ -8,12 +8,12 @@ import { labelClass } from "./config";
 export function NewRecordField({
   label,
   htmlFor,
-  errors,
+  errors = null,
   children,
 }: {
   label: string;
   htmlFor?: string;
-  errors: readonly string[] | null;
+  errors?: readonly string[] | null;
   children: ReactNode;
 }) {
   return (

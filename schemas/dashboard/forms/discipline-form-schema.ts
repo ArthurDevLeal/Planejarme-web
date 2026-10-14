@@ -12,6 +12,10 @@ export const DisciplineFormSchema = v.object({
     v.minValue(1, "A carga horária deve ser maior que zero"),
   ),
   days: v.pipe(v.array(createScheduleSchema.entries.dayOfWeek), v.minLength(1, "Selecione ao menos um dia")),
+  startTime: v.optional(v.string()),
+  durationHours: v.optional(v.number()),
+  endTime: v.optional(v.string()),
 });
 
 export type DisciplineFormValues = v.InferOutput<typeof DisciplineFormSchema>;
+

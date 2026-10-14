@@ -6,12 +6,23 @@ import {
 } from "@tabler/icons-react";
 import { SummaryCard } from "./summary-card";
 
-export function FaltasSummary(state: AsyncCardProps) {
+export interface FaltasSummaryProps extends AsyncCardProps {
+  normalCount?: number;
+  attentionCount?: number;
+  criticalCount?: number;
+}
+
+export function FaltasSummary({
+  normalCount = 0,
+  attentionCount = 0,
+  criticalCount = 0,
+  ...state
+}: FaltasSummaryProps) {
   return (
     <div className="card-grid gap-5">
       <SummaryCard
         {...state}
-        count={4}
+        count={normalCount}
         label="disciplinas"
         status="Frequência em dia"
         icon={IconChecks}
@@ -20,7 +31,7 @@ export function FaltasSummary(state: AsyncCardProps) {
       />
       <SummaryCard
         {...state}
-        count={4}
+        count={attentionCount}
         label="disciplinas"
         status="Frequência em atenção"
         icon={IconAlertTriangleFilled}
@@ -29,7 +40,7 @@ export function FaltasSummary(state: AsyncCardProps) {
       />
       <SummaryCard
         {...state}
-        count={4}
+        count={criticalCount}
         label="disciplinas"
         status="Frequência em risco"
         icon={IconAlertOctagon}

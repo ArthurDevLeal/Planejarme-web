@@ -10,11 +10,25 @@ import {
 
 interface DisciplineSearchProps {
   filters: string[];
+  activeFilters?: string[];
+  onToggleFilter?: (filter: string) => void;
+  onRemoveFilter?: (filter: string) => void;
+  search?: string;
+  onSearchChange?: (value: string) => void;
   view: "list" | "kanban";
   onViewChange: (view: "list" | "kanban") => void;
 }
 
-export function TarefasSearch({ filters, view, onViewChange }: DisciplineSearchProps) {
+export function TarefasSearch({
+  filters,
+  activeFilters = [],
+  onToggleFilter,
+  onRemoveFilter,
+  search = "",
+  onSearchChange,
+  view,
+  onViewChange,
+}: DisciplineSearchProps) {
   return (
     <div className="flex flex-col gap-1">
       <Label htmlFor="task-search">Buscar tarefas</Label>
@@ -23,8 +37,20 @@ export function TarefasSearch({ filters, view, onViewChange }: DisciplineSearchP
           id="task-search"
           className="min-w-0 flex-1 basis-48"
           placeholder="Digite aqui para pesquisar sua matéria"
+          value={search}
+          onChange={(e) => onSearchChange?.(e.target.value)}
         />
-        <Button size="icon-lg" className="size-12" aria-label="Filtrar disciplinas">
+        <Button
+          size="icon-lg"
+          variant={activeFilters.length > 0 ? "default" : "secondary"}
+          className="size-12"
+          aria-label="Filtrar disciplinas"
+          onClick={() => {
+            if (activeFilters.length > 0) {
+              activeFilters.forEach((f) => onToggleFilter?.(f));
+            }
+          }}
+        >
           <IconAdjustments />
         </Button>
         <div className="flex gap-2">
@@ -51,17 +77,41 @@ export function TarefasSearch({ filters, view, onViewChange }: DisciplineSearchP
         </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        {filters.map((filter, index) => (
-          <div
-            key={`${filter}-${index}`}
-            className="flex w-fit items-center gap-1 rounded-full border border-muted-foreground px-3 py-1 opacity-60"
-          >
-            <p className="text-xs font-medium">{filter}</p>
-            <span className="text-destructive" aria-hidden="true">
-              <IconTrashFilled className="size-4" />
-            </span>
-          </div>
-        ))}
+        {filters.map((filter, index) => {
+          const isActive = activeFilters.includes(filter);
+          return (
+            <div
+              key={`${filter}-${index}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => onToggleFilter?.(filter)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onToggleFilter?.(filter);
+                }
+              }}
+              className={`flex w-fit cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 transition-all ${
+                isActive
+                  ? "border-primary bg-primary/10 text-foreground font-semibold shadow-xs"
+                  : "border-muted-foreground opacity-60 hover:opacity-90"
+              }`}
+            >
+              <p className="text-xs font-medium">{filter}</p>
+              <button
+                type="button"
+                className="text-destructive hover:scale-110 transition-transform"
+                aria-label={`Remover filtro ${filter}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemoveFilter?.(filter);
+                }}
+              >
+                <IconTrashFilled className="size-4" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

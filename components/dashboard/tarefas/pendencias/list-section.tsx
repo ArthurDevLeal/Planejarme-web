@@ -19,13 +19,26 @@ const sectionIcons: Record<ListTask["state"], ReactNode> = {
   ),
 };
 
+import type { Task } from "@/schemas/dashboard/task-schema";
+
 interface ListSectionProps extends AsyncCardProps {
   id: ListTask["state"];
   title: string;
   tasks: ListTask[];
+  onToggle?: (id: string, completed: boolean) => void;
+  onEdit?: (task: Task) => void;
+  onDelete?: (task: Task) => void;
 }
 
-export function ListSection({ id, title, tasks, ...state }: ListSectionProps) {
+export function ListSection({
+  id,
+  title,
+  tasks,
+  onToggle,
+  onEdit,
+  onDelete,
+  ...state
+}: ListSectionProps) {
   return (
     <Dashboard.Card
       {...state}
@@ -43,8 +56,17 @@ export function ListSection({ id, title, tasks, ...state }: ListSectionProps) {
           <Dashboard.Tarefas.Pendencias.ListTaskCard
             key={task.id}
             task={task}
+            onToggle={onToggle}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            {...state}
           />
         ))}
+        {tasks.length === 0 && (
+          <p className="col-span-full rounded-2xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+            Nenhuma tarefa nesta etapa.
+          </p>
+        )}
       </Dashboard.Card.Content>
     </Dashboard.Card>
   );

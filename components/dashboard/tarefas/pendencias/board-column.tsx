@@ -7,9 +7,10 @@ import type { BoardColumn } from "./board-data";
 
 interface BoardColumnProps extends AsyncCardProps {
   column: BoardColumn;
+  onAddTask?: (columnId: string) => void;
 }
 
-export function BoardColumnView({ column, ...state }: BoardColumnProps) {
+export function BoardColumnView({ column, onAddTask, ...state }: BoardColumnProps) {
   return (
     <Dashboard.Card
       role="region"
@@ -28,6 +29,7 @@ export function BoardColumnView({ column, ...state }: BoardColumnProps) {
           variant="ghost"
           size="icon-sm"
           aria-label={`Adicionar tarefa em ${column.title}`}
+          onClick={() => onAddTask?.(column.id)}
         >
           <IconPlus />
         </Button>

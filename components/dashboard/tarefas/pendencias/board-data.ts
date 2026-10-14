@@ -1,3 +1,5 @@
+import type { Task } from "@/schemas/dashboard/task-schema";
+
 export type TaskPriority = "Urgente" | "Alta" | "Média" | "Baixa";
 
 export interface BoardTask {
@@ -11,6 +13,7 @@ export interface BoardTask {
   attachments?: number;
   assignees: string[];
   accent: "blue" | "violet" | "green" | "orange";
+  raw?: Task;
 }
 
 export interface BoardColumn {

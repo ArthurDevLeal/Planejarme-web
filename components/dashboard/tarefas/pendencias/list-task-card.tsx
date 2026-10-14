@@ -7,11 +7,22 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { IconEditFilled, IconTrashFilled } from "@tabler/icons-react";
 import type { ListTask } from "./list-data";
 
+import type { Task } from "@/schemas/dashboard/task-schema";
+
 interface ListTaskCardProps extends AsyncCardProps {
   task: ListTask;
+  onToggle?: (id: string, completed: boolean) => void;
+  onEdit?: (task: Task) => void;
+  onDelete?: (task: Task) => void;
 }
 
-export function ListTaskCard({ task, ...state }: ListTaskCardProps) {
+export function ListTaskCard({
+  task,
+  onToggle,
+  onEdit,
+  onDelete,
+  ...state
+}: ListTaskCardProps) {
   const isCompleted = task.state === "completed";
 
   return (
@@ -26,7 +37,7 @@ export function ListTaskCard({ task, ...state }: ListTaskCardProps) {
           <Checkbox
             checked={isCompleted}
             aria-label={`${isCompleted ? "Tarefa concluída" : "Marcar tarefa como concluída"}: ${task.title}`}
-            disabled={isCompleted}
+            onCheckedChange={() => onToggle?.(task.id, !isCompleted)}
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p
@@ -55,6 +66,7 @@ export function ListTaskCard({ task, ...state }: ListTaskCardProps) {
             variant={"secondary"}
             size="icon-sm"
             aria-label={`Editar ${task.title}`}
+            onClick={() => task.raw && onEdit?.(task.raw)}
           >
             <IconEditFilled />
           </Button>
@@ -62,6 +74,7 @@ export function ListTaskCard({ task, ...state }: ListTaskCardProps) {
             variant={"secondary"}
             size="icon-sm"
             aria-label={`Excluir ${task.title}`}
+            onClick={() => task.raw && onDelete?.(task.raw)}
           >
             <IconTrashFilled />
           </Button>

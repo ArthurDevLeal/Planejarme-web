@@ -1,3 +1,4 @@
+import type { Task } from "@/schemas/dashboard/task-schema";
 import type { TaskPriority } from "./board-data";
 
 export interface ListTask {
@@ -8,6 +9,7 @@ export interface ListTask {
   dueDate: string;
   attachmentCount?: number;
   state: "overdue" | "upcoming" | "completed";
+  raw?: Task;
 }
 
 export const listSections: {

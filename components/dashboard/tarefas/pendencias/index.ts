@@ -9,6 +9,9 @@ import { PendenciasViews } from "./pendencias-views";
 import { TarefasSearch } from "./tarefas-search";
 import { TaskCard } from "./task-card";
 
+import { EditTaskDialog } from "./edit-task-dialog";
+import { DeleteTaskDialog } from "./delete-task-dialog";
+
 export type { BoardColumn, BoardTask, TaskPriority } from "./board-data";
 export type { ListTask } from "./list-data";
 
@@ -23,4 +26,6 @@ export const Pendencias = {
   ListTaskCard,
   TaskCard,
   Views: PendenciasViews,
+  EditDialog: EditTaskDialog,
+  DeleteDialog: DeleteTaskDialog,
 };

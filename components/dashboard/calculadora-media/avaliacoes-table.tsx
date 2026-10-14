@@ -6,7 +6,7 @@ import {
   type Avaliacao,
   type StatusAvaliacao,
 } from "./table-data";
-
+import { useCalculadoraMedia } from "./context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,37 +33,62 @@ const statusMap: Record<
 };
 
 export function AvaliacoesTable() {
-  const [avaliacoes, setAvaliacoes] =
+  const calc = useCalculadoraMedia();
+
+  // Fallback local se usado fora do contexto
+  const [localAvaliacoes, setLocalAvaliacoes] =
     React.useState<Avaliacao[]>(dadosIniciais);
 
-  function handleAdicionarProva() {
-    const novaProva: Avaliacao = {
-      id: crypto.randomUUID(),
-      nome: `Prova ${avaliacoes.length + 1}`,
-      peso: 0,
-      pesoPercent: 0,
-      nota: 0,
-      status: "simulada",
-    };
-    setAvaliacoes((prev) => [...prev, novaProva]);
+  const isContextActive = Boolean(calc);
+  const avaliacoes = calc ? calc.evaluations : localAvaliacoes;
+  const isDisciplineSelected = Boolean(calc?.selectedDisciplineId);
+
+  function handleAdicionar() {
+    if (calc) {
+      calc.handleAdicionarProva();
+    } else {
+      const novaProva: Avaliacao = {
+        id: crypto.randomUUID(),
+        nome: `Prova ${localAvaliacoes.length + 1}`,
+        peso: 0,
+        pesoPercent: 0,
+        nota: 0,
+        status: "simulada",
+      };
+      setLocalAvaliacoes((prev) => [...prev, novaProva]);
+    }
   }
 
   function handleRemover(id: string) {
-    setAvaliacoes((prev) => prev.filter((a) => a.id !== id));
+    if (calc) {
+      calc.handleRemover(id);
+    } else {
+      setLocalAvaliacoes((prev) => prev.filter((a) => a.id !== id));
+    }
   }
 
   function handleEditarNota(id: string, nota: number) {
-    setAvaliacoes((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, nota } : a)),
-    );
+    if (calc) {
+      calc.handleEditarNota(id, nota);
+    } else {
+      setLocalAvaliacoes((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, nota } : a)),
+      );
+    }
   }
 
   function handleEditarPeso(id: string, pesoPercent: number) {
-    setAvaliacoes((prev) =>
-      prev.map((a) =>
-        a.id === id ? { ...a, pesoPercent, peso: (pesoPercent / 100) * 10 } : a,
-      ),
-    );
+    if (calc) {
+      calc.handleEditarPeso(id, pesoPercent);
+    } else {
+      setLocalAvaliacoes((prev) =>
+        prev.map((a) =>
+          a.id === id
+            ? { ...a, pesoPercent, peso: (pesoPercent / 100) * 10 }
+            : a,
+        ),
+      );
+    }
   }
 
   return (
@@ -80,7 +105,16 @@ export function AvaliacoesTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {avaliacoes.length ? (
+            {isContextActive && !isDisciplineSelected ? (
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  Selecione uma matéria acima para visualizar as avaliações.
+                </TableCell>
+              </TableRow>
+            ) : avaliacoes.length ? (
               avaliacoes.map((avaliacao) => (
                 <TableRow key={avaliacao.id}>
                   <TableCell className="font-medium">
@@ -91,11 +125,17 @@ export function AvaliacoesTable() {
                       <Input
                         type="number"
                         step="0.1"
+                        min={0}
+                        max={100}
                         value={avaliacao.pesoPercent}
                         onChange={(e) =>
-                          handleEditarPeso(avaliacao.id, Number(e.target.value))
+                          handleEditarPeso(
+                            avaliacao.id,
+                            parseFloat(e.target.value) || 0,
+                          )
                         }
                         className="h-8 w-16"
+                        aria-label={`Peso percentual de ${avaliacao.nome}`}
                       />
                       <span className="text-xs text-muted-foreground">
                         % ({avaliacao.peso.toFixed(1)})
@@ -108,11 +148,18 @@ export function AvaliacoesTable() {
                       step="0.1"
                       min={0}
                       max={10}
-                      value={avaliacao.nota}
+                      value={avaliacao.nota ?? ""}
+                      placeholder="—"
                       onChange={(e) =>
-                        handleEditarNota(avaliacao.id, Number(e.target.value))
+                        handleEditarNota(
+                          avaliacao.id,
+                          e.target.value === ""
+                            ? 0
+                            : parseFloat(e.target.value) || 0,
+                        )
                       }
                       className="h-8 w-16"
+                      aria-label={`Nota de ${avaliacao.nome}`}
                     />
                   </TableCell>
                   <TableCell>
@@ -123,8 +170,9 @@ export function AvaliacoesTable() {
                   <TableCell className="text-right">
                     <Button
                       size="icon"
-                      className="h-8 w-8 bg-destructive/30 text-destructive"
+                      className="h-8 w-8 bg-destructive/30 text-destructive hover:bg-destructive/40"
                       onClick={() => handleRemover(avaliacao.id)}
+                      aria-label={`Remover ${avaliacao.nome}`}
                     >
                       <IconTrashFilled className="h-4 w-4" />
                       <span className="sr-only">Remover</span>
@@ -138,7 +186,7 @@ export function AvaliacoesTable() {
                   colSpan={5}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  Nenhuma avaliação cadastrada.
+                  Nenhuma avaliação cadastrada para esta disciplina.
                 </TableCell>
               </TableRow>
             )}
@@ -146,7 +194,11 @@ export function AvaliacoesTable() {
         </Table>
       </div>
 
-      <Button className="w-fit" onClick={handleAdicionarProva}>
+      <Button
+        className="w-fit"
+        onClick={handleAdicionar}
+        disabled={isContextActive && !isDisciplineSelected}
+      >
         <IconPlusFilled className="h-4 w-4" />
         Adicionar prova na simulação
       </Button>

@@ -1,0 +1,262 @@
+"use client";
+
+import { useState, useEffect, useMemo, useTransition } from "react";
+import { useUserDashboard } from "@/hooks/use-user";
+import { disciplinesApi, evaluationsApi } from "@/api/resources";
+import { academicDate } from "@/lib/academic-date";
+import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
+import {
+  type AvaliacaoSimulada,
+  fromEvaluationToSimulada,
+  calculateCurrentAverage,
+  calculateNeededOnNext,
+  calculateNeededOnFinal,
+  calculateWeightSum,
+  calculateFinalAverage,
+} from "@/lib/calculadora-helpers";
+
+export interface CalculadoraMediaPageInitialData {
+  initialData?: Dashboard;
+  initialError?: string;
+  initialDate?: string;
+}
+
+export function useCalculadoraMediaPage({
+  initialData,
+  initialError,
+  initialDate,
+}: CalculadoraMediaPageInitialData = {}) {
+  const userId = initialData?.user?.id ?? "me";
+  const { dashboard, isLoading, error, refetch } = useUserDashboard(userId, initialData);
+
+  const disciplines = useMemo(
+    () => dashboard?.disciplines ?? initialData?.disciplines ?? [],
+    [dashboard?.disciplines, initialData?.disciplines],
+  );
+
+  const passingScore = dashboard?.user?.passingScore ?? initialData?.user?.passingScore ?? 7.0;
+
+  const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>("");
+  const selectedDiscipline = useMemo(
+    () => disciplines.find((d) => d.id === selectedDisciplineId) ?? null,
+    [disciplines, selectedDisciplineId],
+  );
+
+  const [tipo, setTipo] = useState<"simples" | "ponderado">("simples");
+  const [evaluations, setEvaluations] = useState<AvaliacaoSimulada[]>([]);
+  const [finalExamInput, setFinalExamInput] = useState<string>("");
+  const [finalSimulationResult, setFinalSimulationResult] = useState<{
+    calculatedAverage: number;
+    passed: boolean;
+  } | null>(null);
+
+  const [, startTransition] = useTransition();
+
+  // Quando o usuário seleciona ou altera a disciplina
+  useEffect(() => {
+    if (!selectedDiscipline) {
+      setEvaluations([]);
+      setFinalSimulationResult(null);
+      return;
+    }
+
+    const isWeighted = selectedDiscipline.gradingSystem === "WEIGHTED";
+    setTipo(isWeighted ? "ponderado" : "simples");
+
+    const totalWeight =
+      selectedDiscipline.evaluations?.reduce((acc, ev) => acc + ev.weight, 0) || 10;
+
+    const mapped = (selectedDiscipline.evaluations ?? []).map((ev) =>
+      fromEvaluationToSimulada(ev, totalWeight),
+    );
+    setEvaluations(mapped);
+    setFinalSimulationResult(null);
+  }, [selectedDiscipline]);
+
+  // Alternar entre simples e ponderado
+  async function handleTipoChange(newTipo: string) {
+    const isPonderado = newTipo === "ponderado";
+    const newSystem = isPonderado ? "WEIGHTED" : "ARITHMETIC";
+    setTipo(isPonderado ? "ponderado" : "simples");
+
+    if (selectedDisciplineId) {
+      try {
+        await disciplinesApi.update(selectedDisciplineId, {
+          gradingSystem: newSystem,
+        });
+        await refetch();
+      } catch (err) {
+        console.error("Erro ao atualizar o sistema de notas da disciplina:", err);
+      }
+    }
+  }
+
+  // Editar nota de uma avaliação
+  function handleEditarNota(id: string, nota: number) {
+    const clampedNota = Math.max(0, Math.min(10, Number.isNaN(nota) ? 0 : nota));
+    setEvaluations((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, nota: clampedNota, status: "confirmada" } : a)),
+    );
+
+    const item = evaluations.find((a) => a.id === id);
+    if (item && !item.isSimulated) {
+      startTransition(async () => {
+        try {
+          await evaluationsApi.update(id, { score: clampedNota });
+          await refetch();
+        } catch (err) {
+          console.error("Erro ao persistir nota no banco:", err);
+        }
+      });
+    }
+  }
+
+  // Editar peso de uma avaliação
+  function handleEditarPeso(id: string, pesoPercent: number) {
+    const clampedPercent = Math.max(0, Number.isNaN(pesoPercent) ? 0 : pesoPercent);
+    const newPeso = Number(((clampedPercent / 100) * 10).toFixed(1));
+
+    setEvaluations((prev) =>
+      prev.map((a) =>
+        a.id === id ? { ...a, pesoPercent: clampedPercent, peso: newPeso } : a,
+      ),
+    );
+
+    const item = evaluations.find((a) => a.id === id);
+    if (item && !item.isSimulated) {
+      startTransition(async () => {
+        try {
+          await evaluationsApi.update(id, { weight: Math.max(0.1, newPeso) });
+          await refetch();
+        } catch (err) {
+          console.error("Erro ao persistir peso no banco:", err);
+        }
+      });
+    }
+  }
+
+  // Remover avaliação
+  function handleRemover(id: string) {
+    const item = evaluations.find((a) => a.id === id);
+    setEvaluations((prev) => prev.filter((a) => a.id !== id));
+
+    if (item && !item.isSimulated) {
+      startTransition(async () => {
+        try {
+          await evaluationsApi.remove(id);
+          await refetch();
+        } catch (err) {
+          console.error("Erro ao excluir avaliação no banco:", err);
+        }
+      });
+    }
+  }
+
+  // Adicionar prova na simulação (e persiste no banco se houver disciplina selecionada)
+  async function handleAdicionarProva() {
+    if (!selectedDisciplineId) return;
+
+    const count = evaluations.length + 1;
+    const title = `Prova ${count}`;
+    const weight = 1.0;
+    const today = initialDate ?? dashboard?.today ?? academicDate();
+
+    try {
+      const created = await evaluationsApi.create({
+        title,
+        weight,
+        score: undefined,
+        date: today,
+        disciplineId: selectedDisciplineId,
+      });
+
+      const newItem: AvaliacaoSimulada = {
+        id: created.id,
+        nome: created.title,
+        peso: created.weight,
+        pesoPercent: 10,
+        nota: null,
+        status: "pendente",
+        date: today,
+        isSimulated: false,
+      };
+
+      setEvaluations((prev) => [...prev, newItem]);
+      await refetch();
+    } catch {
+      // Fallback local caso falhe a conexão
+      const fallbackItem: AvaliacaoSimulada = {
+        id: crypto.randomUUID(),
+        nome: title,
+        peso: weight,
+        pesoPercent: 10,
+        nota: null,
+        status: "simulada",
+        date: today,
+        isSimulated: true,
+      };
+      setEvaluations((prev) => [...prev, fallbackItem]);
+    }
+  }
+
+  // Métricas
+  const currentGradingSystem = tipo === "ponderado" ? "WEIGHTED" : "ARITHMETIC";
+  const currentAverage = useMemo(
+    () => calculateCurrentAverage(evaluations, currentGradingSystem),
+    [evaluations, currentGradingSystem],
+  );
+
+  const neededNext = useMemo(
+    () => calculateNeededOnNext(evaluations, currentGradingSystem, passingScore),
+    [evaluations, currentGradingSystem, passingScore],
+  );
+
+  const finalGradeStatus = useMemo(
+    () => calculateNeededOnFinal(currentAverage, passingScore),
+    [currentAverage, passingScore],
+  );
+
+  const totalWeightPercent = useMemo(
+    () => calculateWeightSum(evaluations),
+    [evaluations],
+  );
+
+  // Calcular Nota Final Simulada
+  function handleCalculateFinal() {
+    const grade = parseFloat(finalExamInput.replace(",", "."));
+    if (Number.isNaN(grade) || grade < 0 || grade > 10) return;
+
+    const avg = currentAverage ?? 0;
+    const finalAvg = calculateFinalAverage(avg, grade);
+
+    setFinalSimulationResult({
+      calculatedAverage: Number(finalAvg.toFixed(1)),
+      passed: finalAvg >= passingScore,
+    });
+  }
+
+  return {
+    disciplines,
+    selectedDisciplineId,
+    setSelectedDisciplineId,
+    selectedDiscipline,
+    tipo,
+    handleTipoChange,
+    evaluations,
+    handleEditarNota,
+    handleEditarPeso,
+    handleRemover,
+    handleAdicionarProva,
+    currentAverage,
+    neededNext,
+    finalGradeStatus,
+    totalWeightPercent,
+    finalExamInput,
+    setFinalExamInput,
+    finalSimulationResult,
+    handleCalculateFinal,
+    passingScore,
+    isLoading,
+    error: error ? error.message : initialError ?? null,
+  };
+}

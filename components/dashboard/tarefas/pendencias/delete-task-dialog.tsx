@@ -50,7 +50,7 @@ export function DeleteTaskDialog({
             <span className="font-semibold text-foreground">
               &quot;{task.title}&quot;
             </span>
-            ? Esta ação não pode ser desfeita.
+            ? Ela fica na lixeira por 30 dias e pode ser restaurada.
           </DialogDescription>
         </DialogHeader>
 
@@ -70,7 +70,7 @@ export function DeleteTaskDialog({
             onClick={handleConfirm}
           >
             <IconTrash className="size-4 mr-1.5" />
-            {isDeleting ? "Excluindo..." : "Excluir tarefa"}
+            {isDeleting ? "Excluindo..." : "Mover para a lixeira"}
           </Button>
         </DialogFooter>
       </DialogContent>

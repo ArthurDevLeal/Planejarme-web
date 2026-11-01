@@ -26,7 +26,8 @@ export function formatInboxDescription(item: {
 export function getPendingInboxMaterials(materials: Material[]): Material[] {
   return materials.filter((m) => {
     const t = (m.type || "").toUpperCase();
-    return !m.disciplineId && (Boolean(m.storagePath) || (t !== "LINK" && t !== "SHORTCUT"));
+    // Anexo de tarefa (RF13) já tem lugar: não entra na caixa de entrada.
+    return !m.disciplineId && !m.taskId && (Boolean(m.storagePath) || (t !== "LINK" && t !== "SHORTCUT"));
   });
 }
 

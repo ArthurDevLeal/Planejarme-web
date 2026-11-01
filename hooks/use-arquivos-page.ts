@@ -223,8 +223,8 @@ export function useArquivosPage({
         await invalidateResource("materials", mutate);
         await mutateMaterials();
         toast.add({
-          title: "Material removido",
-          description: "O registro foi excluído da lista.",
+          title: "Material na lixeira",
+          description: "Você pode restaurá-lo em até 30 dias.",
         });
         return true;
       } catch {
@@ -362,7 +362,7 @@ export function useArquivosPage({
         await mutateMaterials();
         toast.add({
           title: "Item descartado",
-          description: "O registro foi removido da caixa de entrada.",
+          description: "Ele foi para a lixeira e pode ser restaurado em até 30 dias.",
         });
         return true;
       } catch {

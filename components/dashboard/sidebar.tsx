@@ -58,7 +58,9 @@ export function DashboardSidebar() {
         <Sidebar.FooterItem icon={IconSettings} onClick={() => router.push("/dashboard/configuracoes")}>
           Configurações
         </Sidebar.FooterItem>
-        <Sidebar.FooterItem icon={IconTrash}>Lixeira</Sidebar.FooterItem>
+        <Sidebar.FooterItem icon={IconTrash} onClick={() => router.push("/dashboard/lixeira")}>
+          Lixeira
+        </Sidebar.FooterItem>
         <Sidebar.FooterItem icon={IconLogout} variant="danger" onClick={() => void signOut()}>
           Sair
         </Sidebar.FooterItem>

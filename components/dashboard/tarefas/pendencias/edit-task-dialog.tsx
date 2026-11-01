@@ -18,6 +18,7 @@ import { NewRecordField } from "@/components/dashboard/new-record/field";
 import { pillClass } from "@/components/dashboard/new-record/config";
 import { getTaskDateKey, PRIORITY_DIFF_MAP } from "@/lib/pendencias-helpers";
 import { IconCheck, IconPencil } from "@tabler/icons-react";
+import { TaskAttachments } from "./task-attachments";
 
 interface EditTaskDialogProps {
   task: Task | null;
@@ -169,6 +170,8 @@ export function EditTaskDialog({
               </div>
             </fieldset>
           </form>
+
+          {task && <TaskAttachments taskId={task.id} />}
         </div>
       </DialogContent>
     </Dialog>

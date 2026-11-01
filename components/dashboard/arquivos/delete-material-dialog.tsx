@@ -54,7 +54,7 @@ export function DeleteMaterialDialog({
             <span className="font-semibold text-foreground">
               &quot;{material.title}&quot;
             </span>
-            ? O registro será retirado da sua lista de {label === "atalho" ? "atalhos" : "materiais"}.
+            ? Ele sai da sua lista de {label === "atalho" ? "atalhos" : "materiais"} e fica na lixeira por 30 dias.
           </DialogDescription>
         </DialogHeader>
 

@@ -13,6 +13,7 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
     "materials",
     "inboxItems",
     "notifications",
+    "trash",
   ],
   semesters: ["semesters", "disciplines", "tasks"],
   disciplines: [
@@ -24,10 +25,11 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
   ],
   evaluations: ["evaluations", "disciplines"],
   schedules: ["schedules", "disciplines"],
-  materials: ["materials", "disciplines"],
-  tasks: ["tasks"],
+  materials: ["materials", "disciplines", "trash"],
+  tasks: ["tasks", "trash"],
   inboxItems: ["inboxItems"],
   notifications: ["notifications"],
+  trash: ["trash", "tasks", "materials", "disciplines"],
 };
 
 export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {

@@ -486,8 +486,8 @@ export function usePendenciasPage({
       await invalidateResource("tasks", mutate);
       toast.add({
         type: "success",
-        title: "Tarefa excluída!",
-        description: "A tarefa foi removida com sucesso.",
+        title: "Tarefa na lixeira",
+        description: "Você pode restaurá-la em até 30 dias.",
       });
       setDeletingTask(null);
       setDeleteOpen(false);

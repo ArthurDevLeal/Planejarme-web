@@ -7,6 +7,7 @@ export const createMaterialSchema = v.object({
   url: v.optional(v.string(), ""),
   fileSizeMb: v.optional(v.nullable(v.pipe(v.pipe(v.number(), v.finite()), v.minValue(0)))),
   disciplineId: v.optional(v.nullable(v.string())),
+  taskId: v.optional(v.nullable(v.string())),
 });
 export type CreateMaterialInput = v.InferOutput<typeof createMaterialSchema>;
 
@@ -22,6 +23,7 @@ export const materialSchema = v.object({
   mimeType: v.optional(v.nullable(v.string())),
   storagePath: v.optional(v.nullable(v.string())),
   disciplineId: v.nullable(v.string()),
+  taskId: v.optional(v.nullable(v.string())),
   discipline: v.optional(
     v.nullable(v.object({
       id: v.string(),

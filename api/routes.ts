@@ -59,6 +59,8 @@ export const routes = {
       `/materials/${encodeURIComponent(materialId)}`,
     downloadUrl: (materialId: string) =>
       `/materials/${encodeURIComponent(materialId)}/download-url`,
+    byTask: (taskId: string) =>
+      `/materials/task/${encodeURIComponent(taskId)}`,
   },
   tasks: {
     collection: "/tasks",
@@ -87,5 +89,12 @@ export const routes = {
       `/notifications/${encodeURIComponent(notificationId)}/read`,
     readAll: (userId: string) =>
       `/notifications/user/${encodeURIComponent(userId)}/read-all`,
+  },
+  trash: {
+    collection: "/trash",
+    item: (kind: "task" | "material", id: string) =>
+      `/trash/${kind}/${encodeURIComponent(id)}`,
+    restore: (kind: "task" | "material", id: string) =>
+      `/trash/${kind}/${encodeURIComponent(id)}/restore`,
   },
 } as const;

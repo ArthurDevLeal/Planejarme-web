@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { request, parseInput } from "@/api/request";
 import { routes } from "@/api/routes";
+import { trashSchema, type TrashKind } from "@/schemas/dashboard/trash-schema";
 import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signInResponseSchema } from "@/schemas/auth/auth-schema";
 import { dashboardSchema } from "@/schemas/dashboard/dashboard-schema";
 import {
@@ -212,6 +213,7 @@ export const materialsApi = {
     }),
   downloadUrl: (id: string) =>
     request(routes.materials.downloadUrl(validId(id)), downloadUrlSchema),
+  byTask: (path: string) => request(path, v.array(materialSchema)),
 };
 export const inboxItemsApi = resource(
   routes.inboxItems,
@@ -234,4 +236,11 @@ export const notificationsApi = {
     request(routes.notifications.readAll(userId), v.object({ updated: v.number() }), {
       method: "PATCH",
     }),
+};
+export const trashApi = {
+  list: (path: string) => request(path, trashSchema),
+  restore: (kind: TrashKind, id: string) =>
+    request(routes.trash.restore(kind, validId(id)), v.null(), { method: "PATCH" }),
+  deleteForever: (kind: TrashKind, id: string) =>
+    request(routes.trash.item(kind, validId(id)), v.null(), { method: "DELETE" }),
 };

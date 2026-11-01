@@ -75,6 +75,22 @@ export function PreferencesPanel() {
             aria-label="Sistema de notas padrão"
           />
         </SettingsField>
+
+        <SettingsField
+          label="Arredondamento das notas"
+          hint="Médias e notas necessárias aparecem com duas casas decimais."
+        >
+          <SegmentedSwitch
+            value={preferences.roundingMode}
+            onValueChange={(value) => updatePreferencesField("roundingMode", value)}
+            options={[
+              { value: "NEAREST", label: "Mais próximo" },
+              { value: "UP", label: "Para cima" },
+              { value: "DOWN", label: "Para baixo" },
+            ]}
+            aria-label="Arredondamento das notas"
+          />
+        </SettingsField>
       </Card.Content>
 
       <div className="flex flex-wrap items-center justify-end gap-3">

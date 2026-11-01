@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { IconPlusFilled, IconTrashFilled } from "@tabler/icons-react";
+import { IconAlertTriangle, IconPlusFilled, IconTrashFilled } from "@tabler/icons-react";
 
 const statusMap: Record<
   StatusAvaliacao,
@@ -42,6 +42,9 @@ export function AvaliacoesTable() {
   const isContextActive = Boolean(calc);
   const avaliacoes = calc ? calc.evaluations : localAvaliacoes;
   const isDisciplineSelected = Boolean(calc?.selectedDisciplineId);
+  const showWeightWarning =
+    calc?.tipo === "ponderado" && avaliacoes.length > 0 && calc.weightPlanStatus !== "complete";
+  const totalPercent = calc ? Number(calc.totalWeightPercent.toFixed(1)).toLocaleString("pt-BR") : "";
 
   function handleAdicionar() {
     if (calc) {
@@ -193,6 +196,15 @@ export function AvaliacoesTable() {
           </TableBody>
         </Table>
       </div>
+
+      {showWeightWarning && (
+        <p role="status" className="flex items-start gap-2 text-xs text-muted-foreground">
+          <IconAlertTriangle className="mt-px h-4 w-4 shrink-0 text-orange-400" aria-hidden />
+          {calc?.weightPlanStatus === "incomplete"
+            ? `Os pesos somam ${totalPercent}%. Complete até 100% para a média ponderada ficar correta.`
+            : `Os pesos somam ${totalPercent}%, acima de 100%. Diminua algum peso para a média ponderada ficar correta.`}
+        </p>
+      )}
 
       <Button
         className="w-fit"

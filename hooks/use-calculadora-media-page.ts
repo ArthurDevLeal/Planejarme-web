@@ -12,6 +12,9 @@ import {
   calculateNeededOnNext,
   calculateNeededOnFinal,
   calculateWeightSum,
+  getWeightPlanStatus,
+  roundGrade,
+  type RoundingMode,
   calculateFinalAverage,
 } from "@/lib/calculadora-helpers";
 
@@ -35,6 +38,8 @@ export function useCalculadoraMediaPage({
   );
 
   const passingScore = dashboard?.user?.passingScore ?? initialData?.user?.passingScore ?? 7.0;
+  const roundingMode: RoundingMode =
+    dashboard?.user?.roundingMode ?? initialData?.user?.roundingMode ?? "NEAREST";
 
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>("");
   const selectedDiscipline = useMemo(
@@ -63,12 +68,8 @@ export function useCalculadoraMediaPage({
       const isWeighted = selectedDiscipline.gradingSystem === "WEIGHTED";
       setTipo(isWeighted ? "ponderado" : "simples");
 
-      const totalWeight =
-        selectedDiscipline.evaluations?.reduce((acc, ev) => acc + ev.weight, 0) || 10;
-
-      setEvaluations(
-        (selectedDiscipline.evaluations ?? []).map((ev) => fromEvaluationToSimulada(ev, totalWeight)),
-      );
+      // Percentual absoluto (peso 10 = 100%), o mesmo usado ao editar, para o aviso da RN06 refletir o plano real.
+      setEvaluations((selectedDiscipline.evaluations ?? []).map((ev) => fromEvaluationToSimulada(ev)));
     }
   }
 
@@ -112,7 +113,7 @@ export function useCalculadoraMediaPage({
 
   // Editar peso de uma avaliação
   function handleEditarPeso(id: string, pesoPercent: number) {
-    const clampedPercent = Math.max(0, Number.isNaN(pesoPercent) ? 0 : pesoPercent);
+    const clampedPercent = Math.min(100, Math.max(0, Number.isNaN(pesoPercent) ? 0 : pesoPercent));
     const newPeso = Number(((clampedPercent / 100) * 10).toFixed(1));
 
     setEvaluations((prev) =>
@@ -206,19 +207,20 @@ export function useCalculadoraMediaPage({
   );
 
   const neededNext = useMemo(
-    () => calculateNeededOnNext(evaluations, currentGradingSystem, passingScore),
-    [evaluations, currentGradingSystem, passingScore],
+    () => calculateNeededOnNext(evaluations, currentGradingSystem, passingScore, roundingMode),
+    [evaluations, currentGradingSystem, passingScore, roundingMode],
   );
 
   const finalGradeStatus = useMemo(
-    () => calculateNeededOnFinal(currentAverage, passingScore),
-    [currentAverage, passingScore],
+    () => calculateNeededOnFinal(currentAverage, passingScore, roundingMode),
+    [currentAverage, passingScore, roundingMode],
   );
 
   const totalWeightPercent = useMemo(
     () => calculateWeightSum(evaluations),
     [evaluations],
   );
+  const weightPlanStatus = getWeightPlanStatus(totalWeightPercent);
 
   // Calcular Nota Final Simulada
   function handleCalculateFinal() {
@@ -229,7 +231,7 @@ export function useCalculadoraMediaPage({
     const finalAvg = calculateFinalAverage(avg, grade);
 
     setFinalSimulationResult({
-      calculatedAverage: Number(finalAvg.toFixed(1)),
+      calculatedAverage: roundGrade(finalAvg, roundingMode),
       passed: finalAvg >= passingScore,
     });
   }
@@ -250,11 +252,13 @@ export function useCalculadoraMediaPage({
     neededNext,
     finalGradeStatus,
     totalWeightPercent,
+    weightPlanStatus,
     finalExamInput,
     setFinalExamInput,
     finalSimulationResult,
     handleCalculateFinal,
     passingScore,
+    roundingMode,
     isLoading,
     error: error ? error.message : initialError ?? null,
   };

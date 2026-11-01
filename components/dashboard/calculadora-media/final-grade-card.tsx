@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { IconCalculatorFilled, IconChevronUp } from "@tabler/icons-react";
 import { useCalculadoraMedia } from "./context";
 import { cn } from "@/lib/utils";
+import { formatGrade } from "@/lib/calculadora-helpers";
 
 export function FinalGradeCard(state: AsyncCardProps = {}) {
   const calc = useCalculadoraMedia();
@@ -76,12 +77,12 @@ export function FinalGradeCard(state: AsyncCardProps = {}) {
               >
                 Média final simulada:{" "}
                 <span className="font-bold">
-                  {calc.finalSimulationResult.calculatedAverage.toFixed(1)} / 10
+                  {formatGrade(calc.finalSimulationResult.calculatedAverage, calc.roundingMode)} / 10
                 </span>{" "}
                 —{" "}
                 {calc.finalSimulationResult.passed
                   ? "Aprovado na final!"
-                  : `Abaixo da meta de aprovação (${calc.passingScore.toFixed(1)})`}
+                  : `Abaixo da meta de aprovação (${formatGrade(calc.passingScore, calc.roundingMode)})`}
               </div>
             )}
           </div>

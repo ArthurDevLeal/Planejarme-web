@@ -5,6 +5,7 @@ import { GradeSummarySkeleton } from "../skeletons/academic";
 import { Dashboard } from "@/components/dashboard";
 import { useCalculadoraMedia } from "./context";
 import { cn } from "@/lib/utils";
+import { formatGrade } from "@/lib/calculadora-helpers";
 
 interface SummaryCardProps extends AsyncCardProps {
   title: string;
@@ -35,7 +36,7 @@ export function SummaryCard({
       if (isCurrent) {
         displayScore =
           calc.currentAverage !== null
-            ? `${calc.currentAverage.toFixed(1)}/10`
+            ? `${formatGrade(calc.currentAverage, calc.roundingMode)}/10`
             : "—/10";
         displayDescription = calc.neededNext.description;
         displayHighlight = calc.neededNext.highlight;

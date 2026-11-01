@@ -36,6 +36,14 @@ export function calculateWeightSum(evaluations: AvaliacaoSimulada[]): number {
   return evaluations.reduce((sum, item) => sum + (item.pesoPercent || 0), 0);
 }
 
+export type WeightPlanStatus = "complete" | "incomplete" | "exceeded";
+
+/** RN06: na média ponderada os pesos precisam fechar 100% (peso 10). Tolera o arredondamento de 0,1%. */
+export function getWeightPlanStatus(totalPercent: number): WeightPlanStatus {
+  if (Math.abs(totalPercent - 100) < 0.05) return "complete";
+  return totalPercent < 100 ? "incomplete" : "exceeded";
+}
+
 export function calculateCurrentAverage(
   evaluations: AvaliacaoSimulada[],
   gradingSystem: "ARITHMETIC" | "WEIGHTED" = "ARITHMETIC",
@@ -58,6 +66,19 @@ export function calculateCurrentAverage(
   return weightedSum / totalWeight;
 }
 
+export type RoundingMode = "NEAREST" | "UP" | "DOWN";
+
+/** RN09: notas calculadas com 2 casas, arredondando conforme a preferência do usuário. */
+export function roundGrade(value: number, mode: RoundingMode = "NEAREST"): number {
+  const round = mode === "UP" ? Math.ceil : mode === "DOWN" ? Math.floor : Math.round;
+  // toFixed(6) evita erro de ponto flutuante (ex.: 6.33 * 100 = 632.9999…).
+  return round(Number((value * 100).toFixed(6))) / 100;
+}
+
+export function formatGrade(value: number, mode: RoundingMode = "NEAREST"): string {
+  return roundGrade(value, mode).toFixed(2);
+}
+
 export interface NeededOnNextResult {
   needed: number | null;
   description: string;
@@ -68,6 +89,7 @@ export function calculateNeededOnNext(
   evaluations: AvaliacaoSimulada[],
   gradingSystem: "ARITHMETIC" | "WEIGHTED" = "ARITHMETIC",
   passingScore = 7.0,
+  roundingMode: RoundingMode = "NEAREST",
 ): NeededOnNextResult {
   const pending = evaluations.filter((item) => item.nota === null);
   const graded = evaluations.filter((item) => item.nota !== null && !Number.isNaN(item.nota));
@@ -122,7 +144,7 @@ export function calculateNeededOnNext(
       return {
         needed,
         description: "Você precisa de",
-        highlight: `${needed.toFixed(1)} na ${nextPending.nome} para passar`,
+        highlight: `${formatGrade(needed, roundingMode)} na ${nextPending.nome} para passar`,
       };
     }
 
@@ -145,7 +167,7 @@ export function calculateNeededOnNext(
     return {
       needed: neededPerPending,
       description: "Você precisa de média",
-      highlight: `${neededPerPending.toFixed(1)} nas próximas provas`,
+      highlight: `${formatGrade(neededPerPending, roundingMode)} nas próximas provas`,
     };
   }
 
@@ -186,7 +208,7 @@ export function calculateNeededOnNext(
   return {
     needed: neededWeightedScore,
     description: "Você precisa de",
-    highlight: `${neededWeightedScore.toFixed(1)} na ${nextPending.nome} para passar`,
+    highlight: `${formatGrade(neededWeightedScore, roundingMode)} na ${nextPending.nome} para passar`,
   };
 }
 
@@ -199,6 +221,7 @@ export interface FinalGradeStatus {
 export function calculateNeededOnFinal(
   currentAverage: number | null,
   passingScore = 7.0,
+  roundingMode: RoundingMode = "NEAREST",
 ): FinalGradeStatus {
   if (currentAverage === null) {
     return {
@@ -229,8 +252,8 @@ export function calculateNeededOnFinal(
 
   return {
     needed,
-    scoreText: `${needed.toFixed(1)}/10`,
-    description: `Você precisa de pelo menos ${needed.toFixed(1)} na prova final.`,
+    scoreText: `${formatGrade(needed, roundingMode)}/10`,
+    description: `Você precisa de pelo menos ${formatGrade(needed, roundingMode)} na prova final.`,
   };
 }
 

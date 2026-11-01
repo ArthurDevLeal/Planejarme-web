@@ -13,6 +13,9 @@ const {
   calculateFinalAverage,
   calculateWeightSum,
   fromEvaluationToSimulada,
+  getWeightPlanStatus,
+  roundGrade,
+  formatGrade,
 } = load("@/lib/calculadora-helpers");
 
 test("RN01: calculateCurrentAverage aritmética e ponderada", () => {
@@ -52,7 +55,7 @@ test("RN02: calculateNeededOnNext no sistema aritmético", () => {
   const resMulti = calculateNeededOnNext(itemsMultiPending, "ARITHMETIC", 7.0);
   assert.equal(resMulti.needed, 6.5);
   assert.equal(resMulti.description, "Você precisa de média");
-  assert.ok(resMulti.highlight?.includes("6.5"));
+  assert.ok(resMulti.highlight?.includes("6.50"));
 
   // 1 prova pendente: P1=8.0, P2=null. Total 2 provas. Meta = 14.0. Falta 6.0 na P2
   const itemsSinglePending = [
@@ -62,7 +65,7 @@ test("RN02: calculateNeededOnNext no sistema aritmético", () => {
   const resSingle = calculateNeededOnNext(itemsSinglePending, "ARITHMETIC", 7.0);
   assert.equal(resSingle.needed, 6.0);
   assert.equal(resSingle.description, "Você precisa de");
-  assert.ok(resSingle.highlight?.includes("6.0 na P2 para passar"));
+  assert.ok(resSingle.highlight?.includes("6.00 na P2 para passar"));
 
   // Já aprovado: P1=10, P2=10, meta 7.0 para 2 provas -> Meta atingida
   const itemsAllDone = [
@@ -95,7 +98,7 @@ test("RN03: calculateNeededOnNext no sistema ponderado", () => {
   ];
   const resWeighted = calculateNeededOnNext(itemsWeighted, "WEIGHTED", 7.0);
   assert.ok(Math.abs((resWeighted.needed ?? 0) - 6.333) < 0.01);
-  assert.ok(resWeighted.highlight?.includes("6.3 na P2 para passar"));
+  assert.ok(resWeighted.highlight?.includes("6.33 na P2 para passar"));
 });
 
 test("RN04: calculateNeededOnFinal e simulação da prova final", () => {
@@ -109,8 +112,8 @@ test("RN04: calculateNeededOnFinal e simulação da prova final", () => {
   // Nota necessária na final = 2 * 7.0 - 5.0 = 9.0
   const resNeedsFinal = calculateNeededOnFinal(5.0, 7.0);
   assert.equal(resNeedsFinal.needed, 9.0);
-  assert.equal(resNeedsFinal.scoreText, "9.0/10");
-  assert.equal(resNeedsFinal.description, "Você precisa de pelo menos 9.0 na prova final.");
+  assert.equal(resNeedsFinal.scoreText, "9.00/10");
+  assert.equal(resNeedsFinal.description, "Você precisa de pelo menos 9.00 na prova final.");
 
   // Média semestral = 3.0, meta = 7.0 => 2 * 7 - 3 = 11.0 (> 10)
   const resImpossible = calculateNeededOnFinal(3.0, 7.0);
@@ -166,4 +169,39 @@ test("RN05: fromEvaluationToSimulada e calculateWeightSum", () => {
 
   const totalWeight = calculateWeightSum([sim1, sim2]);
   assert.equal(totalWeight, 100);
+});
+
+test("RN09: arredondamento com 2 casas segue a preferência", () => {
+  assert.equal(roundGrade(6.333, "NEAREST"), 6.33);
+  assert.equal(roundGrade(6.335, "NEAREST"), 6.34);
+  assert.equal(roundGrade(6.331, "UP"), 6.34);
+  assert.equal(roundGrade(6.339, "DOWN"), 6.33);
+  // 6.33 * 100 vira 632.999… em ponto flutuante; não pode cair para 6.32.
+  assert.equal(roundGrade(6.33, "DOWN"), 6.33);
+  assert.equal(roundGrade(7, "UP"), 7);
+  assert.equal(formatGrade(9, "NEAREST"), "9.00");
+
+  const evaluations = [
+    { id: "1", nome: "P1", peso: 4, pesoPercent: 40, nota: 8.0, status: "confirmada" },
+    { id: "2", nome: "P2", peso: 6, pesoPercent: 60, nota: null, status: "pendente" },
+  ];
+  assert.ok(calculateNeededOnNext(evaluations, "WEIGHTED", 7, "UP").highlight?.includes("6.34 na P2"));
+  assert.ok(calculateNeededOnNext(evaluations, "WEIGHTED", 7, "DOWN").highlight?.includes("6.33 na P2"));
+  assert.equal(calculateNeededOnFinal(5.333, 7, "UP").scoreText, "8.67/10");
+});
+
+test("RN06: plano de pesos precisa fechar 100%", () => {
+  assert.equal(getWeightPlanStatus(100), "complete");
+  assert.equal(getWeightPlanStatus(99.98), "complete");
+  assert.equal(getWeightPlanStatus(70), "incomplete");
+  assert.equal(getWeightPlanStatus(120), "exceeded");
+
+  // Peso absoluto: 3 provas de peso 1 somam 30%, não 100%.
+  const ev = (id, weight) => ({
+    id, title: id, weight, score: null, date: "2026-10-20T00:00:00.000Z", disciplineId: "d1",
+    createdAt: "2026-08-01T00:00:00.000Z", updatedAt: "2026-08-01T00:00:00.000Z",
+  });
+  const plan = [ev("a", 1), ev("b", 1), ev("c", 1)].map((item) => fromEvaluationToSimulada(item));
+  assert.equal(calculateWeightSum(plan), 30);
+  assert.equal(getWeightPlanStatus(calculateWeightSum(plan)), "incomplete");
 });

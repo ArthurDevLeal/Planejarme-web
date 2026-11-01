@@ -42,5 +42,7 @@ export const evaluationSummarySchema = v.object({
   gradedCount: v.pipe(v.number(), v.finite()),
   totalWeight: v.pipe(v.number(), v.finite()),
   weightedScore: v.nullable(v.pipe(v.number(), v.finite())),
+  plannedWeight: v.optional(v.pipe(v.number(), v.finite())),
+  weightStatus: v.optional(v.nullable(v.picklist(["COMPLETE", "INCOMPLETE", "EXCEEDED"]))),
 });
 export type EvaluationSummary = v.InferOutput<typeof evaluationSummarySchema>;

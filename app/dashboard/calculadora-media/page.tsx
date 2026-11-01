@@ -1,11 +1,18 @@
 import { Dashboard } from "@/components/dashboard";
 import { getTodayDashboardInitialData } from "@/lib/server/today-dashboard";
 
-export default async function CalculadoraMediaPage() {
-  const initial = await getTodayDashboardInitialData();
+export default async function CalculadoraMediaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ disciplineId?: string | string[] }>;
+}) {
+  const [initial, { disciplineId }] = await Promise.all([getTodayDashboardInitialData(), searchParams]);
 
   return (
-    <Dashboard.CalculadoraMedia.Root {...initial}>
+    <Dashboard.CalculadoraMedia.Root
+      {...initial}
+      initialDisciplineId={typeof disciplineId === "string" ? disciplineId : undefined}
+    >
       <div className="flex flex-col h-full min-h-0 w-full gap-4">
         <Dashboard.Header
           headerTitle="Calculadora de Média"

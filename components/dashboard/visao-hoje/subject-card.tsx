@@ -32,9 +32,15 @@ export function SubjectsCard({ subjects, ...state }: SubjectsCardProps) {
             <div className="flex flex-col">
               <p className="font-medium">{s.name}</p>
               <p className="text-muted-foreground">
-                Média atual: <span className="font-heading text-lg font-bold text-primary">
+                Média atual:{" "}
+                {/* RNF07: da Visão Hoje à nota necessária em um clique. */}
+                <Link
+                  href={`/dashboard/calculadora-media?disciplineId=${encodeURIComponent(s.id)}`}
+                  aria-label={`Média atual de ${s.name}. Ver quanto precisa na calculadora`}
+                  className="font-heading text-lg font-bold text-primary underline-offset-2 hover:underline"
+                >
                   {s.average == null ? "Sem notas" : `${s.average.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/10`}
-                </span>
+                </Link>
               </p>
               <p className="text-muted-foreground">Faltas: <span className="font-heading text-lg font-bold text-primary">{s.absences ?? 0}</span> aulas</p>
             </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import { toast } from "@/components/ui/toast";
 import { AbsenceFormSchema } from "@/schemas/dashboard/forms/absence-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { DateInput, SubjectSelect } from "../controls";
@@ -22,14 +21,10 @@ export function AbsenceForm({
   const integration = useRecordIntegration();
 
   const handleSubmit: SubmitHandler<typeof AbsenceFormSchema> = async (values) => {
-    if (integration?.createAbsence) {
-      const success = await integration.createAbsence(values);
-      if (success) onClose();
-      return;
-    }
-    console.info("register absence", values);
-    toast.add({ title: "Falta registrada!", description: "A frequência da disciplina foi atualizada." });
-    onClose();
+    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
+    if (!integration?.createAbsence) throw new Error("AbsenceForm precisa de createAbsence no RecordIntegrationContext");
+    const success = await integration.createAbsence(values);
+    if (success) onClose();
   };
 
   return (

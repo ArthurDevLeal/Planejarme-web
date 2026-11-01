@@ -1,9 +1,7 @@
 "use client";
 
-import type { CalendarEvent } from "@/components/dashboard/tarefas/calendario/types";
 import { Input } from "@/components/ui/input";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
-import { toast } from "@/components/ui/toast";
 import { CALENDAR_EVENT_KINDS, CalendarEventFormSchema } from "@/schemas/dashboard/forms/event-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useField, useForm } from "@formisch/react";
 import { NewRecordShell } from "../shell";
@@ -12,18 +10,15 @@ import { pillClass } from "../config";
 import { DateInput, DifficultyPicker, SubjectSelect } from "../controls";
 import type { DisciplineOption } from "../types";
 import { useRecordIntegration } from "../integration";
-/** Extras opcionais: valores iniciais (ex.: célula clicada) e callback com o evento criado. */
+/** Extras opcionais: valores iniciais (ex.: célula clicada). */
 export type CalendarFormExtras = {
   defaults?: { kind?: "task" | "evaluation"; date?: string; time?: string };
-  onSubmit?: (event: CalendarEvent) => void;
 };
 
 const KIND_LABEL: Record<"task" | "evaluation", string> = {
   task: "Tarefa",
   evaluation: "Avaliação",
 };
-
-const PRIORITY_LABEL = { low: "Baixa", medium: "Média", high: "Alta" } as const;
 
 const KIND_OPTIONS = CALENDAR_EVENT_KINDS.map((value) => ({ value, label: KIND_LABEL[value] }));
 
@@ -51,28 +46,10 @@ export function CalendarForm({
   const kind = useField(form, { path: ["kind"] }).input;
 
   const handleSubmit: SubmitHandler<typeof CalendarEventFormSchema> = async (values) => {
-    if (integration?.createCalendarEvent) {
-      const saved = await integration.createCalendarEvent(values);
-      if (saved) onClose();
-      return;
-    }
-    const base = {
-      id: `calendar-${crypto.randomUUID()}`,
-      title: values.title,
-      // No calendário a disciplina é identificada pelo nome.
-      subject: disciplines.find((d) => d.id === values.disciplineId)?.name ?? values.disciplineId,
-      date: values.date,
-      time: values.time,
-    };
-
-    const event: CalendarEvent =
-      values.kind === "task"
-        ? { ...base, kind: "task", status: "pending", priority: PRIORITY_LABEL[values.priority] }
-        : { ...base, kind: "evaluation", grade: null };
-
-    calendar?.onSubmit?.(event); // TODO: chamar a API
-    toast.add({ title: "Evento adicionado!", description: "Ele já aparece no seu calendário." });
-    onClose();
+    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
+    if (!integration?.createCalendarEvent) throw new Error("CalendarForm precisa de createCalendarEvent no RecordIntegrationContext");
+    const saved = await integration.createCalendarEvent(values);
+    if (saved) onClose();
   };
 
   return (

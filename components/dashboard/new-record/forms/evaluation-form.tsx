@@ -2,8 +2,6 @@
 
 import { useRecordIntegration } from "../integration";
 import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
-import type { CreateEvaluationInput } from "@/schemas/dashboard/evaluation-schema";
 import { EvaluationFormSchema } from "@/schemas/dashboard/forms/evaluation-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
@@ -25,14 +23,9 @@ export function EvaluationForm({
   const form = useForm({ schema: EvaluationFormSchema });
 
   const handleSubmit: SubmitHandler<typeof EvaluationFormSchema> = async (values) => {
-    if (integration) {
-      await integration.createEvaluation(values);
-      return;
-    }
-    const payload: CreateEvaluationInput = { ...values, date: new Date().toISOString() };
-    console.info("create evaluation", payload); // TODO: chamar a API
-    toast.add({ title: "Nota lançada!", description: "Sua nota foi registrada." });
-    onClose();
+    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
+    if (!integration) throw new Error("EvaluationForm precisa de RecordIntegrationContext");
+    if (await integration.createEvaluation(values)) onClose();
   };
 
   return (

@@ -22,12 +22,15 @@ export interface CalculadoraMediaPageInitialData {
   initialData?: Dashboard;
   initialError?: string;
   initialDate?: string;
+  /** Matéria já selecionada ao chegar por link (ex.: Visão Hoje), para ver a nota necessária num clique. */
+  initialDisciplineId?: string;
 }
 
 export function useCalculadoraMediaPage({
   initialData,
   initialError,
   initialDate,
+  initialDisciplineId,
 }: CalculadoraMediaPageInitialData = {}) {
   const userId = initialData?.user?.id ?? "me";
   const { dashboard, isLoading, error, refetch } = useUserDashboard(userId, initialData);
@@ -41,7 +44,7 @@ export function useCalculadoraMediaPage({
   const roundingMode: RoundingMode =
     dashboard?.user?.roundingMode ?? initialData?.user?.roundingMode ?? "NEAREST";
 
-  const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>("");
+  const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>(initialDisciplineId ?? "");
   const selectedDiscipline = useMemo(
     () => disciplines.find((d) => d.id === selectedDisciplineId) ?? null,
     [disciplines, selectedDisciplineId],

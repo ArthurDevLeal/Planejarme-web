@@ -2,8 +2,6 @@
 
 import { useRecordIntegration } from "../integration";
 import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
-import type { CreateDisciplineInput } from "@/schemas/dashboard/discipline-schema";
 import { DisciplineFormSchema } from "@/schemas/dashboard/forms/discipline-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
@@ -16,16 +14,9 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
   const form = useForm({ schema: DisciplineFormSchema, initialInput: { days: [] } });
 
   const handleSubmit: SubmitHandler<typeof DisciplineFormSchema> = async (values) => {
-    if (integration) {
-      await integration.createDiscipline(values);
-      return;
-    }
-    const { days, ...discipline } = values;
-    const payload: Omit<CreateDisciplineInput, "userId"> = discipline;
-    // TODO: chamar a API (adicionar userId). `days` vira schedules (dayOfWeek), mas o design não tem horário.
-    console.info("create discipline", payload, days);
-    toast.add({ title: "Disciplina adicionada!", description: "Ela já aparece na sua grade." });
-    onClose();
+    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
+    if (!integration) throw new Error("DisciplineForm precisa de RecordIntegrationContext");
+    if (await integration.createDiscipline(values)) onClose();
   };
 
   return (

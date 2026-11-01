@@ -2,9 +2,7 @@
 
 import { useRecordIntegration } from "../integration";
 import { Input } from "@/components/ui/input";
-import { toast } from "@/components/ui/toast";
 import { TaskFormSchema } from "@/schemas/dashboard/forms/task-form-schema";
-import type { CreateTaskInput } from "@/schemas/dashboard/task-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
 import { DateInput, DifficultyPicker, SubjectSelect } from "../controls";
@@ -25,14 +23,9 @@ export function TaskForm({
   const form = useForm({ schema: TaskFormSchema, initialInput: { priority: "low" } });
 
   const handleSubmit: SubmitHandler<typeof TaskFormSchema> = async (values) => {
-    if (integration) {
-      await integration.createTask(values);
-      return;
-    }
-    const payload: Omit<CreateTaskInput, "userId"> = values;
-    console.info("create task", payload); // TODO: chamar a API (adicionar userId)
-    toast.add({ title: "Tarefa criada!", description: "Sua tarefa foi adicionada." });
-    onClose();
+    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
+    if (!integration) throw new Error("TaskForm precisa de RecordIntegrationContext");
+    if (await integration.createTask(values)) onClose();
   };
 
   return (

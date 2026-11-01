@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Planejar.me — Web
 
-## Getting Started
+Interface do Planejar.me: disciplinas, notas, faltas, tarefas, calendário e materiais do semestre num só lugar. Consome a API REST do repositório `planejarme-api`.
 
-First, run the development server:
+Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, SWR e Valibot.
+
+## Rodando localmente
+
+1. Suba a API (veja o README da `planejarme-api`; o jeito mais rápido é `docker compose up` lá).
+2. Copie as variáveis e instale:
 
 ```bash
+cp .env.example .env
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra http://localhost:3000. A conta demo do seed da API é `demo@planejarme.com`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variável | Para quê |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | Endereço da API (ex.: `http://localhost:3001`). Vai para o navegador, então nunca coloque segredos com esse prefixo. |
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` / `npm start` | Build e servidor de produção |
+| `npm run lint` | ESLint (precisa terminar sem erros) |
+| `npm run test:api` | Testes (`node --test` em `tests/`) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Onde mexer
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Organização, padrões de composição e convenções: [`AGENTS.md`](AGENTS.md).
+- Mapa do código, hooks da API e integrações: [`docs/codebase/`](docs/codebase).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+O `dockerfile` gera a imagem de produção em modo `standalone`; a variável `NEXT_PUBLIC_API_URL` precisa existir no momento do build.

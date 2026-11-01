@@ -95,7 +95,8 @@ export function AccountDataCard() {
             <DialogTitle className="text-lg font-semibold">Excluir conta</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               Disciplinas, notas, faltas, tarefas e arquivos serão apagados de vez. Não dá para desfazer. Se quiser
-              guardar uma cópia, baixe seus dados antes.
+              guardar uma cópia, baixe seus dados antes. Entrou com Google ou GitHub e não tem senha? Crie uma em
+              &quot;Esqueci minha senha&quot; na tela de login.
             </DialogDescription>
           </DialogHeader>
 

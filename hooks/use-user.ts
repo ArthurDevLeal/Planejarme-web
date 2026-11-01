@@ -3,6 +3,7 @@ import { usersApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
+import type { ChangePasswordInput } from "@/schemas/dashboard/user-schema";
 
 export function useUser(id: string | null | undefined) {
   const key = id?.trim() ? routes.users.byId(id) : null;
@@ -56,4 +57,13 @@ export function useDeleteUser(id: string) {
     "users",
   );
   return { deleteUser: trigger, isDeleting: isMutating, error, reset };
+}
+
+export function useChangePassword() {
+  const { trigger, isMutating, error, reset } = useApiMutation(
+    routes.users.password,
+    (input: ChangePasswordInput) => usersApi.changePassword(input),
+    "users",
+  );
+  return { changePassword: trigger, isChanging: isMutating, error, reset };
 }

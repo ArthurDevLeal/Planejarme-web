@@ -20,8 +20,22 @@ export const updateUserSchema = v.object({
   institution: v.optional(v.string()),
   passingScore: v.optional(v.pipe(v.number(), v.finite())),
   maxAbsencePct: v.optional(v.pipe(v.number(), v.finite())),
+  defaultGradingSystem: v.optional(v.picklist(["ARITHMETIC", "WEIGHTED"])),
 });
 export type UpdateUserInput = v.InferOutput<typeof updateUserSchema>;
+
+export const changePasswordSchema = v.object({
+  currentPassword: v.pipe(
+    v.string(),
+    v.minLength(6, "A senha atual deve ter ao menos 6 caracteres."),
+  ),
+  newPassword: v.pipe(
+    v.string(),
+    v.minLength(6, "A nova senha deve ter ao menos 6 caracteres."),
+    v.maxLength(255),
+  ),
+});
+export type ChangePasswordInput = v.InferOutput<typeof changePasswordSchema>;
 
 export const userSchema = v.object({
   id: v.string(),
@@ -32,6 +46,7 @@ export const userSchema = v.object({
   institution: v.nullable(v.string()),
   passingScore: v.pipe(v.number(), v.finite()),
   maxAbsencePct: v.pipe(v.number(), v.finite()),
+  defaultGradingSystem: v.optional(v.nullable(v.string())),
   createdAt: serializedDateSchema,
   updatedAt: serializedDateSchema,
 });

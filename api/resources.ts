@@ -6,12 +6,15 @@ import { dashboardSchema } from "@/schemas/dashboard/dashboard-schema";
 import {
   semesterItemSchema,
   createSemesterSchema,
+  createSemesterRequestSchema,
   updateSemesterSchema,
+  copyDisciplinesSchema,
 } from "@/schemas/dashboard/semester-schema";
 import {
   userSchema,
   createUserSchema,
   updateUserSchema,
+  changePasswordSchema,
 } from "@/schemas/dashboard/user-schema";
 import {
   disciplineSchema,
@@ -99,7 +102,16 @@ export const usersApi = {
     publicCreate: true,
   }),
   dashboard: (path: string) => request(path, dashboardSchema),
+  changePassword: (input: v.InferInput<typeof changePasswordSchema>) =>
+    request(routes.users.password, v.null(), {
+      method: "PATCH",
+      body: JSON.stringify(parseInput(changePasswordSchema, input)),
+    }),
 };
+export const copyDisciplinesResultSchema = v.object({
+  copied: v.number(),
+  disciplines: v.array(disciplineSchema),
+});
 export const semestersApi = {
   ...resource(
     routes.semesters,
@@ -107,9 +119,25 @@ export const semestersApi = {
     createSemesterSchema,
     updateSemesterSchema,
   ),
+  /** A criação precisa do `userId` da sessão, que não faz parte do formulário. */
+  createFor: (input: v.InferInput<typeof createSemesterSchema> & { userId: string }) =>
+    request(routes.semesters.collection, semesterItemSchema, {
+      method: "POST",
+      body: JSON.stringify(parseInput(createSemesterRequestSchema, input)),
+    }),
   setCurrent: (id: string) =>
     request(routes.semesters.setCurrent(validId(id)), semesterItemSchema, {
       method: "PATCH",
+    }),
+  copy: (id: string, input: v.InferInput<typeof copyDisciplinesSchema>) =>
+    request(routes.semesters.copy(validId(id)), copyDisciplinesResultSchema, {
+      method: "POST",
+      body: JSON.stringify(
+        parseInput(copyDisciplinesSchema, {
+          ...input,
+          copySchedules: input.copySchedules ?? false,
+        }),
+      ),
     }),
 };
 export const disciplinesApi = resource(

@@ -19,6 +19,14 @@
 - SWR fornece cache de consultas e SWR Mutation fornece ações de criação, atualização e remoção. `api/invalidate.ts` invalida entradas por prefixo.
 - Não há driver/biblioteca de banco de dados no manifesto do frontend. Persistência é responsabilidade de serviço externo `[TODO]`.
 
+## Semestres e configurações
+
+- A tela `/dashboard/configuracoes` usa `PUT /users/:id`, `PATCH /users/me/password`,
+  `POST /semesters`, `PATCH /semesters/:id/current` e `POST /semesters/:id/copy`.
+- Detalhes de comportamento, regra de datas e pendências: `docs/INTEGRACAO-CONFIGURACOES.md`.
+- O histórico de migrations do backend foi squashado em um baseline; ver
+  `planejarme-api/prisma/migrations/README.md`.
+
 ## Configuração e deploy
 
 - Código referencia `NEXT_PUBLIC_API_URL`. `.env` existe localmente e é ignorado por Git; seus valores não foram lidos nem incluídos nesta documentação. Não existe `.env.example`/`.env.template` listado.

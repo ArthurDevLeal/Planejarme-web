@@ -1,6 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/ui/sidebar";
+import { useSignOut } from "@/hooks/use-auth";
 import {
   IconBooks,
   IconClipboardList,
@@ -16,6 +18,9 @@ import {
 const defaultOpenGroups = ["dashboard", "disciplinas", "tarefas", "arquivos"];
 
 export function DashboardSidebar() {
+  const { signOut } = useSignOut();
+  const router = useRouter();
+
   return (
     <Sidebar.Root defaultOpenGroups={defaultOpenGroups}>
       <Sidebar.Header />
@@ -50,9 +55,11 @@ export function DashboardSidebar() {
       </Sidebar.Body>
 
       <Sidebar.Footer>
-        <Sidebar.FooterItem icon={IconSettings}>Configurações</Sidebar.FooterItem>
+        <Sidebar.FooterItem icon={IconSettings} onClick={() => router.push("/dashboard/configuracoes")}>
+          Configurações
+        </Sidebar.FooterItem>
         <Sidebar.FooterItem icon={IconTrash}>Lixeira</Sidebar.FooterItem>
-        <Sidebar.FooterItem icon={IconLogout} variant="danger">
+        <Sidebar.FooterItem icon={IconLogout} variant="danger" onClick={() => void signOut()}>
           Sair
         </Sidebar.FooterItem>
       </Sidebar.Footer>

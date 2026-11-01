@@ -19,7 +19,8 @@ Não faça `fetch`, parse de envelope, montagem de URLs ou invalidação manual 
 | Área | Consultas | Mutações |
 | --- | --- | --- |
 | Autenticação | — | `useSignIn`, `useSignOut` |
-| Usuário | `useUser`, `useUserDashboard` | criar, atualizar, excluir |
+| Usuário | `useUser`, `useUserDashboard` | criar, atualizar, excluir, `useChangePassword` |
+| Semestres | — | `useCreateSemester`, `useSetCurrentSemester`, `useCopyDisciplines` |
 | Disciplinas | `useDisciplines`, `useDiscipline` | criar, atualizar, excluir |
 | Avaliações | `useEvaluations`, `useEvaluation`, `useEvaluationSummary` | criar, atualizar, excluir |
 | Tarefas | `useTasks`, `usePendingTasks`, `useTask` | criar, atualizar, excluir, `useCompleteTask` |
@@ -57,7 +58,9 @@ O backend aceita coerção de alguns números e datas; os hooks usam inputs tipa
 
 A migração dos componentes que ainda usam mocks não faz parte desta revisão dos contratos. Login e cadastro já consomem os hooks reais. O dashboard continua com seus dados e handlers locais até que cada domínio seja conectado.
 
-- O login retorna somente um token. Não existe `/auth/me`; o identificador do usuário precisa ser fornecido às consultas pelo contexto de sessão que será aplicado nas telas.
+- O login retorna somente um token. Não existe `/auth/me`; o identificador do usuário vem de
+  `GET /users/me/dashboard`, que retorna `user`, `semesters` e `currentSemesterId`. As telas de
+  configurações e de onboarding usam esses dados em vez de uma rota de sessão dedicada.
 - Não há endpoints próprios de estatísticas, semestres, calendário unificado, recorrência, upload de arquivos, atalhos ou classificação/movimentação da caixa de entrada. Calendário e estatísticas podem combinar os dados disponíveis, mas os controles sem equivalente precisam de decisão de contrato antes da integração.
 - `useDisciplines` recebe horários e materiais, mas não avaliações. Use `useEvaluations`/`useEvaluationSummary` ou o dashboard agregado quando precisar das notas.
 - Marcar uma tarefa como concluída tem endpoint próprio. A atualização genérica de status não limpa `completedAt` no backend; isso precisa ser considerado ao implementar reabertura.

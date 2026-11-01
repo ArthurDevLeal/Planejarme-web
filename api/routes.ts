@@ -4,6 +4,7 @@ export const routes = {
   },
   users: {
     byId: (userId: string) => `/users/${encodeURIComponent(userId)}`,
+    password: "/users/me/password",
     dashboard: (userId: string, semesterId?: string) =>
       `/users/${encodeURIComponent(userId)}/dashboard${semesterId ? `?semesterId=${encodeURIComponent(semesterId)}` : ""}`,
     collection: "/users",
@@ -13,6 +14,8 @@ export const routes = {
     byId: (semesterId: string) => `/semesters/${encodeURIComponent(semesterId)}`,
     setCurrent: (semesterId: string) =>
       `/semesters/${encodeURIComponent(semesterId)}/current`,
+    copy: (semesterId: string) =>
+      `/semesters/${encodeURIComponent(semesterId)}/copy`,
   },
   disciplines: {
     collection: "/disciplines",

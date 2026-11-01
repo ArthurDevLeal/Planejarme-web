@@ -1,6 +1,7 @@
 import { Arquivos } from "./arquivos";
 import { CalculadoraMedia } from "./calculadora-media";
 import { Card } from "./card";
+import { Configuracoes } from "./configuracoes";
 import { Disciplina } from "./disciplinas";
 import { Estatisticas } from "./estatisticas";
 import { Faltas } from "./faltas";
@@ -19,5 +20,6 @@ export const Dashboard = {
   VisaoHoje,
   CalculadoraMedia,
   Arquivos,
-  Tarefas
+  Tarefas,
+  Configuracoes
 };

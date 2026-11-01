@@ -14,6 +14,15 @@ const backendRoot = fileURLToPath(
 );
 const backendRequire = createRequire(path.join(backendRoot, "package.json"));
 const backendCache = new Map();
+
+/** Resolve o mesmo caminho que o Node faria: extensão explícita, `.ts` ou index. */
+function resolveBackendModule(fromFile, name) {
+  const base = path.resolve(path.dirname(fromFile), name);
+  const candidates = [base, `${base}.ts`, path.join(base, "index.ts")];
+  const found = candidates.find((candidate) => fs.existsSync(candidate));
+  return found ?? `${base}.ts`;
+}
+
 function backendSchema(file) {
   if (backendCache.has(file)) return backendCache.get(file);
   const source = ts.transpileModule(fs.readFileSync(file, "utf8"), {
@@ -29,7 +38,7 @@ function backendSchema(file) {
     exports: testModule.exports,
     require: (name) =>
       name.startsWith(".")
-        ? backendSchema(path.resolve(path.dirname(file), name + ".ts"))
+        ? backendSchema(resolveBackendModule(file, name))
         : backendRequire(name),
   });
   backendCache.set(file, testModule.exports);

@@ -8,6 +8,7 @@ import { ApiException } from "@/types/api";
 
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { IconLoader2, IconLogin } from "@tabler/icons-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export function FormComp() {
@@ -75,9 +76,17 @@ export function FormComp() {
       <FormischField of={form} path={["password"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5 min-w-0">
-            <FieldLabel htmlFor="password" className="text-xs font-semibold text-foreground">
-              Senha
-            </FieldLabel>
+            <div className="flex items-baseline justify-between gap-2">
+              <FieldLabel htmlFor="password" className="text-xs font-semibold text-foreground">
+                Senha
+              </FieldLabel>
+              <Link
+                href="/auth/forgot-password"
+                className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              >
+                Esqueci minha senha
+              </Link>
+            </div>
             <Input
               {...field.props}
               id="password"

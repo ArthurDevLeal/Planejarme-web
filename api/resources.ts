@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { request, parseInput } from "@/api/request";
 import { routes } from "@/api/routes";
-import { signInSchema, signInResponseSchema } from "@/schemas/auth/auth-schema";
+import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signInResponseSchema } from "@/schemas/auth/auth-schema";
 import { dashboardSchema } from "@/schemas/dashboard/dashboard-schema";
 import {
   semesterItemSchema,
@@ -96,6 +96,18 @@ export const authApi = {
       body: JSON.stringify(parseInput(signInSchema, input)),
       skipAuth: true,
     }),
+  forgotPassword: (input: v.InferInput<typeof forgotPasswordSchema>) =>
+    request(routes.auth.forgotPassword, v.null(), {
+      method: "POST",
+      body: JSON.stringify(parseInput(forgotPasswordSchema, input)),
+      skipAuth: true,
+    }),
+  resetPassword: (input: v.InferInput<typeof resetPasswordSchema>) =>
+    request(routes.auth.resetPassword, v.null(), {
+      method: "POST",
+      body: JSON.stringify(parseInput(resetPasswordSchema, input)),
+      skipAuth: true,
+    }),
 };
 export const usersApi = {
   ...resource(routes.users, userSchema, createUserSchema, updateUserSchema, {
@@ -106,6 +118,14 @@ export const usersApi = {
     request(routes.users.password, v.null(), {
       method: "PATCH",
       body: JSON.stringify(parseInput(changePasswordSchema, input)),
+    }),
+  /** RN23: o JSON completo vira o arquivo baixado; o formato é da API. */
+  exportData: () => request(routes.users.export, v.record(v.string(), v.unknown())),
+  /** Exclusão definitiva da própria conta, confirmada pela senha. */
+  deleteAccount: (password: string) =>
+    request(routes.users.me, v.null(), {
+      method: "DELETE",
+      body: JSON.stringify({ password }),
     }),
 };
 export const copyDisciplinesResultSchema = v.object({

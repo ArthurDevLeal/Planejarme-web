@@ -1,10 +1,14 @@
 export const routes = {
   auth: {
     signIn: "/auth/signin",
+    forgotPassword: "/auth/forgot-password",
+    resetPassword: "/auth/reset-password",
   },
   users: {
     byId: (userId: string) => `/users/${encodeURIComponent(userId)}`,
     password: "/users/me/password",
+    me: "/users/me",
+    export: "/users/me/export",
     dashboard: (userId: string, semesterId?: string) =>
       `/users/${encodeURIComponent(userId)}/dashboard${semesterId ? `?semesterId=${encodeURIComponent(semesterId)}` : ""}`,
     collection: "/users",

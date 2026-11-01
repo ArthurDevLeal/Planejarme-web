@@ -50,13 +50,18 @@ export function useUpdateUser(id: string) {
   };
 }
 
-export function useDeleteUser(id: string) {
+/** Exclui a própria conta (sempre "me"); a API exige a senha atual. */
+export function useDeleteUser() {
   const { trigger, isMutating, error, reset } = useApiMutation(
-    routes.users.byId(id),
-    () => usersApi.remove(id),
-    "users",
+    routes.users.me,
+    (password: string) => usersApi.deleteAccount(password),
   );
   return { deleteUser: trigger, isDeleting: isMutating, error, reset };
+}
+
+export function useExportUserData() {
+  const { trigger, isMutating } = useApiMutation(routes.users.export, () => usersApi.exportData());
+  return { exportData: trigger, isExporting: isMutating };
 }
 
 export function useChangePassword() {

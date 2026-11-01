@@ -5,6 +5,7 @@ import { SettingsContext } from "./context";
 import { SettingsNav } from "./nav";
 import { ProfilePanel } from "./profile-panel";
 import { SecurityPanel } from "./security-panel";
+import { AccountDataCard } from "./account-data-card";
 import { PreferencesPanel } from "./preferences-panel";
 import { SemestersPanel } from "./semesters-panel";
 import type { SettingsSection } from "./sections";
@@ -26,7 +27,12 @@ export function SettingsRoot(props: SettingsPageInitialData) {
           <SettingsNav active={section} onSelect={setSection} />
           <div className="flex min-w-0 flex-col gap-5">
             {section === "perfil" && <ProfilePanel />}
-            {section === "seguranca" && <SecurityPanel />}
+            {section === "seguranca" && (
+              <>
+                <SecurityPanel />
+                <AccountDataCard />
+              </>
+            )}
             {section === "preferencias" && <PreferencesPanel />}
             {section === "semestres" && <SemestersPanel />}
           </div>

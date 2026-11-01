@@ -16,7 +16,7 @@ export const settingsSections = [
   {
     id: "seguranca",
     label: "Segurança",
-    description: "Sua senha de acesso",
+    description: "Senha, seus dados e exclusão da conta",
     Icon: IconLock,
   },
   {

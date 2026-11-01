@@ -3,7 +3,7 @@
 import { authApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { removeToken, setToken } from "@/lib/auth/token";
-import type { SignInInput } from "@/schemas/auth/auth-schema";
+import type { ForgotPasswordInput, ResetPasswordInput, SignInInput } from "@/schemas/auth/auth-schema";
 import { useRouter } from "next/navigation";
 import { useSWRConfig } from "swr";
 import { useApiMutation } from "@/hooks/use-api";
@@ -21,6 +21,22 @@ export function useSignIn() {
   );
 
   return { signIn: trigger, isSigningIn: isMutating, error, reset };
+}
+
+export function useForgotPassword() {
+  const { trigger, isMutating } = useApiMutation(
+    routes.auth.forgotPassword,
+    (input: ForgotPasswordInput) => authApi.forgotPassword(input),
+  );
+  return { requestReset: trigger, isRequesting: isMutating };
+}
+
+export function useResetPassword() {
+  const { trigger, isMutating } = useApiMutation(
+    routes.auth.resetPassword,
+    (input: ResetPasswordInput) => authApi.resetPassword(input),
+  );
+  return { resetPassword: trigger, isResetting: isMutating };
 }
 
 export function useSignOut() {

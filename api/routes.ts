@@ -85,5 +85,7 @@ export const routes = {
       `/notifications/${encodeURIComponent(notificationId)}`,
     markAsRead: (notificationId: string) =>
       `/notifications/${encodeURIComponent(notificationId)}/read`,
+    readAll: (userId: string) =>
+      `/notifications/user/${encodeURIComponent(userId)}/read-all`,
   },
 } as const;

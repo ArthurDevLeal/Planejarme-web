@@ -3,11 +3,11 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Children } from "@/types/children";
 import { cn } from "@/lib/utils";
-import { IconBellRingingFilled, IconChevronDown, IconMenu2 } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
+import { IconChevronDown, IconMenu2 } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
+import { NotificationsBell } from "@/components/dashboard/notifications-bell";
 
 interface DashboardHeaderProps {
   className?: string;
@@ -100,9 +100,7 @@ function DashboardHeaderContent({ className, userName, message, Actions, headerT
         {message && <p className="text-sm text-muted-foreground md:hidden">{message}</p>}
         <div className="flex max-w-full flex-wrap items-center gap-2">
           {Actions}
-          <Button size="icon-lg" className="size-12" aria-label="Notificações">
-            <IconBellRingingFilled />
-          </Button>
+          <NotificationsBell />
           <Avatar className="size-12">
             <AvatarImage src={avatarUrl} />
             <AvatarFallback>{userName?.slice(0, 2).toUpperCase() || "NULL"}</AvatarFallback>

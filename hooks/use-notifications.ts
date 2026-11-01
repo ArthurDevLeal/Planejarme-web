@@ -61,6 +61,15 @@ export function useDeleteNotification(id: string) {
   return { deleteNotification: trigger, isDeleting: isMutating, error, reset };
 }
 
+export function useMarkAllNotificationsAsRead(userId: string) {
+  const { trigger, isMutating } = useApiMutation(
+    routes.notifications.readAll(userId),
+    () => notificationsApi.markAllAsRead(userId),
+    "notifications",
+  );
+  return { markAllAsRead: trigger, isMarkingAllAsRead: isMutating };
+}
+
 export function useMarkNotificationAsRead(id: string) {
   const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.notifications.byId(id),

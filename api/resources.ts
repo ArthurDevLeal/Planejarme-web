@@ -230,4 +230,8 @@ export const notificationsApi = {
     request(routes.notifications.markAsRead(validId(id)), notificationSchema, {
       method: "PATCH",
     }),
+  markAllAsRead: (userId: string) =>
+    request(routes.notifications.readAll(userId), v.object({ updated: v.number() }), {
+      method: "PATCH",
+    }),
 };

@@ -263,6 +263,9 @@ export function useArquivosPage({
     [mutate, mutateMaterials],
   );
 
+  const dashboardUserId = dashboard?.user?.id;
+  const initialDataUserId = initialData?.user?.id;
+
   // Classificar item da caixa de entrada para Material, Atalho ou Tarefa
   const classifyInboxItem = useCallback(
     async (
@@ -303,8 +306,8 @@ export function useArquivosPage({
           const targetDiscipline = disciplines.find((d) => d.id === disciplineId);
           const targetUserId =
             (userId && userId !== "me" ? userId : undefined) ??
-            dashboard?.user?.id ??
-            initialData?.user?.id ??
+            dashboardUserId ??
+            initialDataUserId ??
             targetDiscipline?.userId ??
             "me";
 
@@ -347,7 +350,7 @@ export function useArquivosPage({
         return false;
       }
     },
-    [dashboard?.user?.id, disciplines, initialData?.user?.id, mutate, mutateMaterials, userId],
+    [dashboardUserId, disciplines, initialDataUserId, mutate, mutateMaterials, userId],
   );
 
   // Descartar item avulso da caixa de entrada

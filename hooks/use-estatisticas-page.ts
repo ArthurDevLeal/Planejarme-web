@@ -38,15 +38,18 @@ export function useEstatisticasPage({
     periodId !== "current" ? periodId : undefined,
   );
 
+  const dashboardSemesters = dashboard?.semesters;
+  const initialSemesters = initialData?.semesters;
+
   const periods = useMemo<StatisticsPeriod[]>(() => {
     if (staticPeriods && staticPeriods.length > 0) {
       return staticPeriods;
     }
 
     const rawSemesters =
-      dashboard?.semesters && dashboard.semesters.length > 0
-        ? dashboard.semesters
-        : initialData?.semesters ?? [];
+      dashboardSemesters && dashboardSemesters.length > 0
+        ? dashboardSemesters
+        : initialSemesters ?? [];
 
     if (rawSemesters.length > 0) {
       return rawSemesters.map((s) => ({
@@ -63,7 +66,7 @@ export function useEstatisticasPage({
     }
 
     return statisticsPeriods;
-  }, [staticPeriods, dashboard?.semesters, initialData?.semesters]);
+  }, [staticPeriods, dashboardSemesters, initialSemesters]);
 
   const data = useMemo<StatisticsPeriod | undefined>(() => {
     if (staticPeriods && staticPeriods.length > 0) {

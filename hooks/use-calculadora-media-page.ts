@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useTransition } from "react";
+import { useState, useMemo, useTransition } from "react";
 import { useUserDashboard } from "@/hooks/use-user";
 import { disciplinesApi, evaluationsApi } from "@/api/resources";
 import { academicDate } from "@/lib/academic-date";
@@ -52,26 +52,25 @@ export function useCalculadoraMediaPage({
 
   const [, startTransition] = useTransition();
 
-  // Quando o usuário seleciona ou altera a disciplina
-  useEffect(() => {
+  // Quando o usuário seleciona ou altera a disciplina (sincronizado durante o render, sem efeito)
+  const [syncedDiscipline, setSyncedDiscipline] = useState<typeof selectedDiscipline | undefined>(undefined);
+  if (selectedDiscipline !== syncedDiscipline) {
+    setSyncedDiscipline(selectedDiscipline);
+    setFinalSimulationResult(null);
     if (!selectedDiscipline) {
       setEvaluations([]);
-      setFinalSimulationResult(null);
-      return;
+    } else {
+      const isWeighted = selectedDiscipline.gradingSystem === "WEIGHTED";
+      setTipo(isWeighted ? "ponderado" : "simples");
+
+      const totalWeight =
+        selectedDiscipline.evaluations?.reduce((acc, ev) => acc + ev.weight, 0) || 10;
+
+      setEvaluations(
+        (selectedDiscipline.evaluations ?? []).map((ev) => fromEvaluationToSimulada(ev, totalWeight)),
+      );
     }
-
-    const isWeighted = selectedDiscipline.gradingSystem === "WEIGHTED";
-    setTipo(isWeighted ? "ponderado" : "simples");
-
-    const totalWeight =
-      selectedDiscipline.evaluations?.reduce((acc, ev) => acc + ev.weight, 0) || 10;
-
-    const mapped = (selectedDiscipline.evaluations ?? []).map((ev) =>
-      fromEvaluationToSimulada(ev, totalWeight),
-    );
-    setEvaluations(mapped);
-    setFinalSimulationResult(null);
-  }, [selectedDiscipline]);
+  }
 
   // Alternar entre simples e ponderado
   async function handleTipoChange(newTipo: string) {

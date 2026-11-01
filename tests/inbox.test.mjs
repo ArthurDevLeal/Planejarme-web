@@ -334,7 +334,7 @@ test("RN10: rollback de tarefa criada ocorre quando a atualização de vínculo 
   let errorThrown = false;
   try {
     await materialsApi.update(material.id, buildMaterialPayloadFromMaterial(disciplineId));
-  } catch (err) {
+  } catch {
     errorThrown = true;
     await tasksApi.remove(createdTask.id).catch(() => {});
   }

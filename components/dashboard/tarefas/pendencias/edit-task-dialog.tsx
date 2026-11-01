@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { TaskFormSchema, type TaskFormValues, type TaskPriority } from "@/schemas/dashboard/forms/task-form-schema";
+import { type TaskFormValues, type TaskPriority } from "@/schemas/dashboard/forms/task-form-schema";
 import type { Task } from "@/schemas/dashboard/task-schema";
 import type { DisciplineOption } from "@/components/dashboard/new-record/types";
 import { DateInput, DifficultyPicker, SubjectSelect } from "@/components/dashboard/new-record/controls";
@@ -42,15 +42,19 @@ export function EditTaskDialog({
   const [priority, setPriority] = useState<TaskPriority>("medium");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
 
-  useEffect(() => {
-    if (task && open) {
-      setTitle(task.title);
-      setDisciplineId(task.disciplineId ?? "");
-      setDueDate(getTaskDateKey(task.dueDate));
-      setPriority(PRIORITY_DIFF_MAP[task.priority] ?? "medium");
+  // Repreenche o formulário durante o render ao abrir ou trocar de tarefa (evita setState em efeito).
+  const [syncedTask, setSyncedTask] = useState<Task | null>(null);
+  const activeTask = open ? task : null;
+  if (activeTask !== syncedTask) {
+    setSyncedTask(activeTask);
+    if (activeTask) {
+      setTitle(activeTask.title);
+      setDisciplineId(activeTask.disciplineId ?? "");
+      setDueDate(getTaskDateKey(activeTask.dueDate));
+      setPriority(PRIORITY_DIFF_MAP[activeTask.priority] ?? "medium");
       setErrors({});
     }
-  }, [task, open]);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

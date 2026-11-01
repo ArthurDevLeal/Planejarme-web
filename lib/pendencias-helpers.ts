@@ -53,7 +53,7 @@ export function formatTaskDueDate(dueDateIso: string, today: string, isCompleted
     if (taskDate === yesterday) {
       return "Venceu ontem";
     }
-    const [year, month, day] = taskDate.split("-").map(Number);
+    const [, month, day] = taskDate.split("-").map(Number);
     const monthName = MONTH_NAMES[month - 1] ?? "";
     return `Venceu em ${day} ${monthName}`;
   }
@@ -68,7 +68,7 @@ export function formatTaskDueDate(dueDateIso: string, today: string, isCompleted
   }
 
   const inSixDays = shiftDate(today, 6);
-  const [year, month, day] = taskDate.split("-").map(Number);
+  const [, month, day] = taskDate.split("-").map(Number);
   const monthName = MONTH_NAMES[month - 1] ?? "";
 
   if (taskDate <= inSixDays) {

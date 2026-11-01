@@ -525,15 +525,13 @@ export function usePendenciasPage({
   const cardError = base.user.id ? null : (error?.message ?? initialError ?? null);
   const loading = !base.user.id && !cardError && isLoading;
 
-  const recordIntegration = useMemo(
-    () => ({
-      isSaving,
-      createTask,
-      createEvaluation: async () => false,
-      createDiscipline: async () => false,
-    }),
-    [isSaving],
-  );
+  // Objeto simples: createTask é recriada a cada render, então memoizar não traria ganho.
+  const recordIntegration = {
+    isSaving,
+    createTask,
+    createEvaluation: async () => false,
+    createDiscipline: async () => false,
+  };
 
   return {
     loading,

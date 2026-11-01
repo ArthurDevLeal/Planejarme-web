@@ -17,10 +17,6 @@ const {
 const {
   buildStatisticsCsv,
   summarize,
-  insights,
-  evolution,
-  absenceStatus,
-  absenceUse,
 } = load("@/components/dashboard/estatisticas/calculations");
 
 test("RN01: calculateApprovalStatus no sistema aritmético", () => {

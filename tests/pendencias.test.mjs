@@ -9,21 +9,11 @@ const { load } = setup(() => {
 const {
   formatTaskDueDate,
   getTaskSectionId,
-  getTaskDateKey,
   PRIORITY_LABEL,
   PRIORITY_DIFF_MAP,
 } = load("@/lib/pendencias-helpers");
 
-const {
-  createTaskSchema,
-  updateTaskSchema,
-} = load("@/schemas/dashboard/task-schema");
-
-const {
-  academicDate,
-  shiftDate,
-  endOfAcademicDay,
-} = load("@/lib/academic-date");
+const { shiftDate } = load("@/lib/academic-date");
 
 test("formatTaskDueDate formata corretamente os estados de prazo", () => {
   const today = "2026-10-13";

@@ -5,6 +5,7 @@ import { Steps } from "../..";
 import { useWizard } from "../../wizard-context";
 import { DisciplineCard } from "./card";
 import { DisciplineForm } from "./form";
+import type { DayTime } from "./types";
 
 export function DisciplineBoard() {
   const { disciplines, setDisciplines } = useWizard();
@@ -32,6 +33,16 @@ export function DisciplineBoard() {
     );
   }
 
+  function changeTime(id: string, day: number, time: DayTime) {
+    setDisciplines((current) =>
+      current.map((discipline) =>
+        discipline.id === id
+          ? { ...discipline, times: { ...discipline.times, [day]: { ...discipline.times?.[day], ...time } } }
+          : discipline,
+      ),
+    );
+  }
+
   return (
     <section className="flex w-full min-w-0 flex-1 flex-col gap-4" aria-label="Cadastro de disciplinas">
       <DisciplineForm onAdd={addDiscipline} />
@@ -48,7 +59,7 @@ export function DisciplineBoard() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96 }}
             >
-              <DisciplineCard discipline={discipline} onRemove={removeDiscipline} onToggleDay={toggleDay} />
+              <DisciplineCard discipline={discipline} onRemove={removeDiscipline} onToggleDay={toggleDay} onChangeTime={changeTime} />
             </motion.li>
           ))}
         </AnimatePresence>

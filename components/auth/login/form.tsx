@@ -7,6 +7,8 @@ import { useSignIn } from "@/hooks/use-auth";
 import { LoginFormSchema } from "@/schemas/auth/login-form-schema";
 import { ApiException } from "@/types/api";
 
+import { usersApi } from "@/api/resources";
+import { isAccountConfigured, markAccountConfigured } from "@/lib/auth/account-config";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { IconLoader2, IconLogin } from "@tabler/icons-react";
 import Link from "next/link";
@@ -26,13 +28,32 @@ export function FormComp() {
         password: formData.password,
       });
 
+      let isConfigured = false;
+      try {
+        const dashboard = await usersApi.dashboard("me");
+        isConfigured = isAccountConfigured({
+          course: dashboard?.user?.course,
+          institution: dashboard?.user?.institution,
+          disciplinesCount: dashboard?.disciplines?.length,
+        });
+      } catch (checkErr) {
+        console.warn("Não foi possível verificar configuração da conta no login:", checkErr);
+      }
+
       toast.add({
         type: "success",
         title: "Login realizado com sucesso!",
-        description: "Seja bem-vindo de volta!",
+        description: isConfigured ? "Seja bem-vindo de volta!" : "Vamos configurar seus estudos!",
       });
 
-      router.push(searchParams.get("redirect") ?? "/dashboard/visao-hoje");
+      if (!isConfigured) {
+        router.push("/steps/1");
+      } else {
+        markAccountConfigured();
+        // Só caminhos internos: o parâmetro vem da URL.
+        const redirect = searchParams.get("redirect");
+        router.push(redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/dashboard/visao-hoje");
+      }
     } catch (err) {
       if (err instanceof ApiException) {
         toast.add({

@@ -47,7 +47,7 @@ export const userSchema = v.object({
   institution: v.nullable(v.string()),
   passingScore: v.pipe(v.number(), v.finite()),
   maxAbsencePct: v.pipe(v.number(), v.finite()),
-  defaultGradingSystem: v.optional(v.nullable(v.string())),
+  defaultGradingSystem: v.optional(v.nullable(v.picklist(["ARITHMETIC", "WEIGHTED"]))),
   roundingMode: v.optional(v.picklist(["NEAREST", "UP", "DOWN"])),
   createdAt: serializedDateSchema,
   updatedAt: serializedDateSchema,

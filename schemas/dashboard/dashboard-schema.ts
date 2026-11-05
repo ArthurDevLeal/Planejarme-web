@@ -21,6 +21,7 @@ export const dashboardSchema = v.object({
     "passingScore",
     "maxAbsencePct",
     "roundingMode",
+    "defaultGradingSystem",
   ]),
   disciplines: v.array(disciplineSchema),
   tasks: v.array(taskSchema),

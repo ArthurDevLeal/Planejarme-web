@@ -43,3 +43,14 @@ test("atalho vira material SHORTCUT com protocolo", () => {
   assert.equal(shortcutToMaterial({ id: "x", name: "Moodle", link: "http://moodle.edu" }).url, "http://moodle.edu");
   assert.equal(shortcutToMaterial({ id: "x", name: "Moodle", link: "moodle.edu" }).type, "SHORTCUT");
 });
+
+test("wizard envia o horário de cada dia só quando há algum preenchido", () => {
+  const { disciplineToCreate } = load("@/lib/wizard-payload");
+  const base = { id: "a", name: "Cálculo", hours: "60h", days: [0, 2] };
+  assert.equal(disciplineToCreate(base, "u", {}).schedules, undefined);
+  const timed = { ...base, times: { 0: { startTime: "08:00", endTime: "10:00" }, 2: { endTime: "12:00" } } };
+  assert.deepEqual(JSON.parse(JSON.stringify(disciplineToCreate(timed, "u", {}).schedules)), [
+    { dayOfWeek: 1, startTime: "08:00", endTime: "10:00" },
+    { dayOfWeek: 3, startTime: null, endTime: null },
+  ]);
+});

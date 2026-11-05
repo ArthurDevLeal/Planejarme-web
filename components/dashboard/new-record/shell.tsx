@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { IconArrowBackUp } from "@tabler/icons-react";
 import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { singleRecordDetails, spring, type SingleRecordType } from "./config";
 
 export function NewRecordShell({
@@ -11,13 +11,22 @@ export function NewRecordShell({
   children,
   onBack,
   isSubmitting = false,
+  title,
+  submitLabel,
+  submitIcon: SubmitIcon,
+  secondaryAction,
 }: {
   id: SingleRecordType;
   children: ReactNode;
   onBack?: () => void;
   isSubmitting?: boolean;
+  title?: string;
+  submitLabel?: string;
+  submitIcon?: ComponentType<{ className?: string }>;
+  secondaryAction?: ReactNode;
 }) {
   const record = singleRecordDetails[id];
+  const Icon = SubmitIcon ?? record.Icon;
 
   return (
     <>
@@ -29,7 +38,7 @@ export function NewRecordShell({
       >
         <div className="flex items-center justify-between">
           <motion.p layoutId={`title-${id}`} layout="position" transition={spring} className="text-lg font-medium">
-            {record.label}
+            {title ?? record.label}
           </motion.p>
           {onBack && (
             <button
@@ -57,6 +66,7 @@ export function NewRecordShell({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.25 }}
+        className="flex flex-col gap-2"
       >
         <Button
           type="submit"
@@ -64,8 +74,9 @@ export function NewRecordShell({
           disabled={isSubmitting}
           className="h-14 w-full rounded-full text-base"
         >
-          <record.Icon /> {isSubmitting ? "Salvando..." : record.submitLabel}
+          <Icon className="size-5" /> {isSubmitting ? "Salvando..." : (submitLabel ?? record.submitLabel)}
         </Button>
+        {secondaryAction}
       </motion.div>
     </>
   );

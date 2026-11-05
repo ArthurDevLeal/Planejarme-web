@@ -2,7 +2,17 @@ import { ErrorCode } from "@/types/api";
 import { createApiException, createClientException } from "@/lib/api-errors";
 import { getToken, removeToken } from "@/lib/auth/token";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+function resolveUrl(path: string): URL {
+  const envUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+  const cleanBase = envUrl.replace(/\/+$/, "");
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+
+  if (!cleanBase) {
+    return new URL(cleanPath, typeof window !== "undefined" ? window.location.origin : "http://localhost:3000");
+  }
+
+  return new URL(`${cleanBase}${cleanPath}`);
+}
 
 export interface ApiClientOptions extends RequestInit {
   params?: Record<string, string>;
@@ -14,7 +24,7 @@ export async function apiClient<T>(
   options: ApiClientOptions = {},
 ): Promise<T> {
   const { params, skipAuth, ...init } = options;
-  const url = new URL(`${BASE_URL}${path}`);
+  const url = resolveUrl(path);
 
   if (params) {
     Object.entries(params).forEach(([key, value]) =>

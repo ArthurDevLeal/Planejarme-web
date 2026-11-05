@@ -25,6 +25,7 @@ export function setupToUserUpdate(setup: Setup) {
 }
 
 export function disciplineToCreate(discipline: Discipline, userId: string, setup: Setup) {
+  const timed = discipline.days.some((day) => discipline.times?.[day]?.startTime);
   return {
     name: discipline.name,
     workloadHours: Number.parseInt(discipline.hours, 10),
@@ -32,6 +33,12 @@ export function disciplineToCreate(discipline: Discipline, userId: string, setup
     // A API exige ao menos um dia quando `days` é enviado.
     days: discipline.days.length > 0 ? discipline.days.map(toApiWeekday) : undefined,
     gradingSystem: setup.averageType === "weighted" ? "WEIGHTED" : undefined,
+    schedules: timed
+      ? discipline.days.map((day) => {
+          const startTime = discipline.times?.[day]?.startTime || null;
+          return { dayOfWeek: toApiWeekday(day), startTime, endTime: startTime && (discipline.times?.[day]?.endTime || null) };
+        })
+      : undefined,
   };
 }
 

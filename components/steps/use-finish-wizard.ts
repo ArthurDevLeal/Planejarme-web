@@ -3,6 +3,7 @@
 import { disciplinesApi, materialsApi, usersApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { toast } from "@/components/ui/toast";
+import { markAccountConfigured } from "@/lib/auth/account-config";
 import { disciplineToCreate, setupToUserUpdate, shortcutToMaterial } from "@/lib/wizard-payload";
 import { ApiException } from "@/types/api";
 import { useRouter } from "next/navigation";
@@ -38,6 +39,7 @@ export function useFinishWizard() {
         savedIds.add(shortcut.id);
       }
 
+      markAccountConfigured();
       await mutate(() => true, undefined, { revalidate: false });
       router.push("/dashboard/visao-hoje");
     } catch (err) {

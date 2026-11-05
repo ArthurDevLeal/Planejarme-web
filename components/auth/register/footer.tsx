@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <div className="flex flex-col items-center gap-3 text-center text-xs">
+    <div className="flex flex-col gap-3 text-sm">
       <p className="text-muted-foreground">
         Já possui uma conta?{" "}
         <Link
@@ -13,7 +13,7 @@ export function Footer() {
         </Link>
       </p>
 
-      <p className="max-w-70 text-[11px] leading-normal text-muted-foreground/80">
+      <p className="text-xs text-muted-foreground">
         Ao criar sua conta, você concorda com nossos{" "}
         <a href="#" className="font-medium text-foreground underline underline-offset-2">
           Termos de Uso

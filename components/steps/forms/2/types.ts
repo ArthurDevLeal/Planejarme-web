@@ -1,4 +1,4 @@
-export const weekDays = ["S", "T", "Q", "Q", "S", "S", "D"] as const;
+export const weekDays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] as const;
 
 export interface Discipline {
   id: string;

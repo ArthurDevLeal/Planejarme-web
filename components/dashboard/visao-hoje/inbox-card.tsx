@@ -37,11 +37,7 @@ export function InboxCard({ files = [], isEmpty: _isEmpty, ...state }: InboxCard
       </Dashboard.Card.Header>
 
       <Dashboard.Card.Content className="flex flex-col gap-2">
-        {count === 0 ? (
-          <p className="text-sm text-muted-foreground py-1">
-            Tudo limpo por aqui! Nenhum arquivo pendente de classificação.
-          </p>
-        ) : (
+        {count === 0 ? null : (
           <>
             {files.slice(0, 4).map((file) => (
               <div key={file.id} className="flex gap-2 items-center min-w-0">

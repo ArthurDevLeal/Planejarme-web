@@ -92,9 +92,29 @@ export const routes = {
   },
   trash: {
     collection: "/trash",
-    item: (kind: "task" | "material", id: string) =>
+    item: (kind: "task" | "material" | "folder", id: string) =>
       `/trash/${kind}/${encodeURIComponent(id)}`,
-    restore: (kind: "task" | "material", id: string) =>
+    restore: (kind: "task" | "material" | "folder", id: string) =>
       `/trash/${kind}/${encodeURIComponent(id)}/restore`,
+  },
+  folders: {
+    collection: "/folders",
+    byId: (folderId: string) => `/folders/${encodeURIComponent(folderId)}`,
+    move: (folderId: string) => `/folders/${encodeURIComponent(folderId)}/move`,
+  },
+  shares: {
+    collection: "/shares",
+    links: "/shares/links",
+    link: (id: string) => `/shares/links/${encodeURIComponent(id)}`,
+    invites: "/shares/invites",
+    invite: (id: string) => `/shares/invites/${encodeURIComponent(id)}`,
+    received: "/shares/received",
+    receivedById: (id: string) => `/shares/received/${encodeURIComponent(id)}`,
+    receivedFile: (id: string, fileId: string) => `/shares/received/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}`,
+  },
+  publicShares: {
+    collection: "/public/shares",
+    byToken: (token: string) => `/public/shares/${encodeURIComponent(token)}`,
+    file: (token: string, fileId: string) => `/public/shares/${encodeURIComponent(token)}/files/${encodeURIComponent(fileId)}`,
   },
 } as const;

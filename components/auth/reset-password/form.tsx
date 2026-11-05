@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { toast } from "@/components/ui/toast";
 import { useResetPassword } from "@/hooks/use-auth";
 import { ResetPasswordFormSchema } from "@/schemas/auth/reset-password-form-schema";
@@ -14,14 +14,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-const inputClass =
-  "h-11 rounded-2xl border-none text-xs placeholder:text-muted-foreground focus-visible:ring-1 font-medium";
-
 function LinkProblem({ message }: { message: string }) {
   return (
-    <div role="alert" className="flex w-full flex-col gap-4 text-center">
+    <div role="alert" className="flex w-full flex-col gap-4">
       <p className="text-sm text-foreground">{message}</p>
-      <Button nativeButton={false} render={<Link href="/auth/forgot-password" />} className="h-11">
+      <Button nativeButton={false} render={<Link href="/auth/forgot-password" />}>
         Pedir um novo link
       </Button>
     </div>
@@ -69,19 +66,17 @@ export function FormComp() {
       <FormischField of={form} path={["password"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5 min-w-0">
-            <FieldLabel htmlFor="new-password" className="text-xs font-semibold text-foreground">
+            <FieldLabel htmlFor="new-password" className="text-sm font-medium text-foreground">
               Nova senha
             </FieldLabel>
-            <Input
+            <PasswordInput
               {...field.props}
               id="new-password"
-              type="password"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite a nova senha..."
+              placeholder="Nova senha"
               autoComplete="new-password"
               disabled={isResetting}
-              className={inputClass}
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
@@ -91,26 +86,24 @@ export function FormComp() {
       <FormischField of={form} path={["confirm"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5 min-w-0">
-            <FieldLabel htmlFor="confirm-password" className="text-xs font-semibold text-foreground">
+            <FieldLabel htmlFor="confirm-password" className="text-sm font-medium text-foreground">
               Confirmar nova senha
             </FieldLabel>
-            <Input
+            <PasswordInput
               {...field.props}
               id="confirm-password"
-              type="password"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite a senha de novo..."
+              placeholder="Repita a senha"
               autoComplete="new-password"
               disabled={isResetting}
-              className={inputClass}
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
         )}
       </FormischField>
 
-      <Button type="submit" className="h-11" disabled={isResetting}>
+      <Button type="submit" disabled={isResetting}>
         {isResetting ? (
           <>
             <IconLoader2 className="h-4 w-4 animate-spin" />

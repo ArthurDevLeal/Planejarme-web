@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PROTECTED_ROUTES = ["/dashboard"];
+const PROTECTED_ROUTES = ["/dashboard", "/steps"];
 const PUBLIC_ONLY_ROUTES = ["/auth/login", "/auth/register"];
 
 export function proxy(request: NextRequest) {
@@ -24,5 +24,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/auth/login", "/auth/register", "/login"],
+  matcher: ["/dashboard/:path*", "/steps/:path*", "/auth/login", "/auth/register", "/login"],
 };

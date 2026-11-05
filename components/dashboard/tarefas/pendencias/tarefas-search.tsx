@@ -5,7 +5,7 @@ import {
   IconAdjustments,
   IconLayoutKanbanFilled,
   IconListCheckFilled,
-  IconTrashFilled,
+  IconX,
 } from "@tabler/icons-react";
 
 interface DisciplineSearchProps {
@@ -94,20 +94,20 @@ export function TarefasSearch({
               className={`flex w-fit cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 transition-all ${
                 isActive
                   ? "border-primary bg-primary/10 text-foreground font-semibold shadow-xs"
-                  : "border-muted-foreground opacity-60 hover:opacity-90"
+                  : "border-foreground/15 bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               }`}
             >
               <p className="text-xs font-medium">{filter}</p>
               <button
                 type="button"
-                className="text-destructive hover:scale-110 transition-transform"
+                className="rounded-full text-muted-foreground transition-colors hover:text-foreground"
                 aria-label={`Remover filtro ${filter}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   onRemoveFilter?.(filter);
                 }}
               >
-                <IconTrashFilled className="size-4" />
+                <IconX className="size-3.5" />
               </button>
             </div>
           );

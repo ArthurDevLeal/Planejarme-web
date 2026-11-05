@@ -1,0 +1,99 @@
+'use client';
+
+import { cn } from '@/lib/utils';
+import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+
+// Mesma curva do SmoothShape do Kotlin: arco começa em 1.28×r, alças em 0.22×a.
+function smoothPath(w: number, h: number, radius: number) {
+  const a = Math.min(radius * 1.28, w / 2, h / 2);
+  const c = a * 0.22;
+  return `M${a} 0L${w - a} 0C${w - c} 0 ${w} ${c} ${w} ${a}L${w} ${h - a}C${w} ${h - c} ${w - c} ${h} ${w - a} ${h}L${a} ${h}C${c} ${h} 0 ${h - c} 0 ${h - a}L0 ${a}C0 ${c} ${c} 0 ${a} 0Z`;
+}
+
+type Props = Omit<ComponentProps<'div'>, 'ref'> & {
+  radius?: number;
+  border?: number;
+  borderTop?: string;
+  borderBottom?: string;
+  fill?: string;
+  className?: string;
+  /** Layout do conteúdo (flex, gap, padding): os filhos ficam no elemento interno. */
+  innerClassName?: string;
+  /** Sombra de vidro. clip-path corta box-shadow, então a sombra vem de um wrapper com drop-shadow. */
+  lift?: boolean;
+  /** Com `lift`, `className` vai para o wrapper; esta classe fica no elemento recortado. */
+  boxClassName?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+};
+
+export function SmoothBox({
+  radius = 28,
+  border = 1,
+  borderTop = 'var(--glass-edge-top)',
+  borderBottom = 'var(--glass-edge-bottom)',
+  fill = 'var(--card)',
+  className = '',
+  innerClassName,
+  lift = false,
+  boxClassName,
+  style,
+  children,
+  ...props
+}: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const box = e.borderBoxSize[0];
+      setSize({ w: box.inlineSize, h: box.blockSize });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const innerRadius = Math.max(0, radius - border);
+  const outerClip = size ? `path("${smoothPath(size.w, size.h, radius)}")` : undefined;
+  const innerClip = size
+    ? `path("${smoothPath(size.w - 2 * border, size.h - 2 * border, innerRadius)}")`
+    : undefined;
+
+  const box = (
+    <div
+      ref={ref}
+      className={lift ? cn('h-full', boxClassName) : className}
+      {...props}
+      style={{
+        ...style,
+        padding: border,
+        background: `linear-gradient(${borderTop}, ${borderBottom})`,
+        clipPath: outerClip,
+        borderRadius: outerClip ? undefined : radius,
+      }}
+    >
+      <div
+        data-smooth-inner
+        // Fill as a class so a consumer `bg-*` in innerClassName replaces it via tailwind-merge.
+        className={cn('bg-(--smooth-fill)', innerClassName)}
+        style={{
+          height: '100%',
+          ['--smooth-fill' as string]: fill,
+          clipPath: innerClip,
+          borderRadius: innerClip ? undefined : innerRadius,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+
+  if (!lift) return box;
+  return (
+    <div className={className} style={{ filter: 'var(--glass-lift)' }}>
+      {box}
+    </div>
+  );
+}

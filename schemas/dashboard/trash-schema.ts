@@ -27,6 +27,18 @@ export const trashSchema = v.object({
       discipline: disciplineName,
     }),
   ),
+  folders: v.optional(
+    v.array(
+      v.object({
+        id: v.string(),
+        name: v.string(),
+        fileCount: v.number(),
+        deletedAt: serializedDateSchema,
+        purgeAt: serializedDateSchema,
+      }),
+    ),
+    [],
+  ),
 });
 export type Trash = v.InferOutput<typeof trashSchema>;
-export type TrashKind = "task" | "material";
+export type TrashKind = "task" | "material" | "folder";

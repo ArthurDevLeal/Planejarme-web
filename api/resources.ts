@@ -45,6 +45,17 @@ import {
   updateMaterialSchema,
   downloadUrlSchema,
 } from "@/schemas/dashboard/material-schema";
+import { folderNameSchema, folderSchema } from "@/schemas/dashboard/folder-schema";
+import {
+  mySharesSchema,
+  receivedSharesSchema,
+  shareInviteSchema,
+  shareLinkSchema,
+  sharedContentSchema,
+  sharedFileUrlSchema,
+  type ShareExpiry,
+  type ShareTarget,
+} from "@/schemas/dashboard/share-schema";
 import {
   inboxItemSchema,
   createInboxItemSchema,
@@ -214,6 +225,42 @@ export const materialsApi = {
   downloadUrl: (id: string) =>
     request(routes.materials.downloadUrl(validId(id)), downloadUrlSchema),
   byTask: (path: string) => request(path, v.array(materialSchema)),
+};
+const folderInput = v.object({
+  name: folderNameSchema,
+  parentId: v.nullable(v.string()),
+  disciplineId: v.nullable(v.string()),
+});
+export const foldersApi = {
+  list: (path: string) => request(path, v.array(folderSchema)),
+  create: (input: v.InferInput<typeof folderInput>) =>
+    request(routes.folders.collection, folderSchema, { method: "POST", body: JSON.stringify(parseInput(folderInput, input)) }),
+  rename: (id: string, name: string) =>
+    request(routes.folders.byId(validId(id)), folderSchema, { method: "PUT", body: JSON.stringify({ name: parseInput(folderNameSchema, name) }) }),
+  move: (id: string, destination: { parentId: string | null; disciplineId: string | null }) =>
+    request(routes.folders.move(validId(id)), folderSchema, { method: "PATCH", body: JSON.stringify(destination) }),
+  remove: (id: string) => request(routes.folders.byId(validId(id)), v.null(), { method: "DELETE" }),
+};
+type ShareRef = Pick<ShareTarget, "kind" | "id">;
+const shareRef = ({ kind, id }: ShareRef) => ({ kind, id });
+export const sharesApi = {
+  mine: (path: string) => request(path, mySharesSchema),
+  saveLink: (target: ShareRef, expiresIn: ShareExpiry) =>
+    request(routes.shares.links, shareLinkSchema, { method: "PUT", body: JSON.stringify({ target: shareRef(target), expiresIn }) }),
+  revokeLink: (id: string) => request(routes.shares.link(validId(id)), v.null(), { method: "DELETE" }),
+  invite: (target: ShareRef, email: string) =>
+    request(routes.shares.invites, shareInviteSchema, { method: "POST", body: JSON.stringify({ target: shareRef(target), email }) }),
+  revokeInvite: (id: string) => request(routes.shares.invite(validId(id)), v.null(), { method: "DELETE" }),
+  received: (path: string) => request(path, receivedSharesSchema),
+  leaveReceived: (id: string) => request(routes.shares.receivedById(validId(id)), v.null(), { method: "DELETE" }),
+  readReceived: (id: string, folderId?: string) =>
+    request(`${routes.shares.receivedById(validId(id))}${folderId ? `?folderId=${encodeURIComponent(folderId)}` : ""}`, sharedContentSchema),
+  receivedFileUrl: (id: string, fileId: string) => request(routes.shares.receivedFile(validId(id), validId(fileId)), sharedFileUrlSchema),
+};
+export const publicSharesApi = {
+  read: (token: string, folderId?: string) =>
+    request(`${routes.publicShares.byToken(token)}${folderId ? `?folderId=${encodeURIComponent(folderId)}` : ""}`, sharedContentSchema, { skipAuth: true }),
+  fileUrl: (token: string, fileId: string) => request(routes.publicShares.file(token, fileId), sharedFileUrlSchema, { skipAuth: true }),
 };
 export const inboxItemsApi = resource(
   routes.inboxItems,

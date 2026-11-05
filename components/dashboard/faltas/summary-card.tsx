@@ -36,11 +36,7 @@ export function SummaryCard(props: SummaryCardProps) {
       skeleton={<AttendanceSummarySkeleton {...props} />}
     >
       <Dashboard.Card.Content className="flex items-center gap-2">
-        <div
-          className={`flex size-11 items-center justify-center rounded-full ${iconClassName}`}
-        >
-          <Icon className="size-6" />
-        </div>
+        <Icon className={`size-6 shrink-0 ${iconClassName}`} aria-hidden />
         <div className="flex flex-col">
           <p className="font-heading text-lg font-medium">
             <span className="text-xl">{count}</span>{" "}

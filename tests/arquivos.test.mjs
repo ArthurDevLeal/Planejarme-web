@@ -6,11 +6,92 @@ const { load } = setup(() => {
   throw new Error("Unexpected request");
 });
 
-const { formatFileSize, formatMaterialDate, filterMaterials, formatDomain } = load("@/lib/arquivos-helpers");
+const { formatFileSize, formatMaterialDate, filterMaterials, formatDomain, getFileKind, normalizeMaterialUrl, pickPreloadable, toDownloadUrl } = load("@/lib/arquivos-helpers");
+const { parsePlace, placeHref, childFolders, filesIn, folderTrail, subtreeIds, buildMoveOptions, classifyPayload } = load("@/lib/drive-helpers");
+const { getPendingInboxMaterials } = load("@/lib/inbox-helpers");
 const { routes } = load("@/api/routes");
 const { materialsApi } = load("@/api/resources");
 const { ShortcutFormSchema } = load("@/schemas/dashboard/forms/shortcut-form-schema");
 const v = load("valibot");
+
+const folders = [
+  { id: "a", name: "Provas", parentId: null, disciplineId: "d1" },
+  { id: "b", name: "P1", parentId: "a", disciplineId: "d1" },
+  { id: "c", name: "Pessoal", parentId: null, disciplineId: null },
+];
+
+test("drive: o endereço guarda o lugar aberto", () => {
+  const params = (query) => new URLSearchParams(query);
+  assert.equal(JSON.stringify(parsePlace(params("pasta=a"))), JSON.stringify({ kind: "folder", id: "a" }));
+  assert.equal(JSON.stringify(parsePlace(params("disciplina=d1"))), JSON.stringify({ kind: "discipline", id: "d1" }));
+  assert.equal(parsePlace(params("")).kind, "root");
+  assert.equal(placeHref({ kind: "discipline", id: "d 1" }), "/dashboard/arquivos?disciplina=d%201");
+  assert.equal(placeHref({ kind: "root" }), "/dashboard/arquivos");
+});
+
+test("drive: cada lugar mostra só as próprias pastas e arquivos", () => {
+  assert.deepEqual(childFolders(folders, { kind: "root" }).map((f) => f.id), ["c"]);
+  assert.deepEqual(childFolders(folders, { kind: "discipline", id: "d1" }).map((f) => f.id), ["a"]);
+  assert.deepEqual(childFolders(folders, { kind: "folder", id: "a" }).map((f) => f.id), ["b"]);
+
+  const files = [{ id: "1", disciplineId: null, folderId: null }, { id: "2", disciplineId: "d1", folderId: null }, { id: "3", disciplineId: "d1", folderId: "b" }];
+  assert.deepEqual(filesIn(files, { kind: "root" }).map((f) => f.id), ["1"]);
+  assert.deepEqual(filesIn(files, { kind: "discipline", id: "d1" }).map((f) => f.id), ["2"]);
+  assert.deepEqual(filesIn(files, { kind: "folder", id: "b" }).map((f) => f.id), ["3"]);
+});
+
+test("drive: mover não oferece a própria pasta nem as de dentro dela", () => {
+  assert.equal(folderTrail(folders, "b").map((f) => f.id).join(), "a,b");
+  assert.equal([...subtreeIds(folders, "a")].sort().join(), "a,b");
+
+  const disciplines = [{ id: "d1", name: "Redes" }];
+  assert.equal(buildMoveOptions(disciplines, folders).map((o) => o.label + o.depth).join(), "Redes0,Provas1,P12,Pessoal0");
+  assert.equal(buildMoveOptions(disciplines, folders, subtreeIds(folders, "a")).map((o) => o.label).join(), "Redes,Pessoal");
+});
+
+test("drive: classificar aceita pasta e arquivo em pasta sai da caixa de entrada", () => {
+  assert.equal(classifyPayload("folder:c").folderId, "c");
+  assert.equal(classifyPayload("d1").disciplineId, "d1");
+  const base = { title: "a.pdf", type: "PDF", storagePath: "x", disciplineId: null, taskId: null };
+  assert.equal(getPendingInboxMaterials([{ ...base, folderId: null }]).length, 1);
+  assert.equal(getPendingInboxMaterials([{ ...base, folderId: "c" }]).length, 0);
+});
+
+test("prévia: só baixa antes do clique o que abre na tela, dentro do limite", () => {
+  const upload = (title, type, fileSizeMb = 1) => ({ title, type, fileSizeMb, storagePath: "x" });
+  assert.equal(pickPreloadable([upload("a.pdf", "PDF"), upload("s.pptx", "PPTX"), { ...upload("l.pdf", "PDF"), storagePath: null }]).map((f) => f.title).join(), "a.pdf");
+  assert.equal(pickPreloadable(Array.from({ length: 20 }, () => upload("a.png", "PNG"))).length, 12);
+  assert.equal(pickPreloadable([upload("a.pdf", "PDF", 25), upload("b.pdf", "PDF", 25), upload("c.pdf", "PDF", 1)]).length, 1);
+});
+
+test("prévia: getFileKind usa o tipo, o mime e por último o título", () => {
+  assert.equal(getFileKind({ title: "Aula 3", type: "PDF" }), "pdf");
+  assert.equal(getFileKind({ title: "Foto", type: "FILE", mimeType: "image/png" }), "image");
+  assert.equal(getFileKind({ title: "notas.DOCX", type: "FILE" }), "word");
+  assert.equal(getFileKind({ title: "antigo.doc", type: "DOC" }), "word-legacy");
+  assert.equal(getFileKind({ title: "Planilha", type: "XLSX" }), "sheet");
+  assert.equal(getFileKind({ title: "Slides", type: "PPTX" }), "slides");
+  assert.equal(getFileKind({ title: "sem extensao", type: "FILE" }), "other");
+});
+
+test("prévia: normalizeMaterialUrl completa o esquema e não deixa outro esquema passar", () => {
+  assert.equal(normalizeMaterialUrl(" exemplo.com/a.pdf "), "https://exemplo.com/a.pdf");
+  assert.equal(normalizeMaterialUrl("https://exemplo.com"), "https://exemplo.com");
+  assert.equal(normalizeMaterialUrl("javascript:alert(1)"), "https://javascript:alert(1)");
+  assert.equal(normalizeMaterialUrl("  "), null);
+});
+
+test("prévia: toDownloadUrl só muda arquivos enviados e garante a extensão", () => {
+  const file = { title: "Prova 1", type: "PDF", storagePath: "u/1.pdf" };
+  assert.equal(toDownloadUrl("https://s/a?token=1", file), "https://s/a?token=1&download=Prova%201.pdf");
+  assert.equal(toDownloadUrl("https://s/a", { ...file, title: "b.docx" }), "https://s/a?download=b.docx");
+  assert.equal(toDownloadUrl("https://e.com/a.pdf", { ...file, storagePath: null }), "https://e.com/a.pdf");
+});
+
+test("prévia: o filtro Imagens separa imagens dos outros arquivos", () => {
+  const items = [{ title: "a.png", type: "PNG" }, { title: "b.pdf", type: "PDF" }];
+  assert.deepEqual(filterMaterials(items, "", "Imagens").map((item) => item.title), ["a.png"]);
+});
 
 test("RN01: formatFileSize formata valores em KB, MB e trata nulos", () => {
   assert.equal(formatFileSize(null), "—");

@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothBox } from "@/components/ui/smooth-box";
 import { cn } from "@/lib/utils";
 import { settingsSections, type SettingsSection } from "./sections";
 import { useSettings } from "./context";
@@ -17,8 +18,16 @@ export function SettingsNav({ active, onSelect }: SettingsNavProps) {
   return (
     <nav
       aria-label="Seções das configurações"
-      className="flex min-w-0 flex-col gap-2 rounded-3xl bg-card px-3 py-4 sm:px-4 @4xl/dashboard:sticky @4xl/dashboard:top-0"
+      className="min-w-0 @4xl/dashboard:sticky @4xl/dashboard:top-0"
     >
+      <SmoothBox
+        radius={28}
+        border={0}
+        borderTop="transparent"
+        borderBottom="transparent"
+        fill="var(--card)"
+        innerClassName="flex min-w-0 flex-col gap-2 px-3 py-4 sm:px-4"
+      >
       <div className="flex items-center gap-3 px-2 pb-2">
         <span
           aria-hidden="true"
@@ -65,6 +74,7 @@ export function SettingsNav({ active, onSelect }: SettingsNavProps) {
           );
         })}
       </ul>
+      </SmoothBox>
     </nav>
   );
 }

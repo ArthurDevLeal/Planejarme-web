@@ -6,7 +6,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-figtree);
-  --font-heading: var(--font-agatrox);
+  --font-heading: var(--font-figtree);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -49,51 +49,134 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Motion: fast-out curve for entrances, quicker ease-in for exits. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
+  --animate-page-enter: page-enter 420ms var(--ease-out-expo) backwards;
+  --animate-content-enter: content-enter 320ms var(--ease-out-expo) backwards;
+
+  @keyframes page-enter {
+    from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+  }
+  @keyframes content-enter {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+  @keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+  }
 }
 
+/* Async card content fades in when it replaces the skeleton. */
+[data-card-key] > [data-smooth-inner] > :not([data-card-skeleton], [role="status"]) {
+  animation: var(--animate-content-enter);
+}
+
+/* Skeletons sweep a soft highlight instead of blinking. */
+[data-slot="skeleton"] {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklch, var(--card) 70%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/*
+ * Sky glass: white glass panels over a blue sky field. Light theme only.
+ * `--primary` is the blue the sky card (SkyShader) actually shows at each hour.
+ * `--muted-foreground` is the secondary ink everywhere, so it is kept at
+ * 5.9:1 on glass; the old pale grey failed AA.
+ */
 :root {
-  --background: #CDD6EB;
-  --foreground: #0D0E12;
-  --card: #E6ECFB;
-  --card-foreground: #0D0E12;
-  --popover: #E6ECFB;
-  --popover-foreground: #0D0E12;
-  --primary: #7CA5FF;
-  --primary-foreground: #E6ECFB;
-  --secondary: #E6ECFB;
-  --secondary-foreground: #0D0E12;
-  --muted: #E6ECFB;
-  --muted-foreground: #858B99;
-  --accent: #E6ECFB;
-  --accent-foreground: #0D0E12;
-  --destructive: #FF7C7C;
-  --affirmative: #60AD51;
-  --border: #C1C9DD;
-  --input: #E6ECFB;
-  --ring: #7CA5FF;
-  --chart-1: #7CA5FF;
-  --chart-2: #60AD51;
-  --chart-3: #FFAE7C;
-  --chart-4: #FF7C7C;
-  --chart-5: #CDD6EB;
-  /**
-   * Steps flow tokens. `--muted-foreground` sits at 2.34:1 on `--background`,
-   * which fails WCAG AA for the helper text and placeholders used across the
-   * onboarding steps, so secondary copy there uses `--foreground-muted`
-   * instead (5.51:1 on the page field, 9:1 on `--surface`).
-   */
-  --surface: #F4F7FE;
-  --surface-muted: #E3EAF8;
-  --foreground-muted: #4A5062;
+  --background: #E4EDFF;
+  --foreground: #0B1530;
+  --card: #FFFFFF;
+  --card-foreground: #0B1530;
+  --popover: #FFFFFF;
+  --popover-foreground: #0B1530;
+  --primary: #2E5ED5;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #0B1530;
+  --muted: #EAF0FC;
+  --muted-foreground: #56617D;
+  --accent: color-mix(in oklab, var(--primary) 13%, white);
+  --accent-foreground: color-mix(in oklab, var(--primary) 75%, #0B1530);
+  --destructive: #E5484D;
+  --affirmative: #17884A;
+  --border: #D9E2F4;
+  --input: rgb(255 255 255 / 0.92);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: #22A06B;
+  --chart-3: #F59E0B;
+  --chart-4: #E5484D;
+  --chart-5: #8B5CF6;
+  --surface: #FFFFFF;
+  --surface-muted: #EAF0FC;
+  --foreground-muted: #4E5A78;
   --radius: 0.875rem;
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #0D0E12;
-  --sidebar-primary: #7CA5FF;
+  --sidebar-foreground: #0B1530;
+  --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E6ECFB;
-  --sidebar-accent-foreground: #0D0E12;
-  --sidebar-border: #CDD6EB;
-  --sidebar-ring: #7CA5FF;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: #0B1530;
+  --sidebar-border: #D9E2F4;
+  --sidebar-ring: var(--primary);
+
+  /* Glass edge and lift, shared by SmoothBox panels. */
+  --glass-edge-top: rgb(20 40 100 / 0.05);
+  --glass-edge-bottom: rgb(20 40 100 / 0.05);
+  --glass-lift: drop-shadow(0 1px 1px rgb(20 40 100 / 0.03)) drop-shadow(0 8px 20px rgb(20 40 100 / 0.05));
+
+  /* Sky field; the inline clock script in app/layout.tsx picks the time of day. */
+  --sky-top: #7FB0FF;
+  --sky-mid: #B9D3FF;
+  --sky-bottom: #DCE8FF;
+  --sky-bloom: rgb(255 255 255 / 0.9);
+  --sky-bloom-2: rgb(120 170 255 / 0.55);
+}
+
+/* Manhã: pale cyan dawn with a white sun bloom (a warm bloom over blue mixes to grey). */
+:root[data-sky="manha"] {
+  --primary: #326AC2; /* o tom médio do card clareia demais para texto branco */
+  --sky-top: #A6DCFF;
+  --sky-mid: #D2ECFF;
+  --sky-bottom: #EAF4FF;
+  --sky-bloom: rgb(255 255 250 / 0.95);
+  --sky-bloom-2: rgb(150 214 255 / 0.5);
+}
+
+/* Tarde: the deepest, clearest blue of the day. */
+:root[data-sky="tarde"] {
+  --primary: #2E5ED5;
+  --sky-top: #6FA4FF;
+  --sky-mid: #B0CCFF;
+  --sky-bottom: #D8E5FF;
+  --sky-bloom: rgb(255 255 255 / 0.85);
+  --sky-bloom-2: rgb(100 150 255 / 0.55);
+}
+
+/* Noite: lavender dusk, still a light theme. */
+:root[data-sky="noite"] {
+  --primary: #3F52C0;
+  --sky-top: #AEB3F2;
+  --sky-mid: #D2D5F8;
+  --sky-bottom: #E6E7FB;
+  --sky-bloom: rgb(236 222 255 / 0.85);
+  --sky-bloom-2: rgb(165 175 245 / 0.55);
 }
 
 @layer base {
@@ -101,7 +184,14 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: var(--sky-bottom);
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+  input, textarea {
+    caret-color: var(--primary);
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -110,7 +200,8 @@
     @apply font-sans;
   }
   h1, h2, h3, h4, h5, h6, .skeleton-heading {
-    font-family: var(--font-jakarta), var(--font-figtree), sans-serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 }
 

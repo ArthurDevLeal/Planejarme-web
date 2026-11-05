@@ -34,10 +34,9 @@ export interface CalendarPageInitialData { initialData?: Dashboard; initialError
 function dateParts(value: string) {
   const dateValue = new Date(value);
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: BRASILIA, year: "numeric", month: "2-digit", day: "2-digit" }).format(dateValue);
-  const match = value.match(/T(\d{2}):(\d{2})/);
-  const hasTime = Boolean(match && (match[1] !== "00" || match[2] !== "00"));
-  const time = hasTime ? new Intl.DateTimeFormat("pt-BR", { timeZone: BRASILIA, hour: "2-digit", minute: "2-digit", hour12: false }).format(dateValue) : null;
-  return { date, time };
+  const time = new Intl.DateTimeFormat("pt-BR", { timeZone: BRASILIA, hour: "2-digit", minute: "2-digit", hour12: false }).format(dateValue);
+  // "Sem horário" é salvo como meia-noite, em UTC ou em Brasília: nunca é um horário de verdade.
+  return { date, time: time === "00:00" || /T00:00/.test(value) ? null : time };
 }
 
 function toAcademicIso(date: string, time: string) {
@@ -76,7 +75,7 @@ function taskStatus(task: Task, today: string): "pending" | "done" | "late" {
 
 function buildEvents(data: Dashboard, today: string): CalendarEvent[] {
   const events: CalendarEvent[] = [];
-  for (const discipline of data.disciplines) {
+  for (const [tone, discipline] of data.disciplines.entries()) {
     for (const schedule of discipline.schedules ?? []) {
       const startKey = schedule.attendanceSince?.slice(0, 10) ?? today;
       const day = fromKey(startKey);
@@ -84,19 +83,19 @@ function buildEvents(data: Dashboard, today: string): CalendarEvent[] {
       while (day <= end) {
         const date = toKey(day);
         if (day.getDay() === schedule.dayOfWeek) {
-          events.push({ id: `class-${schedule.id}-${date}`, kind: "class", title: discipline.name, subject: discipline.name, disciplineId: discipline.id, scheduleId: schedule.id, date, time: schedule.startTime ?? null, room: discipline.classroom ?? undefined, professor: discipline.professor ?? undefined });
+          events.push({ id: `class-${schedule.id}-${date}`, kind: "class", title: discipline.name, subject: discipline.name, disciplineId: discipline.id, scheduleId: schedule.id, date, time: schedule.startTime ?? null, endTime: schedule.endTime, tone, room: discipline.classroom ?? undefined, professor: discipline.professor ?? undefined });
         }
         day.setDate(day.getDate() + 1);
       }
     }
     for (const evaluation of discipline.evaluations ?? []) {
       const parts = dateParts(evaluation.date);
-      events.push({ id: evaluation.id, kind: "evaluation", title: evaluation.title, subject: discipline.name, disciplineId: discipline.id, date: parts.date, time: parts.time, grade: evaluation.score, weight: evaluation.weight, targetAverage: data.user.passingScore });
+      events.push({ id: evaluation.id, kind: "evaluation", title: evaluation.title, subject: discipline.name, disciplineId: discipline.id, date: parts.date, time: parts.time, tone, grade: evaluation.score, weight: evaluation.weight, targetAverage: data.user.passingScore });
     }
   }
   for (const task of data.tasks) {
     const parts = dateParts(task.dueDate);
-    events.push({ id: task.id, kind: "task", title: task.title, subject: task.discipline?.name ?? "Sem disciplina", disciplineId: task.disciplineId ?? undefined, date: parts.date, time: parts.time, status: taskStatus(task, today), priority: PRIORITY_LABEL[task.priority] ?? "Média" });
+    events.push({ id: task.id, kind: "task", title: task.title, subject: task.discipline?.name ?? "Sem disciplina", disciplineId: task.disciplineId ?? undefined, date: parts.date, time: parts.time, tone: data.disciplines.findIndex((discipline) => discipline.id === task.disciplineId), status: taskStatus(task, today), priority: PRIORITY_LABEL[task.priority] ?? "Média" });
   }
   return events;
 }
@@ -130,7 +129,8 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
   const base = dashboard ?? initialData ?? EMPTY;
   const [optimistic, dispatch] = useOptimistic(base, reducer);
   const todayKey = optimistic.today ?? initialDate ?? academicDate();
-  const [view, setView] = useState<CalendarView>("month");
+  const [view, setView] = useState<CalendarView>("week");
+  const [direction, setDirection] = useState(0);
   const [cursor, setCursor] = useState(() => fromKey(todayKey));
   const [subject, setSubject] = useState("all");
   const [search, setSearch] = useState("");
@@ -138,7 +138,6 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
   const [selectedDay, setSelectedDay] = useState(todayKey);
   const [eventForm, setEventForm] = useState({ open: false, date: todayKey, time: "08:00", kind: "task" as "task" | "evaluation" | "class" });
   const [scheduleEditor, setScheduleEditor] = useState<ScheduleFormExtras | null>(null);
-  const [undefinedExpanded, setUndefinedExpanded] = useState(false);
   const [listExpanded, setListExpanded] = useState(false);
   const pending = useRef(new Set<string>());
   const [pendingKeys, setPendingKeys] = useState(new Set<string>());
@@ -155,21 +154,33 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
     const query = search.trim().toLocaleLowerCase("pt-BR");
     return allEvents.filter((event) => (subject === "all" || event.subject === subject) && (!query || event.title.toLocaleLowerCase("pt-BR").includes(query) || event.subject.toLocaleLowerCase("pt-BR").includes(query)));
   }, [allEvents, search, subject]);
-  const definedEvents = filteredEvents.filter((event) => event.time !== null);
-  const undefinedEvents = filteredEvents.filter((event) => event.time === null);
-  const eventsByDay = useMemo(() => groupByDay(definedEvents), [definedEvents]);
-  const undefinedByDay = useMemo(() => groupByDay(undefinedEvents), [undefinedEvents]);
+  const eventsByDay = useMemo(() => groupByDay(filteredEvents), [filteredEvents]);
   const fullListDays = useMemo(() => Array.from({ length: 30 }, (_, index) => toKey(addDays(cursor, index))).map((date) => ({ date, events: eventsByDay.get(date) ?? [] })).filter((item) => item.events.length > 0), [cursor, eventsByDay]);
   const listDays = useMemo(() => limitAgendaDays(fullListDays, listExpanded), [fullListDays, listExpanded]);
   const listHasMore = fullListDays.reduce((total, day) => total + day.events.length, 0) > 5;
-  const undefinedDays = useMemo(() => Array.from(undefinedByDay.entries()).map(([date, events]) => ({ date, events })).sort((a, b) => a.date.localeCompare(b.date)), [undefinedByDay]);
-  const visibleUndefinedDays = useMemo(() => limitAgendaDays(undefinedDays, undefinedExpanded), [undefinedDays, undefinedExpanded]);
-  const undefinedHasMore = undefinedEvents.length > 5;
+  // Próximas duas semanas de provas e tarefas em aberto; aulas já aparecem na grade.
+  const upcoming = useMemo(() => {
+    const limit = toKey(addDays(fromKey(todayKey), 14));
+    return filteredEvents
+      .filter((event) => event.kind !== "class" && event.status !== "done" && event.date >= todayKey && event.date <= limit)
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))
+      .slice(0, 4);
+  }, [filteredEvents, todayKey]);
   const selectedEvent = allEvents.find((event) => event.id === selectedId) ?? null;
   const absences = useMemo<Record<string, AbsenceCount>>(() => Object.fromEntries(optimistic.disciplines.map((discipline) => [discipline.name, { used: discipline.absences, max: Math.floor(discipline.workloadHours * (optimistic.user.maxAbsencePct / 100)) }])), [optimistic.disciplines, optimistic.user.maxAbsencePct]);
 
-  function shift(direction: 1 | -1) { setCursor((value) => view === "month" ? new Date(value.getFullYear(), value.getMonth() + direction, 1) : addDays(value, direction * (view === "week" ? 7 : 30))); }
-  function onToday() { setCursor(fromKey(todayKey)); setSelectedDay(todayKey); }
+  function shift(step: 1 | -1) {
+    setDirection(step);
+    setCursor((value) => view === "month" ? new Date(value.getFullYear(), value.getMonth() + step, 1) : addDays(value, step * (view === "week" ? 7 : 30)));
+    // No celular a semana mostra só o dia selecionado: ele acompanha a navegação.
+    if (view === "week") setSelectedDay((value) => toKey(addDays(fromKey(value), step * 7)));
+  }
+  function goToDay(date: string) {
+    setDirection(date < selectedDay ? -1 : 1);
+    setCursor(fromKey(date));
+    setSelectedDay(date);
+  }
+  function onToday() { goToDay(todayKey); }
 
   function perform(key: string, update: Action, save: () => Promise<unknown>, success: string): Promise<boolean> {
     if (pending.current.has(key)) return Promise.resolve(false);
@@ -195,7 +206,7 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
     const iso = time ? toAcademicIso(date, time) : `${date}T00:00:00-03:00`;
     if (event.kind === "task") perform(id, { type: "task-date", id, dueDate: iso }, () => tasksApi.update(id, { dueDate: iso }), "Tarefa reagendada!");
     else perform(id, { type: "evaluation-date", id, date: iso }, () => evaluationsApi.update(id, { date: iso }), "Avaliação reagendada!");
-    setSelectedDay(date); setSelectedId(id);
+    setSelectedDay(date);
   }
 
   function registerAbsence(event: CalendarEvent) {
@@ -244,7 +255,7 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
 
   function onEventAction(action: "edit-evaluation" | "add-grade" | "materials" | "open-attachment", event: CalendarEvent) {
     if (action === "materials") {
-      router.push(`/dashboard/arquivos/materiais${event.disciplineId ? `?disciplineId=${encodeURIComponent(event.disciplineId)}` : ""}`);
+      router.push(`/dashboard/arquivos${event.disciplineId ? `?disciplina=${encodeURIComponent(event.disciplineId)}` : ""}`);
       return;
     }
     toast.add({ type: "info", title: "Ação pendente", description: action === "edit-evaluation" ? "A edição da avaliação será integrada quando houver um formulário de edição." : action === "add-grade" ? "O lançamento de nota será integrado quando houver um formulário próprio." : "Este anexo ainda não está disponível." });
@@ -270,5 +281,5 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
   function addEvent(event: CalendarEvent) { setSelectedId(event.id); setSelectedDay(event.date); }
   const errorMessage = error?.message ?? initialError ?? null;
   const state = { error: errorMessage, isLoading: !base.user.id && isLoading, isEmpty: Boolean(base.user.id) && allEvents.length === 0, emptyMessage: "Nenhum evento encontrado." };
-  return { today: fromKey(todayKey), subjects, view, cursor, subject, search, selectedId, selectedDay, selectedEvent, absences, eventsByDay, listDays, listHasMore, listExpanded, setListExpanded, undefinedDays: visibleUndefinedDays, undefinedEvents, undefinedHasMore, undefinedExpanded, setUndefinedExpanded, eventForm, setEventForm, scheduleEditor, setScheduleEditor, setView, setSubject, setSearch, setSelectedId, setSelectedDay, shift, toggleTask, registerAbsence, openEventForm, openScheduleForm, openScheduleCreateForm, addEvent, moveEvent, onEventAction, onToday, recordIntegration, state, error: errorMessage, pendingKeys };
+  return { today: fromKey(todayKey), subjects, view, cursor, subject, search, selectedId, selectedDay, selectedEvent, absences, eventsByDay, listDays, listHasMore, listExpanded, setListExpanded, upcoming, direction, goToDay, eventForm, setEventForm, scheduleEditor, setScheduleEditor, setView, setSubject, setSearch, setSelectedId, setSelectedDay, shift, toggleTask, registerAbsence, openEventForm, openScheduleForm, openScheduleCreateForm, addEvent, moveEvent, onEventAction, onToday, recordIntegration, state, error: errorMessage, pendingKeys };
 }

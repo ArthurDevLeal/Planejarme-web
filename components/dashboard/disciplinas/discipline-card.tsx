@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import type { AsyncCardProps } from "../card-state";
 import { DisciplineSkeleton } from "../skeletons/academic";
 import { Dashboard } from "@/components/dashboard";
@@ -56,6 +57,14 @@ export function DisciplineCard(props: DisciplineCardProps) {
     isEmpty,
     emptyMessage,
   } = props;
+  // Values come from use-disciplines-page: "Aprovado" | "Reprovado" | "Sem notas".
+  const resultTone =
+    result === "Aprovado"
+      ? { text: "text-affirmative", badge: "bg-affirmative/12 text-affirmative" }
+      : result === "Reprovado"
+        ? { text: "text-destructive", badge: "bg-destructive/12 text-[#C62F35]" }
+        : { text: "text-muted-foreground", badge: "bg-foreground/[0.06] text-muted-foreground" };
+
   return (
     <Dashboard.Card
       className="min-w-0 w-full"
@@ -85,12 +94,10 @@ export function DisciplineCard(props: DisciplineCardProps) {
 
       <Dashboard.Card.Content className="flex flex-col gap-2">
         <div>
-          <p className="font-medium">Média atual</p>
+          <p className="text-xs font-medium text-muted-foreground">Média atual</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xl font-bold text-destructive">{average}</p>
-            <div className="rounded-sm bg-destructive/30 px-2 py-1 text-xs text-destructive">
-              <p>{result}</p>
-            </div>
+            <p className={cn("text-2xl font-bold tabular-nums tracking-tight", resultTone.text)}>{average}</p>
+            <p className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", resultTone.badge)}>{result}</p>
           </div>
         </div>
 
@@ -131,17 +138,17 @@ export function DisciplineCard(props: DisciplineCardProps) {
             <IconCalendarPlus className="size-5" />
             Registrar falta
           </Button>
-          <Button size="lg" className="flex-1" disabled aria-label="Todas as informações pendente">
+          <Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap" disabled title="Em breve" aria-label="Todas as informações (em breve)">
             Todas as informações
             <IconHomeLink className="size-5" />
           </Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1">
-            <Button size="icon-sm" disabled aria-label={`WhatsApp de ${name} pendente`}>
+            <Button size="icon-sm" variant="secondary" disabled title="Em breve" aria-label={`WhatsApp de ${name} (em breve)`}>
               <IconBrandWhatsappFilled />
             </Button>
-            <Button size="icon-sm" disabled aria-label={`Arquivos de ${name} pendente`}>
+            <Button size="icon-sm" variant="secondary" disabled title="Em breve" aria-label={`Arquivos de ${name} (em breve)`}>
               <IconFoldersFilled />
             </Button>
           </div>

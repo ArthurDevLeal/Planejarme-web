@@ -10,6 +10,8 @@ interface Discipline {
 
 interface InboxCardProps extends AsyncCardProps {
   title: string;
+  /** Abre a prévia do arquivo antes de classificar. */
+  onPreview?: () => void;
   description: string;
   disciplines: Discipline[];
   onDiscard?: () => void | Promise<void | boolean>;
@@ -20,6 +22,7 @@ interface InboxCardProps extends AsyncCardProps {
 
 export function InboxCard({
   title,
+  onPreview,
   description,
   disciplines,
   onDiscard,
@@ -35,7 +38,15 @@ export function InboxCard({
       skeleton={<FileInboxSkeleton title={title} description={description} />}
     >
       <Dashboard.Card.Header>
-        <Dashboard.Card.Title>{title}</Dashboard.Card.Title>
+        <Dashboard.Card.Title className="[overflow-wrap:anywhere]">
+          {onPreview ? (
+            <button type="button" onClick={onPreview} aria-label={`Ver prévia de ${title}`} className="text-left underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground">
+              {title}
+            </button>
+          ) : (
+            title
+          )}
+        </Dashboard.Card.Title>
         <Dashboard.Card.Description>{description}</Dashboard.Card.Description>
       </Dashboard.Card.Header>
       <Dashboard.Card.Content>

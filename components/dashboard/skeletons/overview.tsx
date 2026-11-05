@@ -5,26 +5,22 @@ import {
   SkeletonIcon,
   SkeletonText,
 } from "../skeleton-parts";
-import type { ClassItem } from "../visao-hoje/schedule-card";
+import type { ClassItem } from "../visao-hoje/today-card";
 import type { SubjectItem } from "../visao-hoje/subject-card";
-import type { AssignmentGroup } from "../visao-hoje/assignments-card";
 import type { InboxFile } from "../visao-hoje/inbox-card";
 
 export function ScheduleSkeleton({ classes }: { classes: ClassItem[] }) {
   const rows = classes.length
     ? classes
-    : Array.from({ length: 4 }, (_, i) => ({
+    : Array.from({ length: 2 }, (_, i) => ({
         id: String(i),
         time: "08:00",
         subject: "Disciplina",
-        detail: "Professor · Sala de aula",
+        detail: "Até 09:40 • Sala de aula",
       }));
   return (
     <>
-      <SkeletonHeader
-        title="Seu cronograma"
-        description="Marque as aulas que você obteve a presença."
-      />
+      <SkeletonHeader title="Aulas de hoje" />
       <div className="grid grid-cols-1 gap-5 @lg/card:grid-cols-2">
         {rows.map((row) => (
           <div key={row.id} className="flex min-w-0 items-center gap-2">
@@ -39,7 +35,29 @@ export function ScheduleSkeleton({ classes }: { classes: ClassItem[] }) {
           </div>
         ))}
       </div>
-      <SkeletonFooter>Clique para acessar calendário completo</SkeletonFooter>
+      <SkeletonFooter>Ver calendário</SkeletonFooter>
+    </>
+  );
+}
+export function TasksSkeleton() {
+  return (
+    <>
+      <SkeletonHeader title="Tarefas" />
+      <div className="flex flex-col gap-3">
+        <SkeletonText className="text-xs">Atrasadas (0)</SkeletonText>
+        <div className="flex flex-col gap-4">
+          {Array.from({ length: 2 }, (_, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <SkeletonIcon />
+              <div>
+                <SkeletonText className="font-medium">Entrega da disciplina</SkeletonText>
+                <SkeletonText className="text-xs">Disciplina · Venceu em 00/00</SkeletonText>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <SkeletonFooter>Ver todas as pendências</SkeletonFooter>
     </>
   );
 }
@@ -57,17 +75,19 @@ export function SubjectsSkeleton({ subjects }: { subjects: SubjectItem[] }) {
       <SkeletonText className="skeleton-heading text-lg font-semibold">
         Resumo das disciplinas
       </SkeletonText>
-      <div className="grid grid-cols-1 gap-5 @lg/card:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @lg/card:grid-cols-2">
         {rows.map((row) => (
-          <div key={row.id} className="flex min-w-0 gap-4">
-            <div className="flex flex-col">
-              <SkeletonText className="font-medium">{row.name}</SkeletonText>
-              <SkeletonText>Média atual: <span className="font-heading text-lg font-bold">0,0/10</span></SkeletonText>
-              <SkeletonText>Faltas: <span className="font-heading text-lg font-bold">0</span> aulas</SkeletonText>
+          <div key={row.id} className="flex min-w-0 flex-col gap-3 rounded-[22px] bg-foreground/[0.035] p-4">
+            <div className="flex items-start justify-between gap-3">
+              <SkeletonText className="font-semibold leading-snug">{row.name}</SkeletonText>
+              <div className="flex shrink-0 gap-1.5">
+                <SkeletonAction size="icon-sm" />
+                <SkeletonAction size="icon-sm" />
+              </div>
             </div>
-            <div className="flex shrink-0 flex-col justify-between">
-              <SkeletonAction size="icon-sm" />
-              <SkeletonAction size="icon-sm" />
+            <div className="grid grid-cols-2 gap-3">
+              <div><SkeletonText className="text-xs">Média atual</SkeletonText><SkeletonText className="text-2xl font-bold">0,0/10</SkeletonText></div>
+              <div><SkeletonText className="text-xs">Faltas</SkeletonText><SkeletonText className="text-2xl font-bold">0 aulas</SkeletonText></div>
             </div>
           </div>
         ))}
@@ -75,51 +95,6 @@ export function SubjectsSkeleton({ subjects }: { subjects: SubjectItem[] }) {
       <SkeletonFooter>
         Clique para acessar o resumo de todas as disciplinas
       </SkeletonFooter>
-    </>
-  );
-}
-export function AssignmentsSkeleton({ groups }: { groups: AssignmentGroup[] }) {
-  const rows = groups.length
-    ? groups
-    : Array.from({ length: 3 }, (_, i) => ({
-        id: String(i),
-        dueDate: "00/00/0000",
-        items: Array.from({ length: 3 }, (_, j) => ({
-          id: String(j),
-          title: "Entrega da disciplina",
-          detail: "Material · Disciplina",
-        })),
-      }));
-  return (
-    <>
-      <SkeletonText className="skeleton-heading text-lg font-semibold">
-        Entregas e avaliações
-      </SkeletonText>
-      <div className="grid grid-cols-1 gap-5 @lg/card:grid-cols-2">
-        {rows.map((group) => (
-          <div key={group.id} className="flex min-w-0 flex-col gap-5">
-            <SkeletonText className="text-sm font-semibold">
-              Até {group.dueDate}
-            </SkeletonText>
-            <div className="flex flex-col gap-5">
-              {group.items.map((item) => (
-                <div key={item.id} className="flex items-center gap-2">
-                  <SkeletonIcon />
-                  <div>
-                    <SkeletonText className="font-medium">
-                      {item.title}
-                    </SkeletonText>
-                    <SkeletonText className="text-xs">
-                      {item.detail}
-                    </SkeletonText>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <SkeletonFooter>Clique para verificar todas as avaliações</SkeletonFooter>
     </>
   );
 }

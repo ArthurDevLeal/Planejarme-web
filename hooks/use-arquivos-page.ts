@@ -1,15 +1,18 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { useUserDashboard } from "@/hooks/use-user";
-import { materialsApi, tasksApi } from "@/api/resources";
+import { disciplinesApi, foldersApi, materialsApi, sharesApi, tasksApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { invalidateResource } from "@/api/invalidate";
 import { toast } from "@/components/ui/toast";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { Material } from "@/schemas/dashboard/material-schema";
-import { filterMaterials } from "@/lib/arquivos-helpers";
+import type { Folder } from "@/schemas/dashboard/folder-schema";
+import { classifyPayload, type DrivePlace, type MoveOption } from "@/lib/drive-helpers";
+import { filterMaterials, toDownloadUrl } from "@/lib/arquivos-helpers";
+import { resolveMaterialUrl } from "@/hooks/use-material-url";
 import {
   buildMaterialPayloadFromMaterial,
   buildShortcutPayloadFromMaterial,
@@ -46,7 +49,12 @@ export function useArquivosPage({
   }, [dashboard?.disciplines, initialData?.disciplines, activeSemesterId]);
 
   const userId = dashboard?.user?.id ?? initialData?.user?.id ?? "me";
-  const materialsKey = userId ? routes.materials.byUser(userId, activeSemesterId) : null;
+  // O dashboard só traz o semestre atual; as pastas precisam dos anteriores também.
+  const { data: everyDiscipline } = useSWR(routes.disciplines.byUser(userId), disciplinesApi.list, { revalidateOnFocus: false });
+  const allDisciplines = useMemo(() => everyDiscipline ?? disciplines, [everyDiscipline, disciplines]);
+
+  // Sem filtro de semestre: as pastas dos semestres anteriores continuam acessíveis.
+  const materialsKey = userId ? routes.materials.byUser(userId) : null;
   const { mutate } = useSWRConfig();
 
   const {
@@ -66,6 +74,19 @@ export function useArquivosPage({
   );
 
   const materials = useMemo(() => rawMaterials ?? [], [rawMaterials]);
+
+  const { data: rawFolders } = useSWR<Folder[]>(routes.folders.collection, foldersApi.list, { revalidateOnFocus: false });
+  const folders = useMemo(() => rawFolders ?? [], [rawFolders]);
+  const { data: shares } = useSWR(routes.shares.collection, sharesApi.mine, { revalidateOnFocus: false });
+  const sharedKeys = useMemo(
+    () => new Set([...(shares?.links ?? []), ...(shares?.invites ?? [])].map(({ target }) => `${target.kind}:${target.id}`)),
+    [shares],
+  );
+
+  const uploadPlace = useRef<DrivePlace>({ kind: "root" });
+  const setUploadPlace = useCallback((place: DrivePlace) => {
+    uploadPlace.current = place;
+  }, []);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("Todos");
@@ -113,6 +134,7 @@ export function useArquivosPage({
       "docs",
       "doc",
       "document",
+      "imagens",
     ].includes(normalized);
     if (isDocOnlyTag) {
       return [];
@@ -131,7 +153,7 @@ export function useArquivosPage({
 
   // Upload direto via multipart para o Supabase Storage
   const uploadFile = useCallback(
-    async (file: File, options?: { title?: string; disciplineId?: string | null }) => {
+    async (file: File, options?: { title?: string }) => {
       if (file.size > 10 * 1024 * 1024) {
         toast.add({
           title: "Arquivo muito grande",
@@ -146,7 +168,9 @@ export function useArquivosPage({
         const formData = new FormData();
         formData.append("file", file);
         if (options?.title) formData.append("title", options.title);
-        if (options?.disciplineId) formData.append("disciplineId", options.disciplineId);
+        const place = uploadPlace.current;
+        if (place.kind === "folder") formData.append("folderId", place.id);
+        if (place.kind === "discipline") formData.append("disciplineId", place.id);
 
         await materialsApi.upload(formData);
         await invalidateResource("materials", mutate);
@@ -154,9 +178,9 @@ export function useArquivosPage({
 
         toast.add({
           title: "Upload concluído!",
-          description: options?.disciplineId
-            ? "Arquivo salvo na disciplina selecionada."
-            : "Arquivo salvo na Caixa de entrada para classificação posterior.",
+          description: uploadPlace.current.kind === "root" || uploadPlace.current.kind === "previous"
+            ? "Arquivo salvo na Caixa de entrada para classificação posterior."
+            : "Arquivo salvo na pasta aberta.",
         });
         return true;
       } catch (err: unknown) {
@@ -174,26 +198,13 @@ export function useArquivosPage({
     [mutate, mutateMaterials],
   );
 
-  // Download com signed URL temporária
-  const downloadMaterial = useCallback(async (material: Material) => {
+  // Abre em nova aba com signed URL temporária; `download` força baixar o arquivo.
+  const openUrl = useCallback(async (material: Material, download: boolean) => {
     try {
-      let targetUrl: string | null = null;
-      if (material.storagePath) {
-        const response = await materialsApi.downloadUrl(material.id);
-        if (response.downloadUrl) {
-          targetUrl = response.downloadUrl;
-        }
-      } else if (material.url) {
-        targetUrl = material.url;
-      }
+      const targetUrl = await resolveMaterialUrl(material);
       if (targetUrl) {
-        const trimmed = targetUrl.trim();
-        const formattedUrl =
-          /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/") || trimmed.startsWith("blob:")
-            ? trimmed
-            : `https://${trimmed}`;
         const a = document.createElement("a");
-        a.href = formattedUrl;
+        a.href = download ? toDownloadUrl(targetUrl, material) : targetUrl;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         document.body.appendChild(a);
@@ -214,6 +225,9 @@ export function useArquivosPage({
       });
     }
   }, []);
+
+  const openMaterial = useCallback((material: Material) => openUrl(material, false), [openUrl]);
+  const downloadMaterial = useCallback((material: Material) => openUrl(material, true), [openUrl]);
 
   // Exclusão de material
   const deleteMaterial = useCallback(
@@ -243,7 +257,7 @@ export function useArquivosPage({
   const classifyMaterial = useCallback(
     async (materialId: string, disciplineId: string) => {
       try {
-        await materialsApi.update(materialId, { disciplineId });
+        await materialsApi.update(materialId, classifyPayload(disciplineId));
         await invalidateResource("materials", mutate);
         await mutateMaterials();
         toast.add({
@@ -274,16 +288,16 @@ export function useArquivosPage({
       targetModule: "material" | "shortcut" | "task",
     ) => {
       try {
-        if (targetModule === "material") {
+        if (targetModule === "material" || disciplineId.startsWith("folder:")) {
           await materialsApi.update(
             material.id,
-            buildMaterialPayloadFromMaterial(disciplineId),
+            classifyPayload(disciplineId),
           );
           await invalidateResource("materials", mutate);
           await mutateMaterials();
           toast.add({
             title: "Material classificado!",
-            description: "O material foi vinculado à disciplina com sucesso.",
+            description: "O material foi guardado no lugar escolhido.",
           });
           return true;
         }
@@ -377,9 +391,87 @@ export function useArquivosPage({
     [mutate, mutateMaterials],
   );
 
+  const refreshFolders = useCallback(() => invalidateResource("folders", mutate), [mutate]);
+
+  const failure = useCallback((title: string, err: unknown) => {
+    toast.add({ type: "error", title, description: err instanceof Error ? err.message : "Tente novamente." });
+    return false;
+  }, []);
+
+  const createFolder = useCallback(
+    async (name: string, place: DrivePlace) => {
+      try {
+        await foldersApi.create({
+          name,
+          parentId: place.kind === "folder" ? place.id : null,
+          disciplineId: place.kind === "discipline" ? place.id : null,
+        });
+        await refreshFolders();
+        return true;
+      } catch (err) {
+        return failure("Não foi possível criar a pasta", err);
+      }
+    },
+    [failure, refreshFolders],
+  );
+
+  const renameFolder = useCallback(
+    async (id: string, name: string) => {
+      try {
+        await foldersApi.rename(id, name);
+        await refreshFolders();
+        return true;
+      } catch (err) {
+        return failure("Não foi possível renomear", err);
+      }
+    },
+    [failure, refreshFolders],
+  );
+
+  const moveItem = useCallback(
+    async (item: { kind: "material"; material: Material } | { kind: "folder"; folder: Folder }, option: MoveOption) => {
+      try {
+        if (item.kind === "folder") {
+          await foldersApi.move(item.folder.id, { parentId: option.folderId, disciplineId: option.disciplineId });
+        } else {
+          await materialsApi.update(item.material.id, { folderId: option.folderId, disciplineId: option.disciplineId });
+        }
+        await refreshFolders();
+        toast.add({ title: "Item movido", description: `Agora está em ${option.label}.` });
+        return true;
+      } catch (err) {
+        return failure("Não foi possível mover", err);
+      }
+    },
+    [failure, refreshFolders],
+  );
+
+  const trashFolder = useCallback(
+    async (id: string) => {
+      try {
+        await foldersApi.remove(id);
+        await refreshFolders();
+        toast.add({ title: "Pasta na lixeira", description: "Você pode restaurá-la em até 30 dias." });
+        return true;
+      } catch (err) {
+        return failure("Não foi possível excluir", err);
+      }
+    },
+    [failure, refreshFolders],
+  );
+
   return {
     userId,
     activeSemesterId,
+    allDisciplines,
+    folders,
+    shares,
+    sharedKeys,
+    setUploadPlace,
+    createFolder,
+    renameFolder,
+    moveItem,
+    trashFolder,
     disciplines,
     materials,
     documentMaterials,
@@ -397,6 +489,7 @@ export function useArquivosPage({
     isLoading: isLoadingDashboard || isLoadingMaterials,
     error: initialError || materialsError,
     uploadFile,
+    openMaterial,
     downloadMaterial,
     deleteMaterial,
     classifyMaterial,

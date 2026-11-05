@@ -41,10 +41,30 @@ test("entregas incluem concluídas e avaliações com nota, limitam quatro e con
   assert.equal(view.groups[1].items[0].kind, "evaluation");
   assert.ok(view.groups.flatMap((group) => group.items).every((item) => !["old", "later"].includes(item.id)));
 });
-test("semana é domingo até o domingo seguinte exclusivo; cabeçalho conta só pendências", () => {
+test("semana vai de hoje até sábado; o que venceu antes conta como atrasada", () => {
   const data = { ...dashboard, tasks: [task("sun", "2026-10-11"), task("sat", "2026-10-17"), task("next", "2026-10-18"), task("done", date, "COMPLETED")],
     disciplines: [{ ...discipline, evaluations: [evaluation("pending", null), evaluation("graded", 8)] }] };
-  assert.match(todayView(data, date).message, /3 entregas/);
+  assert.equal(todayView(data, date).message, "Você tem 1 tarefa atrasada, 2 entregas e avaliações nesta semana e 1 aula hoje.");
+});
+test("cabeçalho omite contagens zeradas", () => {
+  assert.equal(todayView({ ...dashboard, disciplines: [] }, date).message, "Tudo em dia por aqui.");
+  assert.equal(todayView(dashboard, "2026-10-14").message, "Tudo em dia por aqui.");
+});
+test("atrasadas: só tarefas abertas vencidas antes de hoje, mais antigas primeiro", () => {
+  const data = { ...dashboard, tasks: [task("b", "2026-10-11", "IN_PROGRESS"), task("a", "2026-09-12"), task("done", "2026-09-01", "COMPLETED"), task("today")] };
+  const { overdue } = todayView(data, date);
+  assert.deepEqual(overdue.map((item) => item.id), ["a", "b"]);
+  assert.equal(overdue[0].detail, "Algoritmos · Venceu em 12/09");
+  // Vence às 23h59 de Brasília: 02:59 UTC do dia seguinte ainda não é atraso.
+  assert.equal(todayView({ ...dashboard, tasks: [{ ...task("late"), dueDate: endOfAcademicDay(date) }] }, date).overdue.length, 0);
+});
+test("sem aula hoje mostra a próxima com dia, horário, disciplina e sala", () => {
+  const data = { ...dashboard, disciplines: [{ ...discipline, classroom: "Bloco A-204", schedules: [{ id: "x", dayOfWeek: 2, startTime: "19:00", endTime: "20:40" }] },
+    { ...discipline, id: "e", name: "Banco de Dados", schedules: [{ id: "y", dayOfWeek: 3, startTime: "08:00", endTime: "09:40" }] }] };
+  assert.equal(todayView(data, "2026-11-01").nextClass, "Ter 19:00 · Algoritmos · Sala Bloco A-204");
+  assert.equal(todayView(data, "2026-11-02").nextClass, "Amanhã 19:00 · Algoritmos · Sala Bloco A-204");
+  assert.equal(todayView(data, "2026-11-03").nextClass, null);
+  assert.equal(todayView({ ...dashboard, disciplines: [] }, date).nextClass, null);
 });
 test("presença otimista é idempotente, afeta só sua disciplina e pode ser revertida", () => {
   const original = structuredClone(dashboard);
@@ -63,22 +83,6 @@ test("reabrir tarefa limpa estado de conclusão sem alterar outras tarefas", () 
   assert.equal(reopened.tasks[0].status, "PENDING");
   assert.equal(reopened.tasks[0].completedAt, null);
 });
-test("caixa de entrada mapeia inboxItems em inboxFiles preservando título ou conteúdo", () => {
-  const data = {
-    ...dashboard,
-    inboxItems: [
-      { id: "i1", title: "Resumo Aula 1.pdf", content: "upload", type: "FILE" },
-      { id: "i2", title: null, content: "Nota de áudio rápida", type: "AUDIO" },
-      { id: "i3", title: "", content: "", type: "NOTE" },
-    ],
-  };
-  const view = todayView(data, date);
-  assert.equal(view.inboxFiles.length, 3);
-  assert.equal(view.inboxFiles[0].id, "i1");
-  assert.equal(view.inboxFiles[0].name, "Resumo Aula 1.pdf");
-  assert.equal(view.inboxFiles[1].id, "i2");
-  assert.equal(view.inboxFiles[1].name, "Nota de áudio rápida");
-  assert.equal(view.inboxFiles[2].id, "i3");
-  assert.equal(view.inboxFiles[2].name, "Item da caixa de entrada");
+test("caixa de entrada não vem do dashboard: usa os materiais pendentes, como a Central de arquivos", () => {
+  assert.equal("inboxFiles" in todayView({ ...dashboard, inboxItems: [{ id: "i1", title: "Aviso", type: "ANNOUNCEMENT" }] }, date), false);
 });
-

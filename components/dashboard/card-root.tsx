@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothBox } from "@/components/ui/smooth-box";
 import { cn } from "@/lib/utils";
 import type { ComponentProps, ReactNode } from "react";
 import {
@@ -12,6 +13,8 @@ import {
 interface CardProps extends ComponentProps<"div">, AsyncCardProps {
   requestKey?: CardRequest;
   skeleton?: ReactNode;
+  /** Item inside another card: same tinted well as the other inner items, no edge or lift. */
+  flat?: boolean;
 }
 
 export function CardRoot({
@@ -23,14 +26,23 @@ export function CardRoot({
   error,
   isEmpty,
   emptyMessage = "Nenhum item encontrado.",
+  flat = false,
   ...props
 }: CardProps) {
   const state = useCardState({ isLoading, error, isEmpty }, requestKey);
   return (
-    <div
+    <SmoothBox
       data-card-key={requestKey}
-      className={cn(
-        "@container/card flex min-w-0 max-w-full flex-col gap-5 rounded-3xl bg-card px-4 py-5 sm:px-6 sm:py-6 xl:px-8 [overflow-wrap:anywhere]",
+      radius={flat ? 22 : 28}
+      border={flat ? 0 : undefined}
+      // The rim paints behind the fill even at 0px, which would darken the translucent well.
+      borderTop={flat ? "transparent" : undefined}
+      borderBottom={flat ? "transparent" : undefined}
+      lift={!flat}
+      className="min-w-0 max-w-full"
+      innerClassName={cn(
+        "@container/card flex min-w-0 max-w-full flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6 xl:px-8 [overflow-wrap:anywhere]",
+        flat && "bg-foreground/[0.035]",
         className,
       )}
       {...props}
@@ -63,6 +75,6 @@ export function CardRoot({
       ) : (
         children
       )}
-    </div>
+    </SmoothBox>
   );
 }

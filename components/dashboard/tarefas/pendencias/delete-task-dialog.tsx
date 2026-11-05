@@ -6,11 +6,10 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/schemas/dashboard/task-schema";
-import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
+import { IconTrash } from "@tabler/icons-react";
 
 interface DeleteTaskDialogProps {
   task: Task | null;
@@ -25,8 +24,7 @@ export function DeleteTaskDialog({
   open,
   onOpenChange,
   onConfirm,
-  isDeleting = false,
-}: DeleteTaskDialogProps) {
+  isDeleting = false }: DeleteTaskDialogProps) {
   if (!task) return null;
 
   async function handleConfirm() {
@@ -39,9 +37,6 @@ export function DeleteTaskDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader className="gap-2">
-          <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <IconAlertTriangle className="size-5" />
-          </div>
           <DialogTitle className="text-lg font-semibold">
             Excluir tarefa
           </DialogTitle>

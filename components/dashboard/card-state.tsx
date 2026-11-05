@@ -17,9 +17,9 @@ export interface AsyncCardProps {
 }
 
 export const cardRequests = {
-  schedule: "Cronograma",
+  today: "Aulas de hoje",
+  "today-tasks": "Tarefas de hoje",
   subjects: "Resumo de disciplinas",
-  assignments: "Entregas e avaliações",
   "today-inbox": "Inbox de hoje",
   disciplines: "Disciplinas",
   "absence-summary": "Resumo de frequência",

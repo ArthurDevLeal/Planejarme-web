@@ -233,3 +233,26 @@ test("disciplineSchema aceita manualAbsences e scheduleAbsences opcionais", () =
     assert.equal(parsed.output.absences, 5);
   }
 });
+
+test("calendario layoutDayEvents: quem colide divide a largura e quem não colide ocupa tudo", () => {
+  const { layoutDayEvents } = load("@/components/dashboard/tarefas/calendario/utils");
+  const event = (id, time, endTime) => ({ id, kind: "class", title: id, subject: "X", date: "2026-11-03", time, endTime, tone: 0 });
+  const placed = layoutDayEvents([event("a", "08:00", "10:00"), event("b", "09:00", "10:00"), event("c", "10:00", "11:00"), event("sem", null)]);
+  const byId = Object.fromEntries(placed.map((item) => [item.event.id, item]));
+  assert.equal(placed.length, 3);
+  assert.deepEqual([byId.a.lane, byId.a.lanes], [0, 2]);
+  assert.deepEqual([byId.b.lane, byId.b.lanes], [1, 2]);
+  assert.deepEqual([byId.c.lane, byId.c.lanes], [0, 1]);
+});
+
+test("calendario layoutDayEvents: horário fora da grade fica visível na borda", () => {
+  const { layoutDayEvents, FIRST_HOUR } = load("@/components/dashboard/tarefas/calendario/utils");
+  const [placed] = layoutDayEvents([{ id: "cedo", kind: "task", title: "x", subject: "X", date: "2026-11-03", time: "05:00", tone: 0 }]);
+  assert.equal(placed.start, FIRST_HOUR * 60);
+});
+
+test("calendario startOfWeek: a semana começa na segunda, inclusive vista de um domingo", () => {
+  const { startOfWeek, toKey } = load("@/components/dashboard/tarefas/calendario/utils");
+  assert.equal(toKey(startOfWeek(new Date(2026, 10, 8))), "2026-11-02");
+  assert.equal(toKey(startOfWeek(new Date(2026, 10, 2))), "2026-11-02");
+});

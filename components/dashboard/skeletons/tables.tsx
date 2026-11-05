@@ -56,24 +56,19 @@ export function DocumentsSkeleton() {
   return (
     <>
       <SkeletonText className="skeleton-heading text-lg font-semibold">
-        Documentos e PDFs guardados
+        Arquivos
       </SkeletonText>
-      <TableSkeleton
-        headings={["Arquivo", "Disciplina", "Tamanho", "Enviado em", "Ações"]}
-        rows={documents.map((document) => [
-          <div key="name" className="flex items-center gap-2">
-            <SkeletonIcon className="size-4" />
-            <SkeletonText className="font-medium">{document.nome}</SkeletonText>
-          </div>,
-          <SkeletonText key="discipline">{document.disciplina}</SkeletonText>,
-          <SkeletonText key="size">{document.tamanho}</SkeletonText>,
-          <SkeletonText key="date">{document.enviadoEm}</SkeletonText>,
-          <div key="actions" className="flex items-center justify-end gap-2">
-            <SkeletonAction size="icon" compactWidth className="size-8" />
-            <SkeletonAction size="icon" compactWidth className="size-8" />
-          </div>,
-        ])}
-      />
+      <div className="flex flex-col gap-3">
+        {documents.map((document) => (
+          <div key={document.id} className="flex items-center gap-3">
+            <SkeletonIcon className="size-6" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <SkeletonText className="text-sm font-medium">{document.nome}</SkeletonText>
+              <SkeletonText className="text-xs">{document.disciplina} · {document.tamanho}</SkeletonText>
+            </div>
+          </div>
+        ))}
+      </div>
     </>
   );
 }

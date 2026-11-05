@@ -27,7 +27,7 @@ export function getPendingInboxMaterials(materials: Material[]): Material[] {
   return materials.filter((m) => {
     const t = (m.type || "").toUpperCase();
     // Anexo de tarefa (RF13) já tem lugar: não entra na caixa de entrada.
-    return !m.disciplineId && !m.taskId && (Boolean(m.storagePath) || (t !== "LINK" && t !== "SHORTCUT"));
+    return !m.disciplineId && !m.taskId && !m.folderId && (Boolean(m.storagePath) || (t !== "LINK" && t !== "SHORTCUT"));
   });
 }
 

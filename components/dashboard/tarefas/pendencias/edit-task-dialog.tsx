@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { SmoothBox } from "@/components/ui/smooth-box";
 import { type TaskFormValues, type TaskPriority } from "@/schemas/dashboard/forms/task-form-schema";
 import type { Task } from "@/schemas/dashboard/task-schema";
 import type { DisciplineOption } from "@/components/dashboard/new-record/types";
@@ -89,7 +90,15 @@ export function EditTaskDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg p-0 border-none bg-transparent shadow-none">
-        <div className="flex flex-col gap-4 rounded-3xl bg-background p-6 border border-border shadow-xl">
+        <div className="drop-shadow-xl">
+        <SmoothBox
+          radius={28}
+          border={1}
+          borderTop="var(--border)"
+          borderBottom="var(--border)"
+          fill="var(--background)"
+          innerClassName="flex flex-col gap-4 p-6"
+        >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
               <IconPencil className="size-5 text-primary" />
@@ -172,6 +181,7 @@ export function EditTaskDialog({
           </form>
 
           {task && <TaskAttachments taskId={task.id} />}
+        </SmoothBox>
         </div>
       </DialogContent>
     </Dialog>

@@ -12,6 +12,10 @@ export interface CalendarEvent {
   date: string;
   /** HH:mm */
   time: string | null;
+  /** HH:mm, só aulas têm fim definido. */
+  endTime?: string | null;
+  /** Posição da disciplina na lista, define a cor. -1 = sem disciplina. */
+  tone: number;
   scheduleId?: string;
   disciplineId?: string;
   room?: string;

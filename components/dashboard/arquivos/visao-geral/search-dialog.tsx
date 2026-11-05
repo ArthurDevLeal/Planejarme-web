@@ -10,13 +10,14 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { IconFileTypePdf, IconLink, IconSearch } from "@tabler/icons-react";
+import { IconLink, IconSearch } from "@tabler/icons-react";
 import * as React from "react";
+import { FileIcon } from "../file-icon";
 import { useArquivosContext } from "./context";
 
 export function SearchDialog() {
   const [open, setOpen] = React.useState(false);
-  const { materials, downloadMaterial } = useArquivosContext();
+  const { materials, openMaterial, openPreview } = useArquivosContext();
 
   const documents = materials.filter(
     (m) => m.type.toUpperCase() !== "LINK" && m.type.toUpperCase() !== "SHORTCUT",
@@ -30,7 +31,8 @@ export function SearchDialog() {
       <Button
         onClick={() => setOpen(true)}
         size="icon-lg"
-        className="size-12"
+        variant="secondary"
+        className="size-12 text-foreground"
         aria-label="Pesquisar arquivos"
       >
         <IconSearch />
@@ -48,11 +50,11 @@ export function SearchDialog() {
                     value={`${doc.title} ${doc.discipline?.name ?? ""}`}
                     onSelect={() => {
                       setOpen(false);
-                      downloadMaterial(doc);
+                      openPreview(doc, documents);
                     }}
                     className="cursor-pointer"
                   >
-                    <IconFileTypePdf className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <FileIcon material={doc} className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
                     <div className="flex flex-col">
                       <span>{doc.title}</span>
                       {doc.discipline?.name && (
@@ -73,7 +75,7 @@ export function SearchDialog() {
                     value={`${link.title} ${link.discipline?.name ?? ""}`}
                     onSelect={() => {
                       setOpen(false);
-                      downloadMaterial(link);
+                      void openMaterial(link);
                     }}
                     className="cursor-pointer"
                   >

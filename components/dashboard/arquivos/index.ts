@@ -1,5 +1,8 @@
 import { DocumentsCard } from "./documents-card";
-import { DocumentsTable } from "./documents-table";
+import { DocumentsList } from "./documents-list";
+import { MeusArquivos } from "./drive/meus-arquivos";
+import { ReceivedShare } from "./compartilhados/received-share";
+import { SharesContent } from "./compartilhados/shares-content";
 import { Inbox } from "./inbox";
 import { UploadCard } from "./upload-card";
 import { VisaoGeral } from "./visao-geral";
@@ -10,7 +13,10 @@ export const Arquivos = {
   VisaoGeral: VisaoGeral,
   Upload: UploadCard,
   Inbox,
-  DocumentsTable: DocumentsTable,
+  DocumentsList,
+  MeusArquivos,
+  SharesContent,
+  ReceivedShare,
   Documents: DocumentsCard,
   Shortcuts: ShortcutsCard,
   DisciplineSelect,

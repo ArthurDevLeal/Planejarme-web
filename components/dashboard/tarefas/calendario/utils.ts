@@ -1,6 +1,21 @@
 import type { AbsenceCount, CalendarEvent, CalendarView, RiskLevel } from "./types";
 
-export const WEEKDAYS_SHORT = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+/** Índice de Date.getDay(): 0 = domingo. */
+export const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+/** Ordem das colunas: a semana acadêmica começa na segunda. */
+export const WEEK_ORDER = [...WEEKDAYS_SHORT.slice(1), WEEKDAYS_SHORT[0]];
+
+/** Janela da grade semanal: 06:00 até 23:59. */
+export const FIRST_HOUR = 6;
+export const LAST_HOUR = 23;
+const DEFAULT_DURATION = 60;
+/** Altura mínima para o card caber título e horário; também conta na detecção de colisão. */
+const MIN_BLOCK = 50;
+
+export const timeToMinutes = (time: string) => {
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + minute;
+};
 
 export const toKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -16,7 +31,7 @@ export const addDays = (d: Date, n: number) => {
   return r;
 };
 
-export const startOfWeek = (d: Date) => addDays(d, -d.getDay());
+export const startOfWeek = (d: Date) => addDays(d, -((d.getDay() + 6) % 7));
 
 export function getMonthGrid(cursor: Date): Date[] {
   const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
@@ -89,24 +104,65 @@ export const RISK_DOT: Record<RiskLevel, string> = {
   critical: "bg-destructive",
 };
 
-/** Cores do evento, somente tokens do tema (globals.css). */
-export function eventTone(e: CalendarEvent) {
-  if (e.kind === "class") return "border-transparent bg-surface-muted/60 text-foreground";
-  if (e.kind === "evaluation") return "border-chart-3 bg-chart-3/25 text-foreground";
-  switch (e.status) {
-    case "late":
-      return "border-destructive bg-destructive/20 text-foreground";
-    case "done":
-      return "border-affirmative/50 bg-affirmative/15 text-foreground-muted line-through";
-    default:
-      return "border-primary bg-primary/20 text-foreground";
-  }
+/** Tons pastel por disciplina; a tinta mantém AA sobre o fundo e serve de fundo forte para provas. */
+const SUBJECT_TONES = [
+  { bg: "#DCE9FF", ink: "#1C3FA8" },
+  { bg: "#FFE0E6", ink: "#A8264A" },
+  { bg: "#EADFFF", ink: "#5B32B4" },
+  { bg: "#FFF0C2", ink: "#7A5200" },
+  { bg: "#D3F5E6", ink: "#0B6B4F" },
+  { bg: "#FFE3CC", ink: "#A3470B" },
+];
+const NEUTRAL_TONE = { bg: "#EAF0FC", ink: "#0B1530" };
+
+export const toneAt = (index: number) => (index < 0 ? NEUTRAL_TONE : SUBJECT_TONES[index % SUBJECT_TONES.length]);
+
+/** Prova é o único evento de fundo forte: precisa saltar aos olhos na semana. */
+export function eventColors(event: CalendarEvent) {
+  const tone = toneAt(event.tone);
+  return event.kind === "evaluation"
+    ? { backgroundColor: tone.ink, color: "#FFFFFF" }
+    : { backgroundColor: tone.bg, color: tone.ink };
 }
 
-export function dotTone(e: CalendarEvent) {
-  if (e.kind === "class") return "bg-foreground-muted";
-  if (e.kind === "evaluation") return "bg-chart-3";
-  if (e.status === "late") return "bg-destructive";
-  if (e.status === "done") return "bg-affirmative";
-  return "bg-primary";
+export interface PlacedEvent {
+  event: CalendarEvent;
+  start: number;
+  end: number;
+  lane: number;
+  lanes: number;
+}
+
+/** Posiciona os eventos com horário do dia; os que se sobrepõem dividem a largura em raias. */
+export function layoutDayEvents(events: CalendarEvent[]): PlacedEvent[] {
+  const dayStart = FIRST_HOUR * 60;
+  const dayEnd = (LAST_HOUR + 1) * 60;
+  const placed = events
+    .filter((event) => event.time !== null)
+    .map((event) => {
+      const start = Math.min(dayEnd - MIN_BLOCK, Math.max(dayStart, timeToMinutes(event.time!)));
+      const real = event.endTime ? timeToMinutes(event.endTime) : start + DEFAULT_DURATION;
+      return { event, start, end: Math.min(dayEnd, Math.max(real, start + MIN_BLOCK)), lane: 0, lanes: 1 };
+    })
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+
+  let cluster: PlacedEvent[] = [];
+  let clusterEnd = -1;
+  const closeCluster = () => {
+    const lanes = Math.max(1, ...cluster.map((item) => item.lane + 1));
+    for (const item of cluster) item.lanes = lanes;
+    cluster = [];
+  };
+  for (const item of placed) {
+    if (item.start >= clusterEnd) {
+      closeCluster();
+      clusterEnd = item.end;
+    }
+    const busy = new Set(cluster.filter((other) => other.end > item.start).map((other) => other.lane));
+    while (busy.has(item.lane)) item.lane += 1;
+    cluster.push(item);
+    clusterEnd = Math.max(clusterEnd, item.end);
+  }
+  closeCluster();
+  return placed;
 }

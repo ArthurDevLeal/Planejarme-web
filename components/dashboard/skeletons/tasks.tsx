@@ -58,7 +58,7 @@ export function ListSectionSkeleton({
       </div>
       <div className="grid grid-cols-1 gap-5 @4xl/card:grid-cols-2">
         {tasks.map((task) => (
-          <Card key={task.id} className="bg-primary text-primary-foreground">
+          <Card key={task.id} flat className="py-4 sm:py-4 xl:px-5">
             <ListTaskSkeleton task={task} />
           </Card>
         ))}
@@ -112,7 +112,7 @@ export function BoardColumnSkeleton({ column }: { column: BoardColumn }) {
       </div>
       <div className="flex flex-col gap-5">
         {column.tasks.map((task) => (
-          <Card key={task.id} className="bg-primary text-primary-foreground">
+          <Card key={task.id} flat className="py-4 sm:py-4 xl:px-5">
             <BoardTaskSkeleton task={task} />
           </Card>
         ))}

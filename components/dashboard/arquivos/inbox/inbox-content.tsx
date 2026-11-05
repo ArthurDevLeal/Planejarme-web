@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { Dashboard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
-import { IconCheck, IconRefresh } from "@tabler/icons-react";
+import { IconRefresh } from "@tabler/icons-react";
 import { useArquivosContext } from "../visao-geral/context";
 import { formatInboxDescription } from "@/lib/inbox-helpers";
 import { invalidateResource } from "@/api/invalidate";
@@ -16,22 +16,23 @@ export function InboxContent() {
   const {
     inboxMaterials,
     disciplines,
+    folders,
     classifyInboxItem,
     discardInboxItem,
     deleteMaterial,
+    openPreview,
     isLoading,
-    refetch,
-  } = useArquivosContext();
+    refetch } = useArquivosContext();
 
   const { mutate } = useSWRConfig();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [materialToDelete, setMaterialToDelete] = useState<Material | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const disciplineOptions = disciplines.map((d) => ({
-    value: d.id,
-    label: d.name,
-  }));
+  const disciplineOptions = [
+    ...disciplines.map((d) => ({ value: d.id, label: d.name })),
+    ...folders.map((folder) => ({ value: `folder:${folder.id}`, label: `Pasta: ${folder.name}` })),
+  ];
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -40,14 +41,12 @@ export function InboxContent() {
       await refetch();
       toast.add({
         title: "Lista sincronizada!",
-        description: "A caixa de entrada foi atualizada com sucesso.",
-      });
+        description: "A caixa de entrada foi atualizada com sucesso." });
     } catch {
       toast.add({
         title: "Erro ao atualizar",
         description: "Não foi possível atualizar a caixa de entrada.",
-        type: "error",
-      });
+        type: "error" });
     } finally {
       setIsRefreshing(false);
     }
@@ -75,6 +74,7 @@ export function InboxContent() {
         Actions={
           <Button
             size="lg"
+            variant="secondary"
             className="h-12"
             onClick={handleRefresh}
             disabled={isRefreshing}
@@ -98,14 +98,11 @@ export function InboxContent() {
         </div>
       ) : inboxMaterials.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl border border-dashed border-border/80 bg-muted/20">
-          <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary mb-3">
-            <IconCheck className="size-7" />
-          </div>
           <h3 className="text-base font-semibold text-foreground">
-            Tudo limpo por aqui!
+            Nenhum arquivo para classificar
           </h3>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Nenhum arquivo pendente de classificação.
+            Arquivos e links enviados ficam aqui até você escolher a disciplina.
           </p>
         </div>
       ) : (
@@ -114,6 +111,7 @@ export function InboxContent() {
             <Dashboard.Arquivos.Inbox.Card
               key={item.id}
               title={item.title}
+              onPreview={() => openPreview(item, inboxMaterials)}
               description={formatInboxDescription(item)}
               disciplines={disciplineOptions}
               onClassify={(values) =>

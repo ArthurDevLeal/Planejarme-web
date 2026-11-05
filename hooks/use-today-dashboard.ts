@@ -109,20 +109,15 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
     { revalidateOnFocus: false },
   );
 
-  const inboxFiles: InboxFile[] = useMemo(() => {
-    const unassignedMaterials = getPendingInboxMaterials(rawMaterials ?? []).map((m) => ({
-      id: m.id,
-      name: m.title || "Arquivo sem título",
-    }));
-
-    const combined = [...unassignedMaterials, ...view.inboxFiles];
-    const seen = new Set<string>();
-    return combined.filter((item) => {
-      if (seen.has(item.id)) return false;
-      seen.add(item.id);
-      return true;
-    });
-  }, [rawMaterials, view.inboxFiles]);
+  // Mesma fonte da Central de arquivos e da página da caixa de entrada (para onde o card leva).
+  const inboxFiles: InboxFile[] = useMemo(
+    () =>
+      getPendingInboxMaterials(rawMaterials ?? []).map((m) => ({
+        id: m.id,
+        name: m.title || "Arquivo sem título",
+      })),
+    [rawMaterials],
+  );
 
   useEffect(() => {
     if (error?.status === 401) router.replace("/auth/session-expired");
@@ -284,28 +279,19 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
     userName: base.user.name || undefined,
     message: base.user.id ? view.message : (cardError ?? ""),
     classes: view.classes.map((item) => ({ ...item, isPending: isPending(item.id) })),
+    nextClass: view.nextClass,
+    overdue: view.overdue.map((item) => ({ ...item, isPending: isPending(item.id) })),
     subjects: view.subjects,
     groups: view.groups.map((group) => ({
       ...group,
       items: group.items.map((item) => ({ ...item, isPending: isPending(item.id) })),
     })),
-    scheduleState: {
-      error: cardError,
-      isLoading: loading,
-      isEmpty: !loading && !view.classes.length,
-      emptyMessage: "Você não tem aulas hoje.",
-    },
+    todayState: { error: cardError, isLoading: loading },
     subjectState: {
       error: cardError,
       isLoading: loading,
       isEmpty: !loading && !view.subjects.length,
       emptyMessage: "Você ainda não cadastrou disciplinas.",
-    },
-    assignmentState: {
-      error: cardError,
-      isLoading: loading,
-      isEmpty: !loading && !view.groups.length,
-      emptyMessage: "Nenhuma entrega ou avaliação para os próximos três dias.",
     },
     inboxFiles,
     inboxState: {

@@ -10,7 +10,7 @@ import {
   type InboxClassifyFormValues,
 } from "@/schemas/dashboard/inbox-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
-import { IconDeviceFloppy, IconTrashFilled } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconTrash } from "@tabler/icons-react";
 
 const modules = [
   { value: "material", label: "Material" },
@@ -79,7 +79,7 @@ export function InboxClassifyForm({
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1">
             <FieldLabel htmlFor={disciplineId} className="text-sm font-medium">
-              1. Vincular à disciplina
+              1. Guardar em
             </FieldLabel>
             <Select
               value={field.input ?? null}
@@ -91,7 +91,7 @@ export function InboxClassifyForm({
                 className="w-full"
                 disabled={isBusy}
               >
-                <SelectValue placeholder="Selecionar matéria..." />
+                <SelectValue placeholder="Selecionar disciplina ou pasta..." />
               </SelectTrigger>
               <SelectContent>
                 {disciplines.map((discipline) => (
@@ -142,7 +142,7 @@ export function InboxClassifyForm({
           className="h-10"
           disabled={isBusy}
         >
-          <IconTrashFilled className="h-4 w-4" />
+          <IconTrash className="h-4 w-4" />
           {isDiscarding ? "Descartando..." : "Descartar"}
         </Button>
       </div>

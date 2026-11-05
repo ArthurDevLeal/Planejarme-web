@@ -12,7 +12,7 @@ function CardHeader({ className, ...props }: ComponentProps<"div">) {
 }
 
 function CardTitle({ className, ...props }: ComponentProps<"h2">) {
-  return <h2 className={cn("text-lg font-semibold", className)} {...props} />;
+  return <h2 className={cn("text-lg font-bold", className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: ComponentProps<"p">) {
@@ -28,7 +28,7 @@ function CardContent({ className, ...props }: ComponentProps<"div">) {
 function CardFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("text-center text-xs text-muted-foreground", className)}
+      className={cn("text-center text-[13px] font-semibold text-primary [&_a]:underline-offset-4 [&_a:hover]:underline", className)}
       {...props}
     />
   );

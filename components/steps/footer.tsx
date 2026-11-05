@@ -1,10 +1,9 @@
-import { IconArrowLeft, IconArrowRight, IconPlayerSkipForward } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 
 interface FooterProps {
-  actionLabel?: string;
   showSkip?: boolean;
   action?: ReactNode;
   actionType?: "button" | "submit";
@@ -14,7 +13,6 @@ interface FooterProps {
 }
 
 export default function Footer({
-  actionLabel = "Avançar etapa",
   showSkip = true,
   action,
   actionType = "button",
@@ -39,29 +37,17 @@ export default function Footer({
 
   function handleAction() {
     if (onAction) return onAction();
-    if (Number.isInteger(currentStep) && currentStep < 3) return router.push(`/steps/${currentStep + 1}`);
-    router.push("/");
+    router.push(`/steps/${currentStep + 1}`);
   }
 
   return (
-    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <Button
-        type="button"
-        variant="outline"
-        onClick={handleBack}
-        className="min-h-11 h-auto flex-1 gap-2 py-2 text-muted-foreground"
-      >
-        <IconArrowLeft className="size-3.5" />
+    <div className="mt-auto flex flex-col gap-2 pt-6 sm:flex-row sm:items-center">
+      <Button type="button" variant="ghost" onClick={handleBack} className="px-4 text-muted-foreground">
+        <IconArrowLeft className="size-4" />
         Voltar
       </Button>
       {showSkip && (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleSkip}
-          className="min-h-11 h-auto flex-1 gap-2 py-2 text-muted-foreground"
-        >
-          <IconPlayerSkipForward className="size-3.5" />
+        <Button type="button" variant="ghost" onClick={handleSkip} className="px-4 text-muted-foreground">
           Pular configuração
         </Button>
       )}
@@ -69,10 +55,10 @@ export default function Footer({
         <Button
           type={actionType}
           onClick={actionType === "button" ? handleAction : undefined}
-          className="min-h-11 h-auto flex-1 gap-2 py-2"
+          className="px-6 sm:ml-auto"
         >
-          {actionLabel}
-          <IconArrowRight className="size-3.5" />
+          Avançar etapa
+          <IconArrowRight className="size-4 transition-transform group-hover/button:translate-x-0.5" />
         </Button>
       )}
     </div>

@@ -1,19 +1,39 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { IconFileText, IconSchool } from "@tabler/icons-react";
+import { IconChecklist, IconFileText, IconSchool } from "@tabler/icons-react";
 import { useState } from "react";
 import type { CalendarEvent } from "./types";
-import { eventTone } from "./utils";
+import { eventColors } from "./utils";
 
 export const DRAG_MIME = "application/x-calendar-event";
+
+export function KindIcon({ event, className }: { event: CalendarEvent; className?: string }) {
+  const Icon = event.kind === "class" ? IconSchool : event.kind === "evaluation" ? IconFileText : IconChecklist;
+  return <Icon className={className} aria-hidden />;
+}
+
+export function TaskCheckbox({ event, onToggle }: { event: CalendarEvent; onToggle: (id: string) => void }) {
+  return (
+    <label data-slot="calendar-checkbox" className="relative z-10 flex shrink-0 items-center justify-center">
+      <input
+        type="checkbox"
+        checked={event.status === "done"}
+        onChange={() => onToggle(event.id)}
+        onClick={(e) => e.stopPropagation()}
+        aria-label={`Marcar "${event.title}" como concluída`}
+        className="size-3.5 shrink-0 accent-primary"
+      />
+    </label>
+  );
+}
 
 interface EventPillProps {
   event: CalendarEvent;
   selected?: boolean;
-  /** `full` quebra o texto em vez de truncar (usado na lista/agenda). */
+  /** `full` vira uma linha com mais respiro (lista e agenda do dia). */
   full?: boolean;
-  /** Habilita arrastar para mudar data/hora. Aulas são fixas e nunca arrastam. */
+  /** Habilita arrastar para mudar a data. Aulas são fixas e nunca arrastam. */
   draggable?: boolean;
   onSelect: (id: string) => void;
   onToggleTask: (id: string) => void;
@@ -22,6 +42,7 @@ interface EventPillProps {
 export function EventPill({ event, selected, full, draggable = false, onSelect, onToggleTask }: EventPillProps) {
   const [dragging, setDragging] = useState(false);
   const canDrag = draggable && event.kind !== "class";
+  const label = event.time ?? "Sem horário";
 
   return (
     <div
@@ -32,29 +53,19 @@ export function EventPill({ event, selected, full, draggable = false, onSelect, 
         setDragging(true);
       }}
       onDragEnd={() => setDragging(false)}
+      style={eventColors(event)}
       className={cn(
-        "flex min-w-0 items-center gap-1.5 rounded-md border px-1.5 py-1 text-xs leading-tight",
-        eventTone(event),
+        "flex min-w-0 items-center gap-1.5 leading-tight transition-[filter] hover:brightness-[0.97]",
+        full ? "rounded-[14px] px-3 py-2.5 text-sm" : "rounded-lg px-1.5 py-1 text-xs",
         canDrag && "cursor-grab active:cursor-grabbing",
         dragging && "opacity-40",
-        selected && "ring-2 ring-ring"
+        selected && "ring-2 ring-ring ring-offset-1",
       )}
     >
       {event.kind === "task" ? (
-        <label data-slot="calendar-checkbox" className="flex shrink-0 items-center justify-center">
-          <input
-            type="checkbox"
-            checked={event.status === "done"}
-            onChange={() => onToggleTask(event.id)}
-            onClick={(e) => e.stopPropagation()}
-            aria-label={`Marcar "${event.title}" como concluída`}
-            className="size-3.5 shrink-0 accent-primary"
-          />
-        </label>
-      ) : event.kind === "class" ? (
-        <IconSchool className="size-3.5 shrink-0" aria-hidden />
+        <TaskCheckbox event={event} onToggle={onToggleTask} />
       ) : (
-        <IconFileText className="size-3.5 shrink-0" aria-hidden />
+        <KindIcon event={event} className="size-3.5 shrink-0" />
       )}
 
       <button
@@ -64,9 +75,15 @@ export function EventPill({ event, selected, full, draggable = false, onSelect, 
           e.stopPropagation();
           onSelect(event.id);
         }}
-        className={cn("min-w-0 flex-1 text-left font-medium focus-visible:outline-2 focus-visible:outline-ring", !full && "truncate")}
+        className={cn(
+          "min-w-0 flex-1 text-left font-medium focus-visible:outline-2 focus-visible:outline-ring",
+          !full && "truncate",
+          event.status === "done" && "line-through opacity-70",
+        )}
       >
-        <span className="tabular-nums">{event.time ?? "Sem definição"}</span> {event.title}
+        {full && <span className="tabular-nums opacity-85">{label} </span>}
+        {event.title}
+        {event.status === "late" && <span className="font-semibold"> · Atrasada</span>}
       </button>
     </div>
   );

@@ -6,10 +6,8 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { IconCalendarStats } from "@tabler/icons-react";
 import type { SemesterItem } from "@/schemas/dashboard/semester-schema";
 
 interface SwitchSemesterDialogProps {
@@ -28,8 +26,7 @@ export function SwitchSemesterDialog({
   open,
   onOpenChange,
   onConfirm,
-  isSwitching = false,
-}: SwitchSemesterDialogProps) {
+  isSwitching = false }: SwitchSemesterDialogProps) {
   if (!semester) return null;
 
   async function handleConfirm() {
@@ -42,9 +39,6 @@ export function SwitchSemesterDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader className="gap-2">
-          <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <IconCalendarStats className="size-5" />
-          </div>
           <DialogTitle className="text-lg font-semibold">Trocar de semestre</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
             Você vai passar a exibir{" "}

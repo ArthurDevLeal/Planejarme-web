@@ -27,7 +27,8 @@ export function ListTaskCard({
 
   return (
     <Dashboard.Card
-      className="bg-primary text-primary-foreground"
+      flat
+      className="py-4 sm:py-4 xl:px-5"
       {...state}
       requestKey="tasks-list"
       skeleton={<ListTaskSkeleton task={task} />}
@@ -41,12 +42,12 @@ export function ListTaskCard({
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p
-              className={`text-sm font-medium ${isCompleted ? "text-primary-foreground/80 line-through" : ""}`}
+              className={`text-sm font-semibold ${isCompleted ? "text-muted-foreground line-through" : ""}`}
             >
               {task.title}
             </p>
             {task.attachmentCount ? (
-              <p className="text-xs text-primary-foreground/80">
+              <p className="text-xs text-muted-foreground">
                 {task.attachmentCount}{" "}
                 {task.attachmentCount === 1 ? "anexo" : "anexos"}
               </p>
@@ -54,25 +55,27 @@ export function ListTaskCard({
           </div>
 
           <div className="flex min-w-0 basis-full flex-wrap items-center gap-2 @2xl/card:basis-auto">
-            <span className="mr-1 text-xs text-primary-foreground/80">
+            <span className="mr-1 text-xs font-medium text-muted-foreground">
               {task.discipline}
             </span>
-            <Badge variant={"outline"}>{task.priority}</Badge>
-            <Badge variant={"outline"}>{task.dueDate}</Badge>
+            <Badge variant={"outline"} className={task.priority === "Urgente" ? "bg-destructive/12 text-[#C62F35]" : task.priority === "Alta" ? "bg-[#F08A00]/14 text-[#9A5300]" : undefined}>{task.priority}</Badge>
+            <Badge variant={"outline"} className={task.state === "overdue" ? "bg-destructive/12 text-[#C62F35]" : undefined}>{task.dueDate}</Badge>
           </div>
         </div>
         <div className="flex shrink-0 items-center justify-end gap-1">
           <Button
-            variant={"secondary"}
+            variant={"ghost"}
             size="icon-sm"
+            className="text-muted-foreground"
             aria-label={`Editar ${task.title}`}
             onClick={() => task.raw && onEdit?.(task.raw)}
           >
             <IconEditFilled />
           </Button>
           <Button
-            variant={"secondary"}
+            variant={"ghost"}
             size="icon-sm"
+            className="text-muted-foreground hover:text-destructive"
             aria-label={`Excluir ${task.title}`}
             onClick={() => task.raw && onDelete?.(task.raw)}
           >

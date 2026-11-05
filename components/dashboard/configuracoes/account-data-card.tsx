@@ -9,15 +9,14 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useSignOut } from "@/hooks/use-auth";
 import { useDeleteUser, useExportUserData } from "@/hooks/use-user";
 import { academicDate } from "@/lib/academic-date";
 import { ApiException } from "@/types/api";
-import { IconAlertTriangle, IconDownload, IconTrash } from "@tabler/icons-react";
+import { IconDownload, IconTrash } from "@tabler/icons-react";
 import { SettingsField } from "./field";
 import { settingsPillClass } from "./config";
 
@@ -43,8 +42,7 @@ export function AccountDataCard() {
       toast.add({
         type: "error",
         title: "Não foi possível baixar seus dados",
-        description: err instanceof ApiException ? err.message : "Tente novamente em instantes.",
-      });
+        description: err instanceof ApiException ? err.message : "Tente novamente em instantes." });
     }
   }
 
@@ -89,9 +87,6 @@ export function AccountDataCard() {
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="max-w-md">
           <DialogHeader className="gap-2">
-            <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-              <IconAlertTriangle className="size-5" />
-            </div>
             <DialogTitle className="text-lg font-semibold">Excluir conta</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               Disciplinas, notas, faltas, tarefas e arquivos serão apagados de vez. Não dá para desfazer. Se quiser

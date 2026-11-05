@@ -13,14 +13,14 @@ export function TaskCard({ task, ...state }: TaskCardProps) {
   return (
     <Dashboard.Card
       role="article"
-      className="bg-primary text-primary-foreground"
+      flat
       {...state}
       requestKey="tasks-board"
       skeleton={<BoardTaskSkeleton task={task} />}
     >
       <Dashboard.Card.Header>
         <Dashboard.Card.Title>{task.title}</Dashboard.Card.Title>
-        <Dashboard.Card.Description className="text-primary-foreground/80">
+        <Dashboard.Card.Description className="text-muted-foreground">
           {task.description}
         </Dashboard.Card.Description>
       </Dashboard.Card.Header>
@@ -33,14 +33,14 @@ export function TaskCard({ task, ...state }: TaskCardProps) {
       </Dashboard.Card.Content>
       <Dashboard.Card.Footer>
         {task.attachments ? (
-          <div className="flex items-center text-xs text-primary-foreground/80">
+          <div className="flex items-center text-xs text-muted-foreground">
             <IconPaperclip className="size-3" aria-hidden="true" />
             {task.attachments} {task.attachments === 1 ? "anexo" : "anexos"}
           </div>
         ) : null}
         <div className="flex items-start justify-between gap-3 ">
           <Badge variant={"outline"}>{task.priority}</Badge>
-          <span className="text-xs font-medium text-primary-foreground/80">
+          <span className="text-xs font-medium text-muted-foreground">
             {task.discipline}
           </span>
         </div>

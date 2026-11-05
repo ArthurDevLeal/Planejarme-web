@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/toast";
 import type { Metadata } from "next";
-import { Figtree, Raleway } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -8,21 +8,22 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
-const jakarta = Raleway({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-});
+// Runs before paint so the sky matches the student's time of day without a flash.
+const skyClock = `(function(){var h=new Date().getHours();document.documentElement.dataset.sky=h>=5&&h<12?"manha":h>=18||h<5?"noite":"tarde"})()`;
 
 export const metadata: Metadata = {
   title: { default: "Planejar.me", template: "%s | Planejar.me" },
   description:
-    "Disciplinas, notas, faltas, prazos e materiais do semestre em um só lugar, com o que importa hoje em primeiro lugar.",
+    "Disciplinas, notas, faltas, prazos e materiais do semestre, com o que vence hoje primeiro.",
   applicationName: "Planejar.me",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${figtree.variable} ${jakarta.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${figtree.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: skyClock }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
       <Toaster />
     </html>

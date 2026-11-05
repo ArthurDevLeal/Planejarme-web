@@ -20,13 +20,13 @@ export function TodayContent(props: TodayDashboardInitialData) {
       } />
       <div className="grid min-w-0 grid-cols-1 gap-5 @5xl/dashboard:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-5">
-          <Dashboard.VisaoHoje.Schedule classes={screen.classes} {...screen.scheduleState}
-            renderCheckbox={(item) => <AttendanceCheckbox id={item.id} subject={item.subject} checked={Boolean(item.attended)} disabled={item.isPending} onSave={screen.toggleAttendance} />} />
-          <Dashboard.VisaoHoje.Subjects subjects={screen.subjects} {...screen.subjectState} />
+          <Dashboard.VisaoHoje.Schedule classes={screen.classes} nextClass={screen.nextClass} {...screen.todayState}
+            renderAttendance={(item) => <AttendanceCheckbox id={item.id} subject={item.subject} checked={Boolean(item.attended)} disabled={item.isPending} onSave={screen.toggleAttendance} />} />
+          <Dashboard.VisaoHoje.Tasks overdue={screen.overdue} groups={screen.groups} {...screen.todayState}
+            renderTask={(item) => <TaskCheckbox id={item.id} title={item.title} checked={Boolean(item.done)} disabled={item.isPending} onSave={screen.toggleTask} />} />
         </div>
         <div className="flex min-w-0 flex-col gap-5">
-          <Dashboard.VisaoHoje.Assignment groups={screen.groups} {...screen.assignmentState}
-            renderCheckbox={(item) => <TaskCheckbox id={item.id} title={item.title} checked={Boolean(item.done)} disabled={item.isPending} onSave={screen.toggleTask} />} />
+          <Dashboard.VisaoHoje.Subjects subjects={screen.subjects} {...screen.subjectState} />
           <Dashboard.VisaoHoje.Inbox files={screen.inboxFiles} {...screen.inboxState} />
         </div>
       </div>

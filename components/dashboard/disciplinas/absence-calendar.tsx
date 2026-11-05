@@ -24,7 +24,7 @@ export function DisciplineAbsenceCalendar({ discipline, open, onOpenChange, onRe
         const date = day.toISOString().slice(0, 10);
         if (day.getUTCDay() === schedule.dayOfWeek) {
           const attendance = schedule.attendances?.find((item) => item.date.slice(0, 10) === date);
-          result.push({ id: `${schedule.id}:${date}`, kind: "class", title: attendance?.attended ? "Presença registrada" : date > today ? "Aula programada" : "Registrar falta", subject: discipline.name, date, time: schedule.startTime ?? "00:00" });
+          result.push({ id: `${schedule.id}:${date}`, kind: "class", title: attendance?.attended ? "Presença registrada" : date > today ? "Aula programada" : "Registrar falta", subject: discipline.name, date, time: schedule.startTime ?? "00:00", tone: -1 });
         }
         day.setUTCDate(day.getUTCDate() + 1);
       }

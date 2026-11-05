@@ -1,7 +1,7 @@
 import type { ScopedMutator } from "swr";
 import { routes } from "@/api/routes";
 
-export type ApiResource = Exclude<keyof typeof routes, "auth">;
+export type ApiResource = Exclude<keyof typeof routes, "auth" | "publicShares">;
 const dependencies: Record<ApiResource, ApiResource[]> = {
   users: [
     "users",
@@ -14,6 +14,8 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
     "inboxItems",
     "notifications",
     "trash",
+    "folders",
+    "shares",
   ],
   semesters: ["semesters", "disciplines", "tasks"],
   disciplines: [
@@ -25,11 +27,13 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
   ],
   evaluations: ["evaluations", "disciplines"],
   schedules: ["schedules", "disciplines"],
-  materials: ["materials", "disciplines", "trash"],
+  materials: ["materials", "disciplines", "trash", "shares"],
   tasks: ["tasks", "trash"],
   inboxItems: ["inboxItems"],
   notifications: ["notifications"],
-  trash: ["trash", "tasks", "materials", "disciplines"],
+  trash: ["trash", "tasks", "materials", "disciplines", "folders"],
+  folders: ["folders", "materials", "trash", "shares"],
+  shares: ["shares"],
 };
 
 export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {

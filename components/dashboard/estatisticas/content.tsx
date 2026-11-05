@@ -1,5 +1,6 @@
 "use client";
 
+import { SmoothBox } from "@/components/ui/smooth-box";
 import type { AsyncCardProps } from "../card-state";
 import {
   IndicatorCards,
@@ -40,7 +41,9 @@ export function StatisticsContent(state: AsyncCardProps = {}) {
           <InsightsCard data={data} {...effectiveState} />
         </>
       ) : (
-        <p className="rounded-3xl bg-card p-6">Sem dados para análise.</p>
+        <SmoothBox radius={28} border={0} borderTop="transparent" borderBottom="transparent" fill="var(--card)" innerClassName="p-6">
+          <p>Sem dados para análise.</p>
+        </SmoothBox>
       )}
     </div>
   );

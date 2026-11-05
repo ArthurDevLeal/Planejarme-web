@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/ui/logo";
 import { setToken } from "@/lib/auth/token";
 import { IconLoader2 } from "@tabler/icons-react";
 import Link from "next/link";
@@ -48,11 +47,10 @@ export function Status() {
   }, [token, isNew, mutate, router]);
 
   return (
-    <div className="flex w-full flex-col items-center gap-5 text-center">
-      <Logo variant="compact" size="sm" />
+    <div className="flex w-full flex-col gap-5">
       {error ? (
         <div role="alert" className="flex w-full flex-col gap-4">
-          <h2 className="font-sans text-3xl font-medium tracking-tight text-foreground">Não foi possível entrar.</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground">Não foi possível entrar.</h2>
           <p className="text-sm text-muted-foreground">{error}</p>
           <Button nativeButton={false} render={<Link href="/auth/login" />} className="h-11">
             Voltar para o login

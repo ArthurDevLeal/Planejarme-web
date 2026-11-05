@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { toast } from "@/components/ui/toast";
+import { useSignIn } from "@/hooks/use-auth";
 import { useCreateUser } from "@/hooks/use-user";
 import { FormSchema } from "@/schemas/auth/register-form-schema";
 import { ApiException } from "@/types/api";
@@ -12,6 +14,8 @@ import { useRouter } from "next/navigation";
 
 export function FormComp() {
   const { createUser, isCreating } = useCreateUser();
+  const { signIn, isSigningIn } = useSignIn();
+  const isBusy = isCreating || isSigningIn;
   const router = useRouter();
 
   const form = useForm({ schema: FormSchema });
@@ -24,14 +28,6 @@ export function FormComp() {
         password: formData.password,
         phone: formData.number,
       });
-
-      toast.add({
-        type: "success",
-        title: "Conta criada com sucesso!",
-        description: "Sua conta foi criada com sucesso!",
-      });
-
-      router.push("/auth/login");
     } catch (err) {
       if (err instanceof ApiException) {
         toast.add({
@@ -46,6 +42,16 @@ export function FormComp() {
           description: "Tente novamente em instantes.",
         });
       }
+      return;
+    }
+
+    // A conta já existe aqui: se a entrada falhar, o login manual ainda resolve.
+    try {
+      await signIn({ email: formData.email, password: formData.password });
+      router.push("/steps/1");
+    } catch {
+      toast.add({ title: "Conta criada!", description: "Entre com seu e-mail e senha para continuar." });
+      router.push("/auth/login");
     }
   };
 
@@ -55,7 +61,7 @@ export function FormComp() {
         <FormischField of={form} path={["fullName"]}>
           {(field) => (
             <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
-              <FieldLabel htmlFor="fullName" className="text-xs font-semibold text-foreground">
+              <FieldLabel htmlFor="fullName" className="text-sm font-medium text-foreground">
                 Nome completo
               </FieldLabel>
               <Input
@@ -63,10 +69,9 @@ export function FormComp() {
                 id="fullName"
                 value={field.input ?? ""}
                 aria-invalid={field.errors !== null}
-                placeholder="Digite seu nome aqui..."
+                placeholder="Seu nome"
                 autoComplete="name"
-                disabled={isCreating}
-                className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1  font-medium"
+                disabled={isBusy}
               />
               {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
             </Field>
@@ -76,7 +81,7 @@ export function FormComp() {
         <FormischField of={form} path={["number"]}>
           {(field) => (
             <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
-              <FieldLabel htmlFor="number" className="text-xs font-semibold text-foreground">
+              <FieldLabel htmlFor="number" className="text-sm font-medium text-foreground">
                 Telefone
               </FieldLabel>
               <Input
@@ -84,10 +89,9 @@ export function FormComp() {
                 id="number"
                 value={field.input ?? ""}
                 aria-invalid={field.errors !== null}
-                placeholder="Digite seu telefone aqui..."
+                placeholder="(00) 00000-0000"
                 autoComplete="tel"
-                disabled={isCreating}
-                className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1 font-medium"
+                disabled={isBusy}
               />
               {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
             </Field>
@@ -98,7 +102,7 @@ export function FormComp() {
       <FormischField of={form} path={["email"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="email" className="text-xs font-semibold text-foreground">
+            <FieldLabel htmlFor="email" className="text-sm font-medium text-foreground">
               Email
             </FieldLabel>
             <Input
@@ -107,10 +111,9 @@ export function FormComp() {
               type="email"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite seu email aqui..."
+              placeholder="seu@email.com"
               autoComplete="email"
-              disabled={isCreating}
-              className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1  font-medium"
+              disabled={isBusy}
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
@@ -120,35 +123,26 @@ export function FormComp() {
       <FormischField of={form} path={["password"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="password" className="text-xs font-semibold text-foreground">
+            <FieldLabel htmlFor="password" className="text-sm font-medium text-foreground">
               Senha
             </FieldLabel>
-            <Input
+            <PasswordInput
               {...field.props}
               id="password"
-              type="password"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite sua senha aqui..."
+              placeholder="Sua senha"
               autoComplete="new-password"
-              disabled={isCreating}
-              className="h-11 rounded-2xl border-none px-3.5 text-xs placeholder:text-muted-foreground focus-visible:ring-1  font-medium"
+              disabled={isBusy}
             />
-
-            <div className="mt-1 flex h-1 w-full gap-1 overflow-hidden rounded-full">
-              <div className="flex-1 bg-input" />
-              <div className="flex-1 bg-input" />
-              <div className="flex-1 bg-input" />
-              <div className="flex-1 bg-input" />
-            </div>
 
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
         )}
       </FormischField>
 
-      <Button type="submit" className="h-11" disabled={isCreating}>
-        {isCreating ? (
+      <Button type="submit" disabled={isBusy}>
+        {isBusy ? (
           <>
             <IconLoader2 className="h-4 w-4 animate-spin" />
             <span>Criando conta...</span>

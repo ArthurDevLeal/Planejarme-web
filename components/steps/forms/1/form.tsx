@@ -2,43 +2,48 @@
 
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { toast } from "@/components/ui/toast";
+import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { InitialSetupFormSchema } from "@/schemas/steps/initial-setup-form-schema";
-import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
+import { Form, Field as FormischField, setInput, SubmitHandler, useForm } from "@formisch/react";
 import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
 import { Steps } from "../..";
+import { useWizard } from "../../wizard-context";
 
-const inputClassName =
-  "h-10 rounded-2xl border-none px-3 text-xs font-medium placeholder:text-muted-foreground focus-visible:ring-1";
+const averageOptions = [
+  { value: "simple", label: "Média simples" },
+  { value: "weighted", label: "Média ponderada" },
+];
 
 export function Step1Form() {
-  const form = useForm({ schema: InitialSetupFormSchema });
+  const { setup, setSetup } = useWizard();
+  const form = useForm({ schema: InitialSetupFormSchema, initialInput: setup });
   const router = useRouter();
 
   const handleSubmit: SubmitHandler<typeof InitialSetupFormSchema> = () => {
-    toast.add({
-      title: "Configuração salva!",
-      description: "Seus dados iniciais foram registrados.",
-    });
     router.push("/steps/2");
   };
 
+  // Os ids dos campos são as chaves de Setup; a prévia acompanha cada tecla.
+  function mirrorInput(event: FormEvent<HTMLFormElement>) {
+    const { id, value } = event.target as HTMLInputElement;
+    setSetup((current) => ({ ...current, [id]: value }));
+  }
+
   return (
-    <Form of={form} onSubmit={handleSubmit} className="flex w-full min-w-0 max-w-120 flex-1 flex-col gap-4">
+    <Form of={form} onSubmit={handleSubmit} onInput={mirrorInput} className="flex w-full min-w-0 flex-1 flex-col gap-4">
       <FormischField of={form} path={["course"]}>
         {(field) => (
-          <Field data-invalid={field.errors !== null} className="flex flex-col gap-1">
-            <FieldLabel htmlFor="course" className="text-xs font-semibold">
-              Curso <span className="text-muted-foreground">(Opcional)</span>
+          <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
+            <FieldLabel htmlFor="course" className="text-sm font-medium">
+              Curso <span className="font-normal text-muted-foreground">(Opcional)</span>
             </FieldLabel>
             <Input
               {...field.props}
               id="course"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite seu curso aqui..."
-              className={inputClassName}
+              placeholder="Ex: Engenharia de Software"
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
@@ -47,29 +52,28 @@ export function Step1Form() {
 
       <FormischField of={form} path={["institution"]}>
         {(field) => (
-          <Field data-invalid={field.errors !== null} className="flex flex-col gap-1">
-            <FieldLabel htmlFor="institution" className="text-xs font-semibold">
-              Instituição <span className="text-muted-foreground">(Opcional)</span>
+          <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
+            <FieldLabel htmlFor="institution" className="text-sm font-medium">
+              Instituição <span className="font-normal text-muted-foreground">(Opcional)</span>
             </FieldLabel>
             <Input
               {...field.props}
               id="institution"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite sua instituição aqui..."
-              className={inputClassName}
+              placeholder="Digite sua instituição"
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
         )}
       </FormischField>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
         <FormischField of={form} path={["average"]}>
           {(field) => (
-            <Field data-invalid={field.errors !== null} className="flex flex-col gap-1">
-              <FieldLabel htmlFor="average" className="text-xs font-semibold">
-                Média padrão <span className="text-muted-foreground">(Nota)</span>
+            <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
+              <FieldLabel htmlFor="average" className="text-sm font-medium">
+                Média padrão
               </FieldLabel>
               <Input
                 {...field.props}
@@ -78,7 +82,6 @@ export function Step1Form() {
                 aria-invalid={field.errors !== null}
                 placeholder="Ex: 7.5"
                 inputMode="decimal"
-                className={inputClassName}
               />
               {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
             </Field>
@@ -87,8 +90,8 @@ export function Step1Form() {
 
         <FormischField of={form} path={["absenceLimit"]}>
           {(field) => (
-            <Field data-invalid={field.errors !== null} className="flex flex-col gap-1">
-              <FieldLabel htmlFor="absenceLimit" className="text-xs font-semibold">
+            <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
+              <FieldLabel htmlFor="absenceLimit" className="text-sm font-medium">
                 Limite de faltas padrão
               </FieldLabel>
               <Input
@@ -97,7 +100,6 @@ export function Step1Form() {
                 value={field.input ?? ""}
                 aria-invalid={field.errors !== null}
                 placeholder="Ex: 25%"
-                className={inputClassName}
               />
               {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
             </Field>
@@ -107,27 +109,22 @@ export function Step1Form() {
 
       <FormischField of={form} path={["averageType"]}>
         {(field) => (
-          <Field data-invalid={field.errors !== null} className="gap-2">
-            <FieldLabel className="text-xs font-semibold">Tipo de média da sua instituição</FieldLabel>
-            <RadioGroup
-              value={field.input ?? ""}
-              onValueChange={field.onChange}
+          <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
+            <span id="average-type-label" className="text-sm font-medium">
+              Tipo de média da sua instituição
+            </span>
+            <SegmentedSwitch
+              aria-labelledby="average-type-label"
               aria-invalid={field.errors !== null}
-              className="gap-2"
-            >
-              <div className="flex items-center gap-2">
-                <RadioGroupItem value="simple" id="average-simple" />
-                <FieldLabel htmlFor="average-simple" className="text-xs font-semibold">
-                  Média Simples
-                </FieldLabel>
-              </div>
-              <div className="flex items-center gap-2">
-                <RadioGroupItem value="weighted" id="average-weighted" />
-                <FieldLabel htmlFor="average-weighted" className="text-xs font-semibold">
-                  Média ponderada
-                </FieldLabel>
-              </div>
-            </RadioGroup>
+              value={field.input ?? ""}
+              options={averageOptions}
+              onValueChange={(value) => {
+                const averageType = value as "simple" | "weighted";
+                setInput(form, { path: ["averageType"], input: averageType });
+                setSetup((current) => ({ ...current, averageType }));
+              }}
+              className="flex w-full"
+            />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
         )}

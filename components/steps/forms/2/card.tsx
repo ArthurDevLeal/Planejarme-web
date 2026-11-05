@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { SmoothBox } from "@/components/ui/smooth-box";
 import { cn } from "@/lib/utils";
 import { IconTrash } from "@tabler/icons-react";
 import type { Discipline } from "./types";
@@ -14,47 +15,48 @@ interface DisciplineCardProps {
 
 export function DisciplineCard({ discipline, onRemove, onToggleDay }: DisciplineCardProps) {
   return (
-    <article className="flex min-h-32 flex-col justify-between rounded-xl bg-card px-5 py-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-xl font-bold leading-tight [overflow-wrap:anywhere]">{discipline.name}</h2>
-          <p className="mt-2 text-xs text-muted-foreground">Carga horária: {discipline.hours}</p>
+    <SmoothBox radius={18} border={0} borderTop="transparent" borderBottom="transparent" fill="var(--muted)">
+      <article className="flex flex-col gap-3 p-3">
+        <div className="flex items-center justify-between gap-3 pl-1">
+          <div className="min-w-0">
+            <h3 className="truncate text-base font-bold">{discipline.name}</h3>
+            <p className="text-xs text-muted-foreground">{discipline.hours}</p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Remover ${discipline.name}`}
+            onClick={() => onRemove(discipline.id)}
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            <IconTrash className="size-4" />
+          </Button>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={`Remover ${discipline.name}`}
-          onClick={() => onRemove(discipline.id)}
-          className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
-        >
-          <IconTrash className="size-3.5" />
-        </Button>
-      </div>
 
-      <div className="mt-4 flex flex-wrap gap-1.5" aria-label={`Dias da semana de ${discipline.name}`}>
-        {weekDays.map((day, index) => {
-          const selected = discipline.days.includes(index);
+        <div className="grid grid-cols-7 gap-1" role="group" aria-label={`Dias da semana de ${discipline.name}`}>
+          {weekDays.map((day, index) => {
+            const selected = discipline.days.includes(index);
 
-          return (
-            <button
-              key={`${discipline.id}-${index}`}
-              type="button"
-              aria-label={`${day}, ${selected ? "selecionado" : "não selecionado"}`}
-              aria-pressed={selected}
-              onClick={() => onToggleDay(discipline.id, index)}
-              className={cn(
-                "flex size-11 items-center justify-center rounded-md text-sm font-bold transition-colors",
-                selected
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted-foreground/20 text-muted-foreground hover:bg-muted-foreground/30",
-              )}
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
-    </article>
+            return (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onToggleDay(discipline.id, index)}
+                className={cn(
+                  "h-11 rounded-xl text-xs font-semibold transition-[background-color,color,scale] active:scale-95",
+                  selected
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {day}
+              </button>
+            );
+          })}
+        </div>
+      </article>
+    </SmoothBox>
   );
 }

@@ -6,11 +6,10 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import type { Material } from "@/schemas/dashboard/material-schema";
-import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
+import { IconTrash } from "@tabler/icons-react";
 
 interface DeleteMaterialDialogProps {
   material: Material | null;
@@ -27,8 +26,7 @@ export function DeleteMaterialDialog({
   onOpenChange,
   onConfirm,
   isDeleting = false,
-  itemTypeLabel = "material",
-}: DeleteMaterialDialogProps) {
+  itemTypeLabel = "material" }: DeleteMaterialDialogProps) {
   if (!material) return null;
 
   async function handleConfirm() {
@@ -43,9 +41,6 @@ export function DeleteMaterialDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader className="gap-2">
-          <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <IconAlertTriangle className="size-5" />
-          </div>
           <DialogTitle className="text-lg font-semibold">
             Remover {label}
           </DialogTitle>

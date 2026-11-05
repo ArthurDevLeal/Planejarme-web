@@ -4,7 +4,7 @@ import { CalendarToolbar } from "./calendar-toolbar";
 import { CalendarioContent } from "./content";
 import { CalendarioRoot } from "./root";
 import { CalendarioActions } from "./actions";
-import { EventDetailsCard } from "./event-details-card";
+import { EventDetailsDialog } from "./event-details-card";
 import { EventPill } from "./event-pill";
 import { MonthGrid } from "./month-grid";
 import { WeekGrid } from "./week-grid";
@@ -21,5 +21,5 @@ export const Calendario = {
   WeekGrid,
   AgendaList,
   EventPill,
-  EventDetailsCard,
+  EventDetailsDialog,
 };

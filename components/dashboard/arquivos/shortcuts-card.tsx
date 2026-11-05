@@ -12,18 +12,17 @@ import type { Material } from "@/schemas/dashboard/material-schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { SmoothBox } from "@/components/ui/smooth-box";
 import { toast } from "@/components/ui/toast";
 import { NewRecord } from "@/components/dashboard/new-record";
 import {
   IconCheck,
   IconCopy,
   IconExternalLink,
-  IconLink,
   IconSearch,
   IconTrash,
   IconWorld,
-  IconX,
-} from "@tabler/icons-react";
+  IconX } from "@tabler/icons-react";
 
 export function ShortcutsCard(state: AsyncCardProps) {
   const {
@@ -34,8 +33,7 @@ export function ShortcutsCard(state: AsyncCardProps) {
     setSearchQuery,
     selectedDiscipline,
     setSelectedDiscipline,
-    isLoading,
-  } = useArquivosContext();
+    isLoading } = useArquivosContext();
 
   const [materialToDelete, setMaterialToDelete] = useState<Material | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -78,14 +76,12 @@ export function ShortcutsCard(state: AsyncCardProps) {
       setTimeout(() => setCopiedId(null), 2000);
       toast.add({
         title: "Link copiado!",
-        description: "O link foi copiado para sua área de transferência.",
-      });
+        description: "O link foi copiado para sua área de transferência." });
     } catch {
       toast.add({
         title: "Erro ao copiar",
         description: "Não foi possível copiar o link.",
-        type: "error",
-      });
+        type: "error" });
     }
   }
 
@@ -133,17 +129,14 @@ export function ShortcutsCard(state: AsyncCardProps) {
         </Dashboard.Card.Header>
 
         <Dashboard.Card.Content className="flex flex-col gap-6">
-          {/* Estado Vazio Amigável - Sem nenhum atalho salvo */}
+          {/* Sem nenhum atalho salvo */}
           {resourceLinks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-2xl border border-dashed border-border/80 bg-muted/20">
-              <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary mb-3">
-                <IconLink className="size-7" />
-              </div>
               <h3 className="text-base font-semibold text-foreground">
                 Nenhum atalho salvo ainda
               </h3>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                Guarde os links que você mais usa durante o semestre para acessá-los rapidamente em um só lugar.
+                Salve os links que você abre toda semana, como o portal da faculdade.
               </p>
               <div className="mt-5">
                 <NewRecord.SingleFormDialog
@@ -165,7 +158,7 @@ export function ShortcutsCard(state: AsyncCardProps) {
                   <Input
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar por título, domínio/URL ou matéria..."
+                    placeholder="Buscar atalhos"
                     className="h-10 pl-9 pr-9 text-xs rounded-full"
                     aria-label="Buscar atalhos"
                   />
@@ -200,11 +193,8 @@ export function ShortcutsCard(state: AsyncCardProps) {
               </div>
 
               {filteredShortcuts.length === 0 ? (
-                /* Estado Vazio Amigável - Busca sem resultados */
+                /* Busca sem resultados */
                 <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-2xl border border-dashed border-border/80 bg-muted/20">
-                  <div className="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground mb-3">
-                    <IconSearch className="size-7" />
-                  </div>
                   <h3 className="text-base font-semibold text-foreground">
                     Nenhum atalho encontrado
                   </h3>
@@ -233,9 +223,19 @@ export function ShortcutsCard(state: AsyncCardProps) {
                     const subjectName = discipline?.name ?? "Geral";
 
                     return (
+                      // clip-path cuts box-shadow, so the shadow lives on this wrapper as a drop-shadow.
                       <div
                         key={shortcut.id}
-                        className="group relative flex flex-col justify-between gap-4 rounded-3xl border border-border/70 bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                        className="group drop-shadow-xs transition-[filter] hover:drop-shadow-sm [--shortcut-border:color-mix(in_oklch,var(--border)_70%,transparent)] hover:[--shortcut-border:color-mix(in_oklch,var(--primary)_40%,transparent)]"
+                      >
+                      <SmoothBox
+                        radius={28}
+                        border={1}
+                        borderTop="var(--shortcut-border)"
+                        borderBottom="var(--shortcut-border)"
+                        fill="var(--card)"
+                        className="h-full"
+                        innerClassName="relative flex flex-col justify-between gap-4 p-5"
                       >
                         {/* Linha superior: Tag da matéria e botão de exclusão */}
                         <div className="flex items-center justify-between gap-2">
@@ -290,6 +290,7 @@ export function ShortcutsCard(state: AsyncCardProps) {
                         {/* Linha inferior de ações: Abrir link e Copiar link */}
                         <div className="flex items-center gap-2 pt-2 border-t border-border/50">
                           <Button
+                            nativeButton={false}
                             render={
                               <a
                                 href={getDestinationUrl(shortcut.url)}
@@ -298,6 +299,7 @@ export function ShortcutsCard(state: AsyncCardProps) {
                               />
                             }
                             size="sm"
+                            variant="outline"
                             className="flex-1 h-9 rounded-full text-xs font-medium cursor-pointer"
                           >
                             Abrir link
@@ -320,6 +322,7 @@ export function ShortcutsCard(state: AsyncCardProps) {
                             )}
                           </Button>
                         </div>
+                      </SmoothBox>
                       </div>
                     );
                   })}

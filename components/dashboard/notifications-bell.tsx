@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { useMarkAllNotificationsAsRead, useNotifications } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
-import { IconBellRingingFilled, IconCalendarDue, IconChecklist } from "@tabler/icons-react";
+import { IconBell, IconCalendarDue, IconChecklist } from "@tabler/icons-react";
 import { useSWRConfig } from "swr";
 
 const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
@@ -38,20 +38,14 @@ export function NotificationsBell() {
         render={
           <Button
             size="icon-lg"
-            className="relative size-12"
+            variant="ghost"
+            className="relative size-11 text-muted-foreground md:size-10"
             aria-label={unread > 0 ? `Notificações, ${unread} não lidas` : "Notificações"}
           />
         }
       >
-        <IconBellRingingFilled />
-        {unread > 0 && (
-          <span
-            aria-hidden
-            className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold leading-5 text-white tabular-nums"
-          >
-            {unread > 9 ? "9+" : unread}
-          </span>
-        )}
+        <IconBell className="size-5" stroke={1.6} />
+        {unread > 0 && <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-primary" />}
       </PopoverTrigger>
 
       <PopoverContent>

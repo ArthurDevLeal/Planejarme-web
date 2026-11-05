@@ -50,10 +50,10 @@ export function UploadCard() {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "flex min-w-0 w-full flex-col items-center justify-center rounded-3xl border border-dashed p-6 text-center cursor-pointer transition-colors",
+        "flex min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-[28px] border-[1.5px] border-dashed p-5 text-center cursor-pointer transition-colors",
         isDragging
-          ? "border-primary bg-primary/30"
-          : "border-primary bg-primary/20 hover:bg-primary/25",
+          ? "border-primary bg-accent"
+          : "border-foreground/15 hover:border-primary/50 hover:bg-card",
         isUploading && "opacity-80 cursor-wait",
       )}
       role="button"
@@ -79,18 +79,18 @@ export function UploadCard() {
         <div className="flex flex-col items-center gap-2">
           <IconLoader2 className="h-6 w-6 animate-spin text-primary" />
           <p className="text-sm font-medium text-foreground">
-            Enviando arquivo para o Supabase...
+            Enviando arquivo...
           </p>
-          <p className="text-xs text-muted-foreground/70">Aguarde a confirmação</p>
+          <p className="text-xs text-muted-foreground">Aguarde a confirmação</p>
         </div>
       ) : (
         <>
-          <IconCloudUpload className="text-muted-foreground size-6 mb-1" />
-          <p className="text-sm text-muted-foreground">
-            Arraste e solte seus PDFs aqui ou clique para selecionar
+          <IconCloudUpload className="text-muted-foreground size-6 mb-1" stroke={1.6} aria-hidden />
+          <p className="text-sm font-semibold text-foreground">
+            Arraste arquivos ou clique para enviar
           </p>
-          <p className="text-xs text-muted-foreground/70">
-            Tamanho máximo de 10 MB por arquivo (.pdf, .docx, .png, .jpg)
+          <p className="text-xs text-muted-foreground">
+            PDF, Word, Excel, PowerPoint, imagem ou TXT, até 10 MB
           </p>
         </>
       )}

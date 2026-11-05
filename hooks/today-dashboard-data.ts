@@ -1,4 +1,4 @@
-import type { AssignmentGroup } from "@/components/dashboard/visao-hoje/assignments-card";
+import type { Assignment, AssignmentGroup } from "@/components/dashboard/visao-hoje/today-card";
 import { academicDate, shiftDate, weekday } from "@/lib/academic-date";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { Discipline } from "@/schemas/dashboard/discipline-schema";
@@ -14,7 +14,37 @@ export function disciplineAverage(discipline: Discipline): number | null {
   return weight > 0 ? graded.reduce((total, item) => total + item.score! * item.weight, 0) / weight : null;
 }
 
+const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+// Primeira aula depois de hoje, em até uma semana: "Ter 19:00 · Algoritmos · Sala X".
+export function nextClass(data: Dashboard, today: string): string | null {
+  for (let offset = 1; offset <= 7; offset++) {
+    const day = shiftDate(today, offset);
+    const next = data.disciplines
+      .flatMap((discipline) =>
+        (discipline.schedules ?? [])
+          .filter((schedule) => schedule.dayOfWeek === weekday(day))
+          .map((schedule) => ({ schedule, discipline })),
+      )
+      .sort((a, b) => (a.schedule.startTime ?? "99").localeCompare(b.schedule.startTime ?? "99"))[0];
+    if (next)
+      return [
+        [offset === 1 ? "Amanhã" : WEEKDAYS[weekday(day)], next.schedule.startTime].filter(Boolean).join(" "),
+        next.discipline.name,
+        next.discipline.classroom && `Sala ${next.discipline.classroom}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+  }
+  return null;
+}
+
 export function todayView(data: Dashboard, today: string) {
+  const disciplineName = (task: Dashboard["tasks"][number]) =>
+    task.discipline?.name ??
+    data.disciplines.find((item) => item.id === task.disciplineId)?.name ??
+    "Sem disciplina";
   const classes = data.disciplines
     .flatMap((discipline) =>
       (discipline.schedules ?? [])
@@ -44,16 +74,32 @@ export function todayView(data: Dashboard, today: string) {
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   const weekStart = shiftDate(today, -weekday(today));
   const weekEnd = shiftDate(weekStart, 7);
-  const isThisWeek = (value: string) => {
+  // De hoje até sábado: o que já venceu entra em "atrasadas", não aqui.
+  const isRestOfWeek = (value: string) => {
     const date = academicDate(new Date(value));
-    return date >= weekStart && date < weekEnd;
+    return date >= today && date < weekEnd;
   };
   const evaluations = data.disciplines.flatMap((discipline) =>
     (discipline.evaluations ?? []).map((item) => ({ ...item, disciplineName: discipline.name })),
   );
   const deliveries =
-    data.tasks.filter((task) => task.status !== "COMPLETED" && isThisWeek(task.dueDate)).length +
-    evaluations.filter((item) => item.score === null && isThisWeek(item.date)).length;
+    data.tasks.filter((task) => task.status !== "COMPLETED" && isRestOfWeek(task.dueDate)).length +
+    evaluations.filter((item) => item.score === null && isRestOfWeek(item.date)).length;
+  const overdue: Assignment[] = data.tasks
+    .filter((task) => task.status !== "COMPLETED" && academicDate(new Date(task.dueDate)) < today)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .map((task) => ({
+      id: task.id,
+      kind: "task",
+      title: task.title,
+      done: false,
+      detail: `${disciplineName(task)} · Venceu em ${academicDate(new Date(task.dueDate)).slice(5).split("-").reverse().join("/")}`,
+    }));
+  const summary = [
+    overdue.length && plural(overdue.length, "tarefa atrasada", "tarefas atrasadas"),
+    deliveries && `${plural(deliveries, "entrega ou avaliação", "entregas e avaliações")} nesta semana`,
+    classes.length && `${plural(classes.length, "aula", "aulas")} hoje`,
+  ].filter((part): part is string => Boolean(part));
   const groups: AssignmentGroup[] = Array.from({ length: 3 }, (_, index) => {
     const date = shiftDate(today, index);
     const tasks = data.tasks
@@ -64,10 +110,7 @@ export function todayView(data: Dashboard, today: string) {
         title: task.title,
         done: task.status === "COMPLETED",
         due: task.dueDate,
-        detail:
-          task.discipline?.name ??
-          data.disciplines.find((item) => item.id === task.disciplineId)?.name ??
-          "Sem disciplina",
+        detail: disciplineName(task),
       }));
     const assessments = evaluations
       .filter((item) => academicDate(new Date(item.date)) === date)
@@ -88,16 +131,16 @@ export function todayView(data: Dashboard, today: string) {
       items: items.slice(0, 4),
     };
   }).filter((group) => group.total > 0);
-  const inboxFiles = (data.inboxItems ?? []).map((item) => ({
-    id: item.id,
-    name: item.title || item.content || "Item da caixa de entrada",
-  }));
   return {
     classes,
+    nextClass: classes.length ? null : nextClass(data, today),
+    overdue,
     subjects,
     groups,
-    inboxFiles,
-    message: `Você tem ${deliveries} ${deliveries === 1 ? "entrega ou avaliação pendente" : "entregas e avaliações pendentes"} para esta semana e ${classes.length} ${classes.length === 1 ? "aula" : "aulas"} hoje.`,
+    // Só cita o que existe; zeros já aparecem no card "Hoje".
+    message: summary.length
+      ? `Você tem ${new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(summary)}.`
+      : "Tudo em dia por aqui.",
   };
 }
 

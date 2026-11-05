@@ -1,0 +1,635 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-01T23:52:53.936Z",
+  "title": "Design System: Planejar.me",
+  "extensions": {
+    "colorMeta": {
+      "brand-blue": {
+        "role": "primary",
+        "displayName": "Clear Sky Blue",
+        "canonical": "oklch(58.1% 0.229 263.9)",
+        "tonalRamp": [
+          "oklch(15% 0.117 263.9)",
+          "oklch(26.4% 0.178 263.9)",
+          "oklch(37.9% 0.215 263.9)",
+          "oklch(49.3% 0.229 263.9)",
+          "oklch(60.7% 0.218 263.9)",
+          "oklch(72.1% 0.184 263.9)",
+          "oklch(83.6% 0.126 263.9)",
+          "oklch(95% 0.043 263.9)"
+        ]
+      },
+      "brand-blue-press": {
+        "role": "primary",
+        "displayName": "Pressed Blue",
+        "canonical": "oklch(53.7% 0.23 264.1)",
+        "tonalRamp": [
+          "oklch(15% 0.117 264.1)",
+          "oklch(26.4% 0.179 264.1)",
+          "oklch(37.9% 0.216 264.1)",
+          "oklch(49.3% 0.23 264.1)",
+          "oklch(60.7% 0.219 264.1)",
+          "oklch(72.1% 0.185 264.1)",
+          "oklch(83.6% 0.126 264.1)",
+          "oklch(95% 0.044 264.1)"
+        ]
+      },
+      "brand-tint": {
+        "role": "primary",
+        "displayName": "Morning Tint",
+        "canonical": "oklch(94.2% 0.027 265.5)",
+        "tonalRamp": [
+          "oklch(15% 0.014 265.5)",
+          "oklch(26.4% 0.021 265.5)",
+          "oklch(37.9% 0.026 265.5)",
+          "oklch(49.3% 0.027 265.5)",
+          "oklch(60.7% 0.026 265.5)",
+          "oklch(72.1% 0.022 265.5)",
+          "oklch(83.6% 0.015 265.5)",
+          "oklch(95% 0.005 265.5)"
+        ]
+      },
+      "brand-tint-ink": {
+        "role": "primary",
+        "displayName": "Deep Brand Ink",
+        "canonical": "oklch(41.5% 0.173 265.2)",
+        "tonalRamp": [
+          "oklch(15% 0.088 265.2)",
+          "oklch(26.4% 0.135 265.2)",
+          "oklch(37.9% 0.163 265.2)",
+          "oklch(49.3% 0.173 265.2)",
+          "oklch(60.7% 0.165 265.2)",
+          "oklch(72.1% 0.139 265.2)",
+          "oklch(83.6% 0.095 265.2)",
+          "oklch(95% 0.033 265.2)"
+        ]
+      },
+      "navy-ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "oklch(20.4% 0.056 266.3)",
+        "tonalRamp": [
+          "oklch(15% 0.028 266.3)",
+          "oklch(26.4% 0.043 266.3)",
+          "oklch(37.9% 0.052 266.3)",
+          "oklch(49.3% 0.056 266.3)",
+          "oklch(60.7% 0.053 266.3)",
+          "oklch(72.1% 0.045 266.3)",
+          "oklch(83.6% 0.031 266.3)",
+          "oklch(95% 0.011 266.3)"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "oklch(49.4% 0.047 268)",
+        "tonalRamp": [
+          "oklch(15% 0.024 268)",
+          "oklch(26.4% 0.037 268)",
+          "oklch(37.9% 0.044 268)",
+          "oklch(49.3% 0.047 268)",
+          "oklch(60.7% 0.045 268)",
+          "oklch(72.1% 0.038 268)",
+          "oklch(83.6% 0.026 268)",
+          "oklch(95% 0.009 268)"
+        ]
+      },
+      "slate-ink-steps": {
+        "role": "neutral",
+        "displayName": "Steps Slate",
+        "canonical": "oklch(47% 0.051 267.5)",
+        "tonalRamp": [
+          "oklch(15% 0.026 267.5)",
+          "oklch(26.4% 0.04 267.5)",
+          "oklch(37.9% 0.048 267.5)",
+          "oklch(49.3% 0.051 267.5)",
+          "oklch(60.7% 0.049 267.5)",
+          "oklch(72.1% 0.041 267.5)",
+          "oklch(83.6% 0.028 267.5)",
+          "oklch(95% 0.01 267.5)"
+        ]
+      },
+      "sky-wash": {
+        "role": "neutral",
+        "displayName": "Sky Wash",
+        "canonical": "oklch(94.5% 0.026 264.4)",
+        "tonalRamp": [
+          "oklch(15% 0.013 264.4)",
+          "oklch(26.4% 0.02 264.4)",
+          "oklch(37.9% 0.025 264.4)",
+          "oklch(49.3% 0.026 264.4)",
+          "oklch(60.7% 0.025 264.4)",
+          "oklch(72.1% 0.021 264.4)",
+          "oklch(83.6% 0.014 264.4)",
+          "oklch(95% 0.005 264.4)"
+        ]
+      },
+      "mist-well": {
+        "role": "neutral",
+        "displayName": "Mist Well",
+        "canonical": "oklch(95.4% 0.017 264.5)",
+        "tonalRamp": [
+          "oklch(15% 0.009 264.5)",
+          "oklch(26.4% 0.014 264.5)",
+          "oklch(37.9% 0.016 264.5)",
+          "oklch(49.3% 0.017 264.5)",
+          "oklch(60.7% 0.017 264.5)",
+          "oklch(72.1% 0.014 264.5)",
+          "oklch(83.6% 0.01 264.5)",
+          "oklch(95% 0.003 264.5)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.1% 0.026 264.4)",
+        "tonalRamp": [
+          "oklch(15% 0.013 264.4)",
+          "oklch(26.4% 0.021 264.4)",
+          "oklch(37.9% 0.025 264.4)",
+          "oklch(49.3% 0.026 264.4)",
+          "oklch(60.7% 0.025 264.4)",
+          "oklch(72.1% 0.021 264.4)",
+          "oklch(83.6% 0.015 264.4)",
+          "oklch(95% 0.005 264.4)"
+        ]
+      },
+      "glass-card": {
+        "role": "neutral",
+        "displayName": "Card Glass",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26.4% 0 89.9)",
+          "oklch(37.9% 0 89.9)",
+          "oklch(49.3% 0 89.9)",
+          "oklch(60.7% 0 89.9)",
+          "oklch(72.1% 0 89.9)",
+          "oklch(83.6% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "glass-sidebar": {
+        "role": "neutral",
+        "displayName": "Sidebar Glass",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26.4% 0 89.9)",
+          "oklch(37.9% 0 89.9)",
+          "oklch(49.3% 0 89.9)",
+          "oklch(60.7% 0 89.9)",
+          "oklch(72.1% 0 89.9)",
+          "oklch(83.6% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "glass-window": {
+        "role": "neutral",
+        "displayName": "Window Glass",
+        "canonical": "rgb(255 255 255 / 0.72)",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26.4% 0 89.9)",
+          "oklch(37.9% 0 89.9)",
+          "oklch(49.3% 0 89.9)",
+          "oklch(60.7% 0 89.9)",
+          "oklch(72.1% 0 89.9)",
+          "oklch(83.6% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "glass-overlay": {
+        "role": "neutral",
+        "displayName": "Overlay Glass",
+        "canonical": "rgb(255 255 255 / 0.9)",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26.4% 0 89.9)",
+          "oklch(37.9% 0 89.9)",
+          "oklch(49.3% 0 89.9)",
+          "oklch(60.7% 0 89.9)",
+          "oklch(72.1% 0 89.9)",
+          "oklch(83.6% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "glass-field": {
+        "role": "neutral",
+        "displayName": "Field Glass",
+        "canonical": "rgb(255 255 255 / 0.92)",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26.4% 0 89.9)",
+          "oklch(37.9% 0 89.9)",
+          "oklch(49.3% 0 89.9)",
+          "oklch(60.7% 0 89.9)",
+          "oklch(72.1% 0 89.9)",
+          "oklch(83.6% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "oklch(100% 0 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26.4% 0 89.9)",
+          "oklch(37.9% 0 89.9)",
+          "oklch(49.3% 0 89.9)",
+          "oklch(60.7% 0 89.9)",
+          "oklch(72.1% 0 89.9)",
+          "oklch(83.6% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "tile-indigo": {
+        "role": "secondary",
+        "displayName": "Indigo Tile",
+        "canonical": "oklch(57.6% 0.217 282.9)",
+        "tonalRamp": [
+          "oklch(15% 0.111 282.9)",
+          "oklch(26.4% 0.169 282.9)",
+          "oklch(37.9% 0.204 282.9)",
+          "oklch(49.3% 0.217 282.9)",
+          "oklch(60.7% 0.207 282.9)",
+          "oklch(72.1% 0.174 282.9)",
+          "oklch(83.6% 0.119 282.9)",
+          "oklch(95% 0.041 282.9)"
+        ]
+      },
+      "tile-amber": {
+        "role": "secondary",
+        "displayName": "Amber Tile",
+        "canonical": "oklch(72.8% 0.168 61.6)",
+        "tonalRamp": [
+          "oklch(15% 0.086 61.6)",
+          "oklch(26.4% 0.131 61.6)",
+          "oklch(37.9% 0.158 61.6)",
+          "oklch(49.3% 0.168 61.6)",
+          "oklch(60.7% 0.16 61.6)",
+          "oklch(72.1% 0.135 61.6)",
+          "oklch(83.6% 0.092 61.6)",
+          "oklch(95% 0.032 61.6)"
+        ]
+      },
+      "tile-teal": {
+        "role": "secondary",
+        "displayName": "Teal Tile",
+        "canonical": "oklch(63.1% 0.111 181.6)",
+        "tonalRamp": [
+          "oklch(15% 0.057 181.6)",
+          "oklch(26.4% 0.087 181.6)",
+          "oklch(37.9% 0.105 181.6)",
+          "oklch(49.3% 0.111 181.6)",
+          "oklch(60.7% 0.106 181.6)",
+          "oklch(72.1% 0.089 181.6)",
+          "oklch(83.6% 0.061 181.6)",
+          "oklch(95% 0.021 181.6)"
+        ]
+      },
+      "affirmative-green": {
+        "role": "tertiary",
+        "displayName": "Affirmative Green",
+        "canonical": "oklch(55.2% 0.135 152.9)",
+        "tonalRamp": [
+          "oklch(15% 0.069 152.9)",
+          "oklch(26.4% 0.105 152.9)",
+          "oklch(37.9% 0.127 152.9)",
+          "oklch(49.3% 0.135 152.9)",
+          "oklch(60.7% 0.129 152.9)",
+          "oklch(72.1% 0.108 152.9)",
+          "oklch(83.6% 0.074 152.9)",
+          "oklch(95% 0.026 152.9)"
+        ]
+      },
+      "alert-red": {
+        "role": "tertiary",
+        "displayName": "Alert Red",
+        "canonical": "oklch(62.6% 0.193 23)",
+        "tonalRamp": [
+          "oklch(15% 0.099 23)",
+          "oklch(26.4% 0.15 23)",
+          "oklch(37.9% 0.182 23)",
+          "oklch(49.3% 0.193 23)",
+          "oklch(60.7% 0.184 23)",
+          "oklch(72.1% 0.155 23)",
+          "oklch(83.6% 0.106 23)",
+          "oklch(95% 0.037 23)"
+        ]
+      },
+      "alert-red-ink": {
+        "role": "tertiary",
+        "displayName": "Alert Red Ink",
+        "canonical": "oklch(54.6% 0.187 24.2)",
+        "tonalRamp": [
+          "oklch(15% 0.095 24.2)",
+          "oklch(26.4% 0.146 24.2)",
+          "oklch(37.9% 0.176 24.2)",
+          "oklch(49.3% 0.187 24.2)",
+          "oklch(60.7% 0.179 24.2)",
+          "oklch(72.1% 0.15 24.2)",
+          "oklch(83.6% 0.103 24.2)",
+          "oklch(95% 0.036 24.2)"
+        ]
+      },
+      "amber-ink": {
+        "role": "tertiary",
+        "displayName": "Amber Ink",
+        "canonical": "oklch(51.6% 0.122 58.9)",
+        "tonalRamp": [
+          "oklch(15% 0.062 58.9)",
+          "oklch(26.4% 0.095 58.9)",
+          "oklch(37.9% 0.115 58.9)",
+          "oklch(49.3% 0.122 58.9)",
+          "oklch(60.7% 0.117 58.9)",
+          "oklch(72.1% 0.098 58.9)",
+          "oklch(83.6% 0.067 58.9)",
+          "oklch(95% 0.023 58.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page greeting or title in the glass header; 1.25rem below sm."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Averages, absences and other key numbers inside stat wells; tabular numerals."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, list rows, nav items (500)."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Primary button labels, nav group labels, well titles, active segment."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "dt labels above stats, badges, progress values. Sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass-lift",
+        "value": "drop-shadow(0 1px 1px rgb(20 40 100 / 0.05)) drop-shadow(0 12px 22px rgb(20 40 100 / 0.09))",
+        "purpose": "filter on the SmoothBox wrapper of every lifted panel (cards, header, sidebar, windows). Token --glass-lift."
+      },
+      {
+        "name": "glass-edge",
+        "value": "linear-gradient(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.12))",
+        "purpose": "1px squircle rim of every SmoothBox. Tokens --glass-edge-top / --glass-edge-bottom."
+      },
+      {
+        "name": "primary-glow",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(20 40 100 / 0.12), 0 8px 18px -8px rgb(47 107 255 / 0.65)",
+        "purpose": "Solid blue button only."
+      },
+      {
+        "name": "white-control-lift",
+        "value": "0 1px 2px rgb(20 40 100 / 0.08), 0 4px 12px -6px rgb(20 40 100 / 0.18)",
+        "purpose": "White secondary buttons; active nav pill and segmented thumb use near-identical variants."
+      },
+      {
+        "name": "overlay-lift",
+        "value": "0 2px 6px rgb(20 40 100 / 0.06), 0 24px 48px -16px rgb(20 40 100 / 0.28)",
+        "purpose": "Dialogs, popovers, select menus, toasts; with a 1px white/70 ring and backdrop-blur 40px, saturate 150%."
+      },
+      {
+        "name": "field-inset",
+        "value": "inset 0 1px 2px rgb(20 40 100 / 0.05)",
+        "purpose": "Inputs, with a 1px navy/7% ring."
+      },
+      {
+        "name": "tile-bevel",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.35), 0 1px 2px rgb(20 40 100 / 0.2)",
+        "purpose": "Sidebar group icon tiles."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All entrances and overlay opens."
+      },
+      {
+        "name": "ease-in-quick",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Exits and overlay closes (150-200ms)."
+      },
+      {
+        "name": "page-enter",
+        "value": "420ms ease-out-expo; from opacity 0, translateY(12px), blur(4px)",
+        "purpose": "Page entrance."
+      },
+      {
+        "name": "content-enter",
+        "value": "320ms ease-out-expo; from opacity 0, translateY(6px)",
+        "purpose": "Async card content replacing its skeleton."
+      },
+      {
+        "name": "shimmer",
+        "value": "1.6s linear infinite highlight sweep",
+        "purpose": "Skeleton loading."
+      },
+      {
+        "name": "active-pill-spring",
+        "value": "spring stiffness 500, damping 35-38",
+        "purpose": "Sidebar active pill and segmented thumb glide; instant under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animation/transition 1ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Sidebar becomes a floating panel; header becomes one glass card."
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "purpose": "Shell inset and gaps grow from 16px to 24px; card horizontal padding 32px."
+      },
+      {
+        "name": "touch",
+        "value": "(pointer: coarse), (max-width: 767px)",
+        "purpose": "44px minimum targets; 16px input text."
+      }
+    ],
+    "sky": {
+      "note": "Fixed body::before layer: radial bloom at 88% -5%, radial bloom-2 at -5% 105%, linear top 0% / mid 42% / bottom 100%. data-sky is set before paint by local hour: 05-11 manha, 12-17 tarde, 18-04 noite.",
+      "default": {
+        "top": "#7FB0FF",
+        "mid": "#B9D3FF",
+        "bottom": "#DCE8FF",
+        "bloom": "rgb(255 255 255 / 0.9)",
+        "bloom2": "rgb(120 170 255 / 0.55)"
+      },
+      "manha": {
+        "top": "#A6DCFF",
+        "mid": "#D2ECFF",
+        "bottom": "#EAF4FF",
+        "bloom": "rgb(255 255 250 / 0.95)",
+        "bloom2": "rgb(150 214 255 / 0.5)"
+      },
+      "tarde": {
+        "top": "#6FA4FF",
+        "mid": "#B0CCFF",
+        "bottom": "#D8E5FF",
+        "bloom": "rgb(255 255 255 / 0.85)",
+        "bloom2": "rgb(100 150 255 / 0.55)"
+      },
+      "noite": {
+        "top": "#AEB3F2",
+        "mid": "#D2D5F8",
+        "bottom": "#E6E7FB",
+        "bloom": "rgb(236 222 255 / 0.85)",
+        "bloom2": "rgb(165 175 245 / 0.55)"
+      }
+    },
+    "squircle": {
+      "note": "SmoothBox clip-path: arc starts at 1.28 x radius (capped at half the side), Bezier handles at 0.22 x arc; inner radius = radius - border. Matches the Kotlin SmoothShape. Snippets below approximate it with border-radius."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid blue action per header.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Nova tarefa</button>",
+      "css": ".ds-btn-primary{font-family:var(--font-figtree),Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 14px;border:0;border-radius:9999px;background:var(--primary,#2F6BFF);color:#fff;font-size:14px;font-weight:600;box-shadow:inset 0 1px 0 rgb(255 255 255/.22),0 1px 2px rgb(20 40 100/.12),0 8px 18px -8px rgb(47 107 255/.65);cursor:pointer;transition:background .15s,transform .15s}.ds-btn-primary:hover{background:#245CF0}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(47 107 255/.5)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White lifted pill for secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Filtrar</button>",
+      "css": ".ds-btn-secondary{font-family:var(--font-figtree),Figtree,system-ui,sans-serif;height:48px;padding:0 16px;border:0;border-radius:9999px;background:#fff;color:var(--foreground,#0B1530);font-size:14px;font-weight:500;box-shadow:0 1px 2px rgb(20 40 100/.08),0 4px 12px -6px rgb(20 40 100/.18);cursor:pointer;transition:background .15s,transform .15s}.ds-btn-secondary:hover{background:color-mix(in oklch,#fff,#0B1530 4%)}.ds-btn-secondary:active{transform:scale(.97)}.ds-btn-secondary:focus-visible{outline:2px solid #2F6BFF;outline-offset:3px}"
+    },
+    {
+      "name": "Icon Circle",
+      "kind": "button",
+      "refersTo": "button-secondary-icon",
+      "description": "32px white circle with a blue icon; per-row actions inside wells.",
+      "html": "<button class=\"ds-icon-circle\" aria-label=\"Ver faltas\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85\"/></svg></button>",
+      "css": ".ds-icon-circle{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:9999px;background:#fff;color:#2F6BFF;box-shadow:0 1px 2px rgb(20 40 100/.08),0 4px 12px -6px rgb(20 40 100/.18);cursor:pointer;transition:transform .15s}.ds-icon-circle:active{transform:scale(.97)}.ds-icon-circle:focus-visible{outline:2px solid #2F6BFF;outline-offset:3px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Pill glass field with inset shadow and blue caret.",
+      "html": "<input class=\"ds-input\" placeholder=\"Buscar disciplina\" />",
+      "css": ".ds-input{font-family:var(--font-figtree),Figtree,system-ui,sans-serif;height:48px;min-width:240px;padding:4px 16px;border:0;border-radius:9999px;background:rgb(255 255 255/.92);color:#0B1530;font-size:14px;caret-color:#2F6BFF;box-shadow:inset 0 1px 2px rgb(20 40 100/.05),0 0 0 1px rgb(11 21 48/.07);outline:none;transition:box-shadow .15s}.ds-input::placeholder{color:#56617D}.ds-input:focus-visible{box-shadow:0 0 0 3px rgb(47 107 255/.5)}"
+    },
+    {
+      "name": "Segmented Switch",
+      "kind": "custom",
+      "refersTo": "segmented-thumb",
+      "description": "Pill track with a gliding white thumb for named options.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button class=\"ds-seg-opt is-active\" role=\"radio\" aria-checked=\"true\">Simples</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">Ponderado</button></div>",
+      "css": ".ds-seg{font-family:var(--font-figtree),Figtree,system-ui,sans-serif;display:inline-flex;min-height:48px;padding:4px;border-radius:9999px;background:rgb(11 21 48/.06)}.ds-seg-opt{min-height:40px;padding:4px 14px;border:0;border-radius:9999px;background:transparent;color:#56617D;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.ds-seg-opt:hover{color:#0B1530}.ds-seg-opt.is-active{background:#fff;color:#0B1530;font-weight:600;box-shadow:0 1px 2px rgb(20 40 100/.1),0 4px 10px -4px rgb(20 40 100/.18)}.ds-seg-opt:focus-visible{outline:2px solid #2F6BFF;outline-offset:2px}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "sidebar-panel",
+      "description": "Floating glass panel with tinted icon tiles and a white active pill.",
+      "html": "<nav class=\"ds-nav\"><div class=\"ds-nav-group\"><span class=\"ds-nav-tile\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M4 11h16\"/></svg></span>Tarefas</div><a class=\"ds-nav-item is-active\" href=\"#\">Pendências</a><a class=\"ds-nav-item\" href=\"#\">Calendário</a></nav>",
+      "css": ".ds-nav{font-family:var(--font-figtree),Figtree,system-ui,sans-serif;display:flex;flex-direction:column;gap:2px;width:256px;padding:20px 12px;border-radius:30px;background:rgb(255 255 255/.42);box-shadow:inset 0 1px 0 rgb(255 255 255/.9);filter:drop-shadow(0 1px 1px rgb(20 40 100/.05)) drop-shadow(0 12px 22px rgb(20 40 100/.09));}.ds-nav-group{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 8px;font-size:14px;font-weight:600;color:#0B1530}.ds-nav-tile{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#2F6BFF;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 1px 2px rgb(20 40 100/.2)}.ds-nav-item{display:flex;align-items:center;min-height:40px;margin-left:40px;padding:6px 12px;border-radius:20px;font-size:14px;font-weight:500;color:#56617D;text-decoration:none;transition:background .15s,color .15s}.ds-nav-item:hover{background:rgb(11 21 48/.04);color:#0B1530}.ds-nav-item.is-active{background:#fff;color:#0B1530;box-shadow:0 1px 2px rgb(20 40 100/.08),0 4px 12px -4px rgb(20 40 100/.14)}.ds-nav-item:focus-visible{outline:2px solid #2F6BFF;outline-offset:3px}"
+    },
+    {
+      "name": "Glass Card with Stat Well",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Lifted glass card (squircle 28) holding a tinted stat well with tabular numerals.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-card-title\">Resumo das disciplinas</h2><div class=\"ds-well\"><p class=\"ds-well-name\">Cálculo I</p><dl class=\"ds-well-stats\"><div><dt>Média atual</dt><dd class=\"ds-stat ds-stat-blue\">7,5<span>/10</span></dd></div><div><dt>Faltas</dt><dd class=\"ds-stat\">3 <span>aulas</span></dd></div></dl></div><a class=\"ds-card-footer\" href=\"#\">Ver todas as disciplinas</a></section>",
+      "css": ".ds-card{font-family:var(--font-figtree),Figtree,system-ui,sans-serif;display:flex;flex-direction:column;gap:20px;max-width:420px;padding:24px;border-radius:28px;background:rgb(255 255 255/.5);color:#0B1530;box-shadow:inset 0 1px 0 rgb(255 255 255/.9);filter:drop-shadow(0 1px 1px rgb(20 40 100/.05)) drop-shadow(0 12px 22px rgb(20 40 100/.09));}.ds-card-title{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}.ds-well{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:22px;background:rgb(11 21 48/.035)}.ds-well-name{margin:0;font-size:14px;font-weight:600}.ds-well-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}.ds-well-stats dt{font-size:12px;font-weight:500;color:#56617D}.ds-well-stats dd{margin:0}.ds-stat{font-size:24px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.ds-stat span{font-size:14px;font-weight:500;color:#56617D}.ds-stat-blue{color:#2F6BFF}.ds-card-footer{text-align:center;font-size:13px;font-weight:600;color:#2F6BFF;text-decoration:none;text-underline-offset:4px}.ds-card-footer:hover{text-decoration:underline}.ds-card-footer:focus-visible{outline:2px solid #2F6BFF;outline-offset:3px}"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Tinted pills; text uses the darker ink step of the status hue.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-badge\">Normal</span><span class=\"ds-badge ds-badge-high\">Alta</span><span class=\"ds-badge ds-badge-urgent\">Urgente</span><span class=\"ds-badge ds-badge-ok\">Aprovado</span></div>",
+      "css": ".ds-badges{font-family:var(--font-figtree),Figtree,system-ui,sans-serif;display:flex;gap:8px}.ds-badge{display:inline-flex;align-items:center;height:20px;padding:2px 8px;border-radius:9999px;font-size:12px;font-weight:500;background:rgb(11 21 48/.06);color:#0B1530}.ds-badge-high{background:rgb(240 138 0/.14);color:#9A5300}.ds-badge-urgent{background:rgb(229 72 77/.12);color:#C62F35}.ds-badge-ok{background:rgb(23 136 74/.12);color:#17884A}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Semester Under a Clear Sky",
+    "overview": "Planejar.me is a light, calm, iOS-desktop-feeling workspace for university students. The ground is one solid pale color that follows the day: an inline clock script sets it to manhã, tarde or noite by the student's local hour before first paint. No gradients, glows or blur anywhere; menus, dialogs and toasts are solid white. Everything the student works with floats on that sky as clean white panels. Each panel has a solid white fill (no gradient, the sky does not bleed through), a flat 1px navy hairline edge, a soft navy-tinted lift, and continuous squircle corners.\n\nDensity is that of an operating tool: a floating sidebar, a glass header with the greeting and the date, then a grid of glass cards. Inside the cards, information sits in quiet tinted wells with large tabular numerals. Color is disciplined. Brand blue carries the one primary action, the links and the key numbers. Status green, amber and red appear only where a grade, an absence or a deadline actually means something. One background and one accent everywhere: every surface is the same white, every inner item is the same faint grey well, and every navigation icon, active item and highlight uses brand blue. Icons stand loose, never inside tinted tiles or bubbles.\n\nThe system rejects the flat grey-card admin dashboard with pale, low-contrast secondary text. Secondary ink is held at AA contrast on glass. There is no dark theme. Even the night sky stays light and lavender.",
+    "keyCharacteristics": [
+      "A time-of-day sky field (manhã / tarde / noite), always light.",
+      "White glass panels with a top-lit gradient edge and a drop-shadow lift.",
+      "Continuous squircle corners (SmoothBox) on every panel; pills on every control.",
+      "One face, Figtree, tight-tracked bold headings, tabular numerals for grades and counts.",
+      "Blue as the single brand voice; status tints only where meaningful."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Voice Rule",
+        "body": "Brand blue is the only saturated hue in the content area that is not reporting a status. A header gets at most one solid blue button. Everything else is white, ghost or tinted.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Means Something Rule",
+        "body": "Green, amber and red appear only on a grade result, attendance risk, priority or deadline. Never use them as decoration. On a status tint, text uses the darker ink step (alert-red-ink, amber-ink), not the raw hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tiles Stay in the Nav Rule",
+        "body": "The indigo, amber and teal tile colors exist for sidebar group icons only. Indigo and teal do not appear in content.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tight Heading Rule",
+        "body": "Every heading uses -0.02em letter-spacing and balanced wrapping.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Any grade, count, time or percentage that can change or be compared is set with tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Navy Shadow Rule",
+        "body": "Every shadow is tinted with navy rgb(20 40 100), soft and offset downward. Neutral black or hard-edged shadows do not exist in this world.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Lift Through Filter Rule",
+        "body": "A clipped squircle gets its shadow from a wrapper `drop-shadow`, never from `box-shadow` on the clipped element.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build every panel with SmoothBox: squircle radius from the scale, glass fill, glass edge, and `lift` for the drop-shadow.",
+      "Do keep controls as full pills, 48px tall by default and never under 44px on touch.",
+      "Do set grades, counts, times and percentages in tabular numerals, using the Stat style inside a well (well radius, navy ink at 3.5%).",
+      "Do tint every shadow navy rgb(20 40 100) and keep it soft and downward.",
+      "Do keep secondary text in slate ink (slate-ink) so it holds AA on glass.",
+      "Do let the sky clock choose manhã, tarde or noite. Any new full-page surface sits over the same fixed sky layer."
+    ],
+    "donts": [
+      "Don't ship a dark theme or a dark sky. Noite is lavender and stays light.",
+      "Don't put a `box-shadow` on a clipped squircle. Use the wrapper drop-shadow.",
+      "Don't use more than one solid brand-blue button in a header, or use blue for decoration.",
+      "Don't use green, amber or red unless a grade, attendance, priority or deadline calls for it.",
+      "Don't reuse the indigo, amber or teal nav tile colors in content.",
+      "Don't use flat grey cards or pale grey secondary text. That is the dashboard this system replaces."
+    ]
+  }
+}

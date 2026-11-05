@@ -7,13 +7,11 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { IconCalendarPlus } from "@tabler/icons-react";
 import { SettingsField } from "./field";
 import { settingsPillClass } from "./config";
 import type { Discipline } from "@/schemas/dashboard/discipline-schema";
@@ -66,8 +64,7 @@ function CreateSemesterForm({
   isCreating = false,
   disciplines,
   currentSemesterName,
-  suggestDates,
-}: Omit<CreateSemesterDialogProps, "open">) {
+  suggestDates }: Omit<CreateSemesterDialogProps, "open">) {
   const [initialDates] = useState(suggestDates);
   const [name, setName] = useState("");
   const [startDate, setStartDate] = useState(initialDates.startDate);
@@ -103,17 +100,13 @@ function CreateSemesterForm({
       endDate,
       makeCurrent,
       copyDisciplineIds: selected.length > 0 ? selected : undefined,
-      copySchedules: selected.length > 0 ? copySchedules : undefined,
-    });
+      copySchedules: selected.length > 0 ? copySchedules : undefined });
     if (created) onOpenChange(false);
   }
 
   return (
     <>
       <DialogHeader className="gap-2">
-        <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <IconCalendarPlus className="size-5" />
-        </div>
         <DialogTitle className="text-lg font-semibold">Novo semestre</DialogTitle>
         <DialogDescription className="text-sm text-muted-foreground">
           O período letivo define desde quando as aulas contam faltas. O semestre atual não é

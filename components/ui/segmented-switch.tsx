@@ -53,7 +53,7 @@ export function SegmentedSwitch<Value extends string>({
       ref={groupRef}
       role="radiogroup"
       className={cn(
-        "inline-flex min-h-12 max-w-full flex-wrap items-center rounded-full bg-muted p-1",
+        "inline-flex min-h-12 max-w-full flex-wrap items-center rounded-full bg-foreground/[0.06] p-1",
         className
       )}
       {...props}
@@ -101,13 +101,13 @@ export function SegmentedSwitch<Value extends string>({
               "relative min-h-10 min-w-0 flex-auto rounded-full px-3 py-1 text-sm font-medium",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
               "disabled:pointer-events-none disabled:opacity-50",
-              isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+              isActive ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {isActive && (
               <motion.span
                 layoutId={`${layoutId}-bg`}
-                className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgb(20_40_100/0.1),0_4px_10px_-4px_rgb(20_40_100/0.18)]"
                 transition={{ type: "spring", stiffness: 500, damping: 35 }}
               />
             )}

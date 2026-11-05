@@ -37,6 +37,65 @@ export function formatMaterialDate(dateString: string): string {
   }
 }
 
+export type FileKind = "pdf" | "image" | "text" | "word" | "word-legacy" | "sheet" | "slides" | "other";
+
+const KIND_BY_EXTENSION: Record<string, FileKind> = {
+  pdf: "pdf",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  webp: "image",
+  gif: "image",
+  txt: "text",
+  csv: "text",
+  md: "text",
+  docx: "word",
+  doc: "word-legacy",
+  xlsx: "sheet",
+  pptx: "slides",
+  ppt: "slides",
+};
+
+/** O título pode ter sido renomeado sem extensão; `type` guarda a extensão do upload. */
+export function getFileKind(material: { title: string; type?: string | null; mimeType?: string | null }): FileKind {
+  const fromType = KIND_BY_EXTENSION[(material.type ?? "").toLowerCase()];
+  if (fromType) return fromType;
+  if (material.mimeType === "application/pdf") return "pdf";
+  if (material.mimeType?.startsWith("image/")) return "image";
+  if (material.mimeType === "text/plain") return "text";
+  return KIND_BY_EXTENSION[material.title.split(".").pop()?.toLowerCase() ?? ""] ?? "other";
+}
+
+const PRELOAD_MAX_FILES = 12;
+const PRELOAD_MAX_TOTAL_MB = 40;
+const NO_PREVIEW: FileKind[] = ["slides", "word-legacy", "other"];
+
+/** Arquivos que vale baixar antes do clique. O limite protege o plano de dados de quem abre uma pasta grande. */
+export function pickPreloadable<T extends { title: string; type?: string | null; mimeType?: string | null; storagePath?: string | null; fileSizeMb?: number | null }>(files: T[]): T[] {
+  const picked: T[] = [];
+  let totalMb = 0;
+  for (const file of files) {
+    if (!file.storagePath || NO_PREVIEW.includes(getFileKind(file))) continue;
+    if (picked.length === PRELOAD_MAX_FILES || totalMb + (file.fileSizeMb ?? 0) > PRELOAD_MAX_TOTAL_MB) break;
+    totalMb += file.fileSizeMb ?? 0;
+    picked.push(file);
+  }
+  return picked;
+}
+
+export function normalizeMaterialUrl(url: string | null | undefined): string | null {
+  const trimmed = (url ?? "").trim();
+  if (!trimmed) return null;
+  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/") || trimmed.startsWith("blob:") ? trimmed : `https://${trimmed}`;
+}
+
+/** No Supabase, `download` na URL assinada troca "abrir no navegador" por "baixar" com esse nome. */
+export function toDownloadUrl(url: string, material: { title: string; type: string; storagePath?: string | null }): string {
+  if (!material.storagePath) return url;
+  const name = /\.[a-z0-9]{1,5}$/i.test(material.title) ? material.title : `${material.title}.${material.type.toLowerCase()}`;
+  return `${url}${url.includes("?") ? "&" : "?"}download=${encodeURIComponent(name)}`;
+}
+
 export function filterMaterials<
   T extends {
     title: string;
@@ -146,6 +205,8 @@ export function filterMaterials<
           ) ||
           /\.(docx?|txt|xlsx?|pptx?|csv|rtf|odt)$/i.test(title);
         if (!isDoc) return false;
+      } else if (normalizedTag === "imagens") {
+        if (getFileKind(material) !== "image") return false;
       } else if (
         normalizedTag === "links" ||
         normalizedTag === "link"

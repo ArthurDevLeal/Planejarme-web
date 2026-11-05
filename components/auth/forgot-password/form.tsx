@@ -33,7 +33,7 @@ export function FormComp() {
   // A resposta é a mesma exista ou não a conta, então o texto também não confirma o cadastro.
   if (sentTo) {
     return (
-      <div role="status" className="flex w-full flex-col gap-4 text-center">
+      <div role="status" className="flex w-full flex-col gap-4">
         <p className="text-sm text-foreground">
           Se existir uma conta com <span className="font-semibold break-all">{sentTo}</span>, o link chega em
           instantes.
@@ -41,7 +41,7 @@ export function FormComp() {
         <p className="text-xs text-muted-foreground">
           Confira também a caixa de spam. O link vale por 30 minutos e só pode ser usado uma vez.
         </p>
-        <Button type="button" variant="outline" className="h-11" onClick={() => setSentTo(null)}>
+        <Button type="button" variant="outline" onClick={() => setSentTo(null)}>
           Usar outro e-mail
         </Button>
       </div>
@@ -53,7 +53,7 @@ export function FormComp() {
       <FormischField of={form} path={["email"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="email" className="text-xs font-semibold text-foreground">
+            <FieldLabel htmlFor="email" className="text-sm font-medium text-foreground">
               Email
             </FieldLabel>
             <Input
@@ -62,17 +62,16 @@ export function FormComp() {
               type="email"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite seu email aqui..."
+              placeholder="seu@email.com"
               autoComplete="email"
               disabled={isRequesting}
-              className="h-11 rounded-2xl border-none text-xs placeholder:text-muted-foreground focus-visible:ring-1 font-medium"
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
         )}
       </FormischField>
 
-      <Button type="submit" className="h-11" disabled={isRequesting}>
+      <Button type="submit" disabled={isRequesting}>
         {isRequesting ? (
           <>
             <IconLoader2 className="h-4 w-4 animate-spin" />

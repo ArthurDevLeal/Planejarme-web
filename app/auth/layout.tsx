@@ -1,10 +1,13 @@
-import { AuroraBackground } from "@/components/ui/aurora-background";
+import { Logo } from "@/components/ui/logo";
+import { SkySplit } from "@/components/ui/sky-shader";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden p-4">
-      <AuroraBackground />
-      <div className="relative z-10 w-full min-w-0 max-w-105">{children}</div>
-    </div>
+    <SkySplit>
+      <main className="flex min-w-0 flex-col px-4 py-5 sm:px-8 lg:px-10 lg:py-6 xl:px-16">
+        <Logo size="xs" variant="compact" className="hidden lg:flex" />
+        <div className="flex flex-1 items-center justify-center py-6">{children}</div>
+      </main>
+    </SkySplit>
   );
 }

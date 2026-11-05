@@ -9,13 +9,12 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useTrash } from "@/hooks/use-trash";
 import type { TrashKind } from "@/schemas/dashboard/trash-schema";
 import { ApiException } from "@/types/api";
-import { IconAlertTriangle, IconArrowBackUp, IconChecklist, IconFileText, IconLink, IconTrash } from "@tabler/icons-react";
+import { IconArrowBackUp, IconChecklist, IconFileText, IconFolder, IconLink, IconTrash } from "@tabler/icons-react";
 
 type Row = { kind: TrashKind; id: string; title: string; subtitle: string; purgeAt: string; isLink?: boolean };
 
@@ -39,8 +38,7 @@ export function LixeiraContent() {
       id: task.id,
       title: task.title,
       subtitle: task.discipline?.name ? `Tarefa de ${task.discipline.name}` : "Tarefa",
-      purgeAt: task.purgeAt,
-    })),
+      purgeAt: task.purgeAt })),
     ...(trash?.materials ?? []).map((material) => {
       const isLink = !material.storagePath;
       return {
@@ -49,9 +47,14 @@ export function LixeiraContent() {
         title: material.title,
         subtitle: `${isLink ? "Link" : "Arquivo"}${material.discipline?.name ? ` de ${material.discipline.name}` : ""}`,
         purgeAt: material.purgeAt,
-        isLink,
-      };
+        isLink };
     }),
+    ...(trash?.folders ?? []).map((folder) => ({
+      kind: "folder" as const,
+      id: folder.id,
+      title: folder.name,
+      subtitle: folder.fileCount === 1 ? "Pasta com 1 arquivo" : `Pasta com ${folder.fileCount} arquivos`,
+      purgeAt: folder.purgeAt })),
   ].sort((a, b) => a.purgeAt.localeCompare(b.purgeAt));
 
   async function handleRestore(row: Row) {
@@ -86,7 +89,7 @@ export function LixeiraContent() {
       <Card.Header>
         <Card.Title>Itens excluídos</Card.Title>
         <Card.Description>
-          Tarefas, materiais e links excluídos ficam aqui por {trash?.retentionDays ?? 30} dias. Depois disso são
+          Tarefas, materiais, pastas e links excluídos ficam aqui por {trash?.retentionDays ?? 30} dias. Depois disso são
           apagados de vez.
         </Card.Description>
       </Card.Header>
@@ -103,12 +106,10 @@ export function LixeiraContent() {
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {rows.map((row) => {
-              const Icon = row.kind === "task" ? IconChecklist : row.isLink ? IconLink : IconFileText;
+              const Icon = row.kind === "task" ? IconChecklist : row.kind === "folder" ? IconFolder : row.isLink ? IconLink : IconFileText;
               return (
                 <li key={`${row.kind}-${row.id}`} className="flex flex-wrap items-center gap-3 py-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
+                  <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="flex min-w-0 flex-1 basis-48 flex-col">
                     <span className="truncate text-sm font-medium text-foreground">{row.title}</span>
                     <span className="text-xs text-muted-foreground">{row.subtitle}</span>
@@ -146,13 +147,10 @@ export function LixeiraContent() {
       <Dialog open={confirming !== null} onOpenChange={(open) => !open && busyId === null && setConfirming(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader className="gap-2">
-            <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-              <IconAlertTriangle className="size-5" />
-            </div>
             <DialogTitle className="text-lg font-semibold">Excluir de vez</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               <span className="font-semibold text-foreground">&quot;{confirming?.title}&quot;</span> será apagado
-              {confirming?.kind === "task" ? " junto com os anexos" : ""}. Não dá para desfazer.
+              {confirming?.kind === "task" ? " junto com os anexos" : confirming?.kind === "folder" ? " com tudo o que está dentro" : ""}. Não dá para desfazer.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex gap-2 sm:justify-end">

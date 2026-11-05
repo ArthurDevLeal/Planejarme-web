@@ -26,7 +26,7 @@ export function FaltasSummary({
         label="disciplinas"
         status="Frequência em dia"
         icon={IconChecks}
-        iconClassName="bg-affirmative/30 text-affirmative"
+        iconClassName="text-affirmative"
         statusClassName="text-affirmative"
       />
       <SummaryCard
@@ -35,7 +35,7 @@ export function FaltasSummary({
         label="disciplinas"
         status="Frequência em atenção"
         icon={IconAlertTriangleFilled}
-        iconClassName="bg-orange-400/30 text-orange-400"
+        iconClassName="text-[#9A5300]"
         statusClassName="text-orange-400"
       />
       <SummaryCard
@@ -44,7 +44,7 @@ export function FaltasSummary({
         label="disciplinas"
         status="Frequência em risco"
         icon={IconAlertOctagon}
-        iconClassName="bg-destructive/30 text-destructive"
+        iconClassName="text-destructive"
         statusClassName="text-destructive"
       />
     </div>

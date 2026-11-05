@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { toast } from "@/components/ui/toast";
 import { useSignIn } from "@/hooks/use-auth";
 import { LoginFormSchema } from "@/schemas/auth/login-form-schema";
@@ -54,7 +55,7 @@ export function FormComp() {
       <FormischField of={form} path={["email"]}>
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5">
-            <FieldLabel htmlFor="email" className="text-xs font-semibold text-foreground">
+            <FieldLabel htmlFor="email" className="text-sm font-medium text-foreground">
               Email
             </FieldLabel>
             <Input
@@ -63,10 +64,9 @@ export function FormComp() {
               type="email"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite seu email aqui..."
+              placeholder="seu@email.com"
               autoComplete="email"
               disabled={isSigningIn}
-              className="h-11 rounded-2xl border-none text-xs placeholder:text-muted-foreground focus-visible:ring-1 font-medium"
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
@@ -77,7 +77,7 @@ export function FormComp() {
         {(field) => (
           <Field data-invalid={field.errors !== null} className="flex flex-col gap-1.5 min-w-0">
             <div className="flex items-baseline justify-between gap-2">
-              <FieldLabel htmlFor="password" className="text-xs font-semibold text-foreground">
+              <FieldLabel htmlFor="password" className="text-sm font-medium text-foreground">
                 Senha
               </FieldLabel>
               <Link
@@ -87,23 +87,21 @@ export function FormComp() {
                 Esqueci minha senha
               </Link>
             </div>
-            <Input
+            <PasswordInput
               {...field.props}
               id="password"
-              type="password"
               value={field.input ?? ""}
               aria-invalid={field.errors !== null}
-              placeholder="Digite sua senha aqui..."
+              placeholder="Sua senha"
               autoComplete="current-password"
               disabled={isSigningIn}
-              className="h-11 rounded-2xl border-none text-xs placeholder:text-muted-foreground focus-visible:ring-1 font-medium"
             />
             {field.errors && <FieldError errors={field.errors.map((message) => ({ message }))} />}
           </Field>
         )}
       </FormischField>
 
-      <Button type="submit" className="h-11" disabled={isSigningIn}>
+      <Button type="submit" disabled={isSigningIn}>
         {isSigningIn ? (
           <>
             <IconLoader2 className="h-4 w-4 animate-spin" />

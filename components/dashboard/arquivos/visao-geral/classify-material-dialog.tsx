@@ -7,8 +7,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,10 +15,8 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  SelectValue } from "@/components/ui/select";
 import type { Material } from "@/schemas/dashboard/material-schema";
-import { IconFileCheck } from "@tabler/icons-react";
 
 interface ClassifyMaterialDialogProps {
   material: Material | null;
@@ -34,8 +31,7 @@ export function ClassifyMaterialDialog({
   disciplines,
   open,
   onOpenChange,
-  onClassify,
-}: ClassifyMaterialDialogProps) {
+  onClassify }: ClassifyMaterialDialogProps) {
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -59,14 +55,11 @@ export function ClassifyMaterialDialog({
       <DialogContent className="max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader className="gap-2">
-            <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <IconFileCheck className="size-5" />
-            </div>
             <DialogTitle className="text-lg font-semibold">
-              Classificar e Vincular Material
+              Classificar e vincular material
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              Selecione a disciplina correspondente ao arquivo{" "}
+              Escolha a disciplina ou pasta do arquivo{" "}
               <span className="font-semibold text-foreground">
                 &quot;{material.title}&quot;
               </span>
@@ -75,7 +68,7 @@ export function ClassifyMaterialDialog({
           </DialogHeader>
 
           <div className="py-4 flex flex-col gap-2">
-            <Label htmlFor="classify-discipline-select">Disciplina</Label>
+            <Label htmlFor="classify-discipline-select">Guardar em</Label>
             <Select
               value={selectedDisciplineId}
               onValueChange={(val) => setSelectedDisciplineId(val ?? "")}
@@ -85,8 +78,8 @@ export function ClassifyMaterialDialog({
                 <SelectValue
                   placeholder={
                     disciplines.length === 0
-                      ? "Nenhuma disciplina cadastrada"
-                      : "Selecione uma disciplina..."
+                      ? "Nenhuma disciplina ou pasta"
+                      : "Selecione..."
                   }
                 />
               </SelectTrigger>
@@ -113,7 +106,7 @@ export function ClassifyMaterialDialog({
               type="submit"
               disabled={isSubmitting || !selectedDisciplineId}
             >
-              {isSubmitting ? "Vinculando..." : "Salvar na disciplina"}
+              {isSubmitting ? "Guardando..." : "Guardar"}
             </Button>
           </DialogFooter>
         </form>

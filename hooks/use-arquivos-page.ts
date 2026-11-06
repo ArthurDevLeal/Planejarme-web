@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback, useRef } from "react";
 import useSWR, { useSWRConfig } from "swr";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { disciplinesApi, foldersApi, materialsApi, sharesApi, tasksApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { invalidateResource } from "@/api/invalidate";
@@ -20,7 +20,7 @@ import {
 } from "@/lib/inbox-helpers";
 
 export function useArquivosPage() {
-  const { dashboard, isLoading: isLoadingDashboard } = useUserDashboard("me");
+  const { dashboard, isLoading: isLoadingDashboard } = useUserDashboard();
 
   const activeSemesterId = useMemo(() => {
     const semesters = dashboard?.semesters ?? [];

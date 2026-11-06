@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { buildStatisticsPeriodFromDashboard } from "@/lib/statistics-helpers";
 import { buildStatisticsCsv } from "@/components/dashboard/estatisticas/calculations";
 import {
@@ -20,7 +20,7 @@ export function useEstatisticasPage({
   const [selectedPeriodId, setPeriodId] = useState<string>();
   const [exportError, setExportError] = useState<string | null>(null);
 
-  const { dashboard, isLoading, error } = useUserDashboard("me", selectedPeriodId);
+  const { dashboard, isLoading, error } = useUserDashboard({ include: ["schedules", "evaluations"], tasks: true, semesterId: selectedPeriodId });
   const periodId =
     selectedPeriodId ??
     dashboard?.currentSemesterId ??

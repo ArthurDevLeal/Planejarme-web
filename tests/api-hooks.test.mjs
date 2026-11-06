@@ -53,7 +53,6 @@ function hookRuntime(fetch) {
 
 const queries = [
   ["user", "useUser", "/users/id", "user"],
-  ["user", "useUserDashboard", "/users/id/dashboard", "dashboard"],
   ["disciplines", "useDisciplines", "/disciplines/user/id", "disciplines"],
   ["disciplines", "useDiscipline", "/disciplines/id", "discipline"],
   ["tasks", "useTasks", "/tasks/user/id", "tasks"],
@@ -155,7 +154,9 @@ test("useDeleteTask usa DELETE, valida null e invalida cache do provider ativo",
   assert.equal(await result.deleteTask(), null);
   const filter = runtime.invalidations[0][0];
   assert.equal(filter("/tasks/user/id/pending"), true);
-  assert.equal(filter("/users/id/dashboard"), true);
+  assert.equal(filter("/users/me/disciplines?semesterId=s&include=schedules"), true);
+  assert.equal(filter("/users/me/tasks?semesterId=s"), true);
+  assert.equal(filter("/users/me/context"), true);
   assert.equal(filter("/materials/id"), false);
   assert.equal(runtime.mutations[0].options.populateCache, false);
 });

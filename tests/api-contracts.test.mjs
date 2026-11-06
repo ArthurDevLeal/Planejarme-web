@@ -274,34 +274,24 @@ test("dashboard preserva avaliações, relações e configurações do usuário"
       ([key]) => !["createdAt", "updatedAt"].includes(key),
     ),
   );
-  const data = {
-    user,
-    disciplines: [
-      {
-        ...records.disciplines,
-        evaluations: [records.evaluations],
-        schedules: [records.schedules],
-        materials: [records.materials],
-      },
-    ],
-    tasks: [{ ...records.tasks, discipline: { id: "d1", name: "Cálculo" } }],
-    inboxItems: [records.inboxItems],
-    notifications: [records.notifications],
-    summary: {
-      disciplineCount: 1,
-      totalWorkloadHours: 60,
-      totalAbsences: 0,
-      scheduleCount: 1,
-      materialCount: 1,
-      evaluationCount: 1,
-      pendingTaskCount: 1,
-      unreadNotificationCount: 1,
+  const disciplines = [
+    {
+      ...records.disciplines,
+      evaluations: [records.evaluations],
+      schedules: [records.schedules],
     },
+  ];
+  const tasks = [{ ...records.tasks, discipline: { id: "d1", name: "Cálculo" } }];
+  const responses = { "/users/me/context": { user }, "/users/me/disciplines?semesterId=s": disciplines, "/users/me/tasks?semesterId=s": tasks };
+  const runtime = setup(async (url) => envelope(responses[new URL(url).pathname + new URL(url).search]));
+  const { usersApi } = runtime.load("@/api/resources");
+  const { routes } = runtime.load("@/api/routes");
+  const result = {
+    ...(await usersApi.context(routes.users.context)),
+    disciplines: await usersApi.disciplines(routes.users.disciplines("s")),
+    tasks: await usersApi.tasks(routes.users.tasks("s")),
   };
-  const runtime = setup(async () => envelope(data));
-  const result = await runtime
-    .load("@/api/resources")
-    .usersApi.dashboard("/users/u1/dashboard");
+  assert.equal(routes.users.disciplines("s", ["schedules", "evaluations"]), "/users/me/disciplines?semesterId=s&include=schedules,evaluations");
   assert.equal(result.disciplines[0].evaluations[0].id, "e1");
   assert.equal(result.disciplines[0].schedules[0].id, "s1");
   assert.equal(result.tasks[0].discipline.name, "Cálculo");
@@ -343,7 +333,7 @@ for (const [resource] of domains) {
     const { affectedCacheKey } = runtime.load("@/api/invalidate");
     const prefix = runtime.load("@/api/routes").routes[resource].collection;
     assert.equal(affectedCacheKey(resource, prefix + "/id"), true);
-    assert.equal(affectedCacheKey(resource, "/users/u1/dashboard"), true);
+    assert.equal(affectedCacheKey(resource, "/users/me/disciplines?semesterId=s"), true);
     assert.equal(affectedCacheKey(resource, prefix + "-other/id"), false);
     assert.equal(affectedCacheKey(resource, null), false);
   });

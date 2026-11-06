@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSWRConfig } from "swr";
 import { tasksApi } from "@/api/resources";
 import { invalidateResource } from "@/api/invalidate";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { toast } from "@/components/ui/toast";
 import { ApiException } from "@/types/api";
 import { academicDate, endOfAcademicDay } from "@/lib/academic-date";
@@ -35,18 +35,6 @@ const EMPTY: Dashboard = {
   },
   disciplines: [],
   tasks: [],
-  inboxItems: [],
-  notifications: [],
-  summary: {
-    disciplineCount: 0,
-    totalWorkloadHours: 0,
-    totalAbsences: 0,
-    scheduleCount: 0,
-    materialCount: 0,
-    evaluationCount: 0,
-    pendingTaskCount: 0,
-    unreadNotificationCount: 0,
-  },
 };
 
 type OptimisticTaskAction =
@@ -60,7 +48,7 @@ export type TaskPatch = Pick<UpdateTaskInput, "title" | "disciplineId" | "dueDat
 export function usePendenciasPage() {
   const router = useRouter();
   const { mutate } = useSWRConfig();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const { dashboard, error, refetch, isLoading } = useUserDashboard({ tasks: true });
   const base = dashboard ?? EMPTY;
 
   const [optimistic, setOptimistic] = useOptimistic(

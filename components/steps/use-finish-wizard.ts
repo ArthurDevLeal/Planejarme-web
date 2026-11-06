@@ -20,8 +20,8 @@ export function useFinishWizard() {
   async function finish() {
     setIsSaving(true);
     try {
-      // O dashboard devolve o id da sessão e garante o semestre atual.
-      const { user } = await usersApi.dashboard(routes.users.dashboard("me"));
+      // O contexto devolve o id da sessão e garante o semestre atual.
+      const { user } = await usersApi.context(routes.users.context);
 
       const changes = setupToUserUpdate(setup);
       if (Object.keys(changes).length > 0) await usersApi.update(user.id, changes);

@@ -10,11 +10,9 @@ export function useUser(id: string | null | undefined) {
   return { user: data, ...state };
 }
 
-export function useUserDashboard(id: string | null | undefined, semesterId?: string) {
-  const key = id?.trim() ? routes.users.dashboard(id, semesterId) : null;
-  // Sem isto, trocar de semestre esvazia a tela até a resposta chegar.
-  const { data, ...state } = useApiQuery(key, usersApi.dashboard, { keepPreviousData: true });
-  return { dashboard: data, ...state };
+export function useUserContext() {
+  const { data, ...state } = useApiQuery(routes.users.context, usersApi.context);
+  return { context: data, ...state };
 }
 
 export function useCreateUser() {

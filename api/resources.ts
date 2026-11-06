@@ -3,7 +3,7 @@ import { request, parseInput } from "@/api/request";
 import { routes } from "@/api/routes";
 import { trashSchema, type TrashKind } from "@/schemas/dashboard/trash-schema";
 import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signInResponseSchema } from "@/schemas/auth/auth-schema";
-import { dashboardSchema } from "@/schemas/dashboard/dashboard-schema";
+import { userContextSchema } from "@/schemas/dashboard/dashboard-schema";
 import {
   semesterItemSchema,
   createSemesterSchema,
@@ -125,7 +125,9 @@ export const usersApi = {
   ...resource(routes.users, userSchema, createUserSchema, updateUserSchema, {
     publicCreate: true,
   }),
-  dashboard: (path: string) => request(path, dashboardSchema),
+  context: (path: string) => request(path, userContextSchema),
+  disciplines: (path: string) => request(path, v.array(disciplineSchema)),
+  tasks: (path: string) => request(path, v.array(taskSchema)),
   changePassword: (input: v.InferInput<typeof changePasswordSchema>) =>
     request(routes.users.password, v.null(), {
       method: "PATCH",

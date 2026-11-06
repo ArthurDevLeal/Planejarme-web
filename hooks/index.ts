@@ -1,5 +1,6 @@
 export * from "./use-auth";
 export * from "./use-user";
+export * from "./use-user-dashboard";
 export * from "./use-disciplines";
 export * from "./use-evaluations";
 export * from "./use-tasks";

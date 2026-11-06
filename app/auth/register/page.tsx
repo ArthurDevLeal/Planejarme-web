@@ -1,6 +1,7 @@
 "use client";
 
 import { usersApi } from "@/api/resources";
+import { routes } from "@/api/routes";
 import { isAccountConfigured, markAccountConfigured } from "@/lib/auth/account-config";
 import { Register } from "@/components/auth/register";
 import { getToken } from "@/lib/auth/token";
@@ -15,11 +16,11 @@ export default function RegisterPage() {
       if (isAccountConfigured()) {
         router.replace("/dashboard/visao-hoje");
       } else {
-        usersApi.dashboard("me").then((dashboard) => {
+        usersApi.context(routes.users.context).then((dashboard) => {
           if (isAccountConfigured({
             course: dashboard?.user?.course,
             institution: dashboard?.user?.institution,
-            disciplinesCount: dashboard?.disciplines?.length,
+            disciplinesCount: dashboard?.disciplineCount,
           })) {
             markAccountConfigured();
             router.replace("/dashboard/visao-hoje");

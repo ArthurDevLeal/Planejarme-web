@@ -9,8 +9,10 @@ export const routes = {
     password: "/users/me/password",
     me: "/users/me",
     export: "/users/me/export",
-    dashboard: (userId: string, semesterId?: string) =>
-      `/users/${encodeURIComponent(userId)}/dashboard${semesterId ? `?semesterId=${encodeURIComponent(semesterId)}` : ""}`,
+    context: "/users/me/context",
+    disciplines: (semesterId: string, include: readonly string[] = []) =>
+      `/users/me/disciplines?semesterId=${encodeURIComponent(semesterId)}${include.length ? `&include=${include.join(",")}` : ""}`,
+    tasks: (semesterId: string) => `/users/me/tasks?semesterId=${encodeURIComponent(semesterId)}`,
     collection: "/users",
   },
   semesters: {

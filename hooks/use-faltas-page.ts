@@ -4,7 +4,7 @@ import { academicDate } from "@/lib/academic-date";
 import { useEffect, useMemo, useOptimistic, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { disciplinesApi } from "@/api/resources";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { useSetHistoricalAttendance } from "@/hooks/use-schedules";
 import { toast } from "@/components/ui/toast";
 import { ApiException } from "@/types/api";
@@ -30,18 +30,6 @@ const EMPTY: Dashboard = {
   },
   disciplines: [],
   tasks: [],
-  inboxItems: [],
-  notifications: [],
-  summary: {
-    disciplineCount: 0,
-    totalWorkloadHours: 0,
-    totalAbsences: 0,
-    scheduleCount: 0,
-    materialCount: 0,
-    evaluationCount: 0,
-    pendingTaskCount: 0,
-    unreadNotificationCount: 0,
-  },
 };
 
 const DAY_NAMES = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -62,7 +50,7 @@ type FaltasOptimisticAction =
 
 export function useFaltasPage() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const { dashboard, error, refetch, isLoading } = useUserDashboard({ include: ["schedules", "attendances"] });
   const base = dashboard ?? EMPTY;
 
   const [optimistic, setOptimistic] = useOptimistic(

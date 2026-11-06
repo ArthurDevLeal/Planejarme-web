@@ -14,7 +14,7 @@ import { useCreateDiscipline } from "@/hooks/use-disciplines";
 import { useCreateEvaluation } from "@/hooks/use-evaluations";
 import { useSetAttendance } from "@/hooks/use-schedules";
 import { useCreateTask, useSetTaskCompletion } from "@/hooks/use-tasks";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { academicDate, endOfAcademicDay } from "@/lib/academic-date";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { DisciplineFormValues } from "@/schemas/dashboard/forms/discipline-form-schema";
@@ -43,23 +43,11 @@ const emptyDashboard: Dashboard = {
   },
   disciplines: [],
   tasks: [],
-  inboxItems: [],
-  notifications: [],
-  summary: {
-    disciplineCount: 0,
-    totalWorkloadHours: 0,
-    totalAbsences: 0,
-    scheduleCount: 0,
-    materialCount: 0,
-    evaluationCount: 0,
-    pendingTaskCount: 0,
-    unreadNotificationCount: 0,
-  },
 };
 
 export function useTodayDashboard() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const { dashboard, error, refetch, isLoading } = useUserDashboard({ include: ["schedules", "evaluations"], tasks: true });
   const base = dashboard ?? emptyDashboard;
   const [settledOperations, setSettledOperations] = useState<Set<string>>(new Set());
   const [optimistic, dispatch] = useOptimistic(

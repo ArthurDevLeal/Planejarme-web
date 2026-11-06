@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { usersApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { useApiMutation } from "@/hooks/use-api";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { useCopyDisciplines, useCreateSemester, useSetCurrentSemester } from "@/hooks/use-semesters";
 import { toast } from "@/components/ui/toast";
 import { formatISODate, toISODate, addMonthsISO } from "@/lib/date";
@@ -68,7 +68,7 @@ function messageOf(error: unknown, fallback: string) {
 
 export function useSettingsPage() {
   const router = useRouter();
-  const { dashboard, isLoading, error, refetch } = useUserDashboard("me");
+  const { dashboard, isLoading, error, refetch } = useUserDashboard();
   const base = dashboard;
   const userId = base?.user?.id ?? "me";
 

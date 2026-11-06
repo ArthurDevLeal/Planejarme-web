@@ -3,7 +3,7 @@
 import { academicDate } from "@/lib/academic-date";
 import { useEffect, useMemo, useOptimistic, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { useCreateDiscipline } from "@/hooks/use-disciplines";
 import { useSetHistoricalAttendance } from "@/hooks/use-schedules";
 import { toast } from "@/components/ui/toast";
@@ -16,8 +16,7 @@ import type { DisciplineFormValues } from "@/schemas/dashboard/forms/discipline-
 
 const EMPTY: Dashboard = {
   user: { id: "", name: "", email: "", phone: null, course: null, institution: null, passingScore: 7, maxAbsencePct: 25 },
-  disciplines: [], tasks: [], inboxItems: [], notifications: [],
-  summary: { disciplineCount: 0, totalWorkloadHours: 0, totalAbsences: 0, scheduleCount: 0, materialCount: 0, evaluationCount: 0, pendingTaskCount: 0, unreadNotificationCount: 0 },
+  disciplines: [], tasks: [],
 };
 const DAY = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -29,7 +28,7 @@ function scheduleLabel(discipline: Discipline) {
 
 export function useDisciplinesPage() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const { dashboard, error, refetch, isLoading } = useUserDashboard({ include: ["schedules", "attendances", "evaluations"], tasks: true });
   const base = dashboard ?? EMPTY;
   const [optimistic, setOptimistic] = useOptimistic(base, (state: Dashboard, action: { type: "add" | "attendance"; discipline?: Discipline; id?: string; date?: string; attended?: boolean }) => {
     if (action.type === "add" && action.discipline) return { ...state, disciplines: [...state.disciplines, action.discipline].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")) };

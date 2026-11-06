@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useTransition } from "react";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { disciplinesApi, evaluationsApi } from "@/api/resources";
 import { academicDate } from "@/lib/academic-date";
 import {
@@ -25,7 +25,7 @@ export interface CalculadoraMediaPageProps {
 export function useCalculadoraMediaPage({
   initialDisciplineId,
 }: CalculadoraMediaPageProps = {}) {
-  const { dashboard, isLoading, error, refetch } = useUserDashboard("me");
+  const { dashboard, isLoading, error, refetch } = useUserDashboard({ include: ["evaluations"] });
 
   const disciplines = useMemo(
     () => dashboard?.disciplines ?? [],

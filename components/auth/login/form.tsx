@@ -8,6 +8,7 @@ import { LoginFormSchema } from "@/schemas/auth/login-form-schema";
 import { ApiException } from "@/types/api";
 
 import { usersApi } from "@/api/resources";
+import { routes } from "@/api/routes";
 import { isAccountConfigured, markAccountConfigured } from "@/lib/auth/account-config";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { IconLoader2, IconLogin } from "@tabler/icons-react";
@@ -30,11 +31,11 @@ export function FormComp() {
 
       let isConfigured = false;
       try {
-        const dashboard = await usersApi.dashboard("me");
+        const dashboard = await usersApi.context(routes.users.context);
         isConfigured = isAccountConfigured({
           course: dashboard?.user?.course,
           institution: dashboard?.user?.institution,
-          disciplinesCount: dashboard?.disciplines?.length,
+          disciplinesCount: dashboard?.disciplineCount,
         });
       } catch (checkErr) {
         console.warn("Não foi possível verificar configuração da conta no login:", checkErr);

@@ -7,7 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { useCreateEvaluation } from "@/hooks/use-evaluations";
 import { useCreateTask, useSetTaskCompletion } from "@/hooks/use-tasks";
 import { useSetHistoricalAttendance } from "@/hooks/use-schedules";
-import { useUserDashboard } from "@/hooks/use-user";
+import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { academicDate } from "@/lib/academic-date";
 import { addDays, fromKey, groupByDay, toKey } from "@/components/dashboard/tarefas/calendario/utils";
 import type { CalendarEvent, CalendarView, SubjectMeta, AbsenceCount } from "@/components/dashboard/tarefas/calendario/types";
@@ -22,8 +22,7 @@ import { ApiException } from "@/types/api";
 
 const EMPTY: Dashboard = {
   user: { id: "", name: "", email: "", phone: null, course: null, institution: null, passingScore: 7, maxAbsencePct: 25 },
-  disciplines: [], tasks: [], inboxItems: [], notifications: [],
-  summary: { disciplineCount: 0, totalWorkloadHours: 0, totalAbsences: 0, scheduleCount: 0, materialCount: 0, evaluationCount: 0, pendingTaskCount: 0, unreadNotificationCount: 0 },
+  disciplines: [], tasks: [],
 };
 
 const BRASILIA = "America/Sao_Paulo";
@@ -124,7 +123,7 @@ function reducer(state: Dashboard, action: Action): Dashboard {
 
 export function useCalendarPage() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const { dashboard, error, refetch, isLoading } = useUserDashboard({ include: ["schedules", "evaluations"], tasks: true });
   const base = dashboard ?? EMPTY;
   const [optimistic, dispatch] = useOptimistic(base, reducer);
   const todayKey = optimistic.today ?? academicDate();

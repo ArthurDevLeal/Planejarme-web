@@ -5,11 +5,21 @@ import { Button } from "@/components/ui/button";
 import { MenuItem } from "@/components/ui/menu";
 import { IconArrowRight, IconDownload, IconShare, IconTrash, IconUsers } from "@tabler/icons-react";
 import type { Material } from "@/schemas/dashboard/material-schema";
-import { formatFileSize, formatMaterialDate } from "@/lib/arquivos-helpers";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMaterialImage } from "@/hooks/use-task-attachments";
+import { formatFileSize, formatMaterialDate, getFileKind } from "@/lib/arquivos-helpers";
 import { useArquivosContext } from "./visao-geral/context";
 import { DeleteMaterialDialog } from "./delete-material-dialog";
 import { ItemMenu } from "./drive/folder-tile";
 import { FileIcon } from "./file-icon";
+
+function ImageThumb({ material }: { material: Material }) {
+  const { data, error } = useMaterialImage(material.id);
+  if (error) return <FileIcon material={material} className="size-6 shrink-0 text-muted-foreground" />;
+  if (!data) return <Skeleton className="size-10 shrink-0 rounded-xl" />;
+  // eslint-disable-next-line @next/next/no-img-element -- URL assinada de outro host e com validade curta.
+  return <img src={data.downloadUrl} alt="" className="size-10 shrink-0 rounded-xl object-cover" />;
+}
 
 export function DocumentsList({ files, searching }: { files: Material[]; searching: boolean }) {
   const { openPreview, downloadMaterial, deleteMaterial, isLoading, disciplines, allDisciplines, sharedKeys, drive } = useArquivosContext();
@@ -46,7 +56,11 @@ export function DocumentsList({ files, searching }: { files: Material[]; searchi
 
           return (
             <li key={documento.id} className="relative flex min-w-0 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-foreground/[0.03]">
-              <FileIcon material={documento} className="size-6 shrink-0 text-muted-foreground" />
+              {getFileKind(documento) === "image" ? (
+                <ImageThumb material={documento} />
+              ) : (
+                <FileIcon material={documento} className="size-6 shrink-0 text-muted-foreground" />
+              )}
               <button
                 type="button"
                 onClick={() => openPreview(documento, files)}

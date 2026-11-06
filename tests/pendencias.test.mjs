@@ -8,12 +8,12 @@ const { load } = setup(() => {
 
 const {
   formatTaskDueDate,
-  getTaskSectionId,
   PRIORITY_LABEL,
   PRIORITY_DIFF_MAP,
 } = load("@/lib/pendencias-helpers");
 
 const { shiftDate } = load("@/lib/academic-date");
+const { columnForStatus } = load("@/components/dashboard/tarefas/pendencias/board-data");
 
 test("formatTaskDueDate formata corretamente os estados de prazo", () => {
   const today = "2026-10-13";
@@ -38,32 +38,11 @@ test("formatTaskDueDate formata corretamente os estados de prazo", () => {
   assert.equal(formatTaskDueDate(tomorrowIso, today, false), "Amanhã · 23:59");
 });
 
-test("getTaskSectionId distribui tarefas entre overdue, upcoming e completed", () => {
-  const today = "2026-10-13";
-
-  const completedTask = {
-    id: "1",
-    title: "Tarefa 1",
-    status: "COMPLETED",
-    dueDate: "2026-10-10T15:00:00Z",
-  };
-  assert.equal(getTaskSectionId(completedTask, today), "completed");
-
-  const overdueTask = {
-    id: "2",
-    title: "Tarefa 2",
-    status: "PENDING",
-    dueDate: "2026-10-11T15:00:00Z",
-  };
-  assert.equal(getTaskSectionId(overdueTask, today), "overdue");
-
-  const upcomingTask = {
-    id: "3",
-    title: "Tarefa 3",
-    status: "PENDING",
-    dueDate: "2026-10-14T15:00:00Z",
-  };
-  assert.equal(getTaskSectionId(upcomingTask, today), "upcoming");
+test("columnForStatus leva a tarefa pendente vencida para A fazer", () => {
+  assert.equal(columnForStatus("PENDING"), "todo");
+  assert.equal(columnForStatus("OVERDUE"), "todo");
+  assert.equal(columnForStatus("IN_PROGRESS"), "doing");
+  assert.equal(columnForStatus("COMPLETED"), "done");
 });
 
 test("PRIORITY_LABEL e PRIORITY_DIFF_MAP mapeiam todas as prioridades esperadas", () => {

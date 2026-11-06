@@ -9,18 +9,18 @@ import { useUserDashboard } from "@/hooks/use-user";
 import { toast } from "@/components/ui/toast";
 import { ApiException } from "@/types/api";
 import { academicDate, endOfAcademicDay, shiftDate, weekday } from "@/lib/academic-date";
-import {
-  formatTaskDueDate,
-  getTaskDateKey,
-  getTaskSectionId,
-  PRIORITY_LABEL,
-} from "@/lib/pendencias-helpers";
+import { formatTaskDueDate, getTaskDateKey, PRIORITY_LABEL } from "@/lib/pendencias-helpers";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
-import type { Task } from "@/schemas/dashboard/task-schema";
-import type { TaskFormValues, TaskPriority } from "@/schemas/dashboard/forms/task-form-schema";
+import type { Task, UpdateTaskInput } from "@/schemas/dashboard/task-schema";
+import type { TaskFormValues } from "@/schemas/dashboard/forms/task-form-schema";
 import type { DisciplineOption } from "@/components/dashboard/new-record/types";
-import type { BoardColumn, BoardTask } from "@/components/dashboard/tarefas/pendencias/board-data";
-import type { ListTask } from "@/components/dashboard/tarefas/pendencias/list-data";
+import {
+  BOARD_COLUMNS,
+  columnForStatus,
+  type BoardColumn,
+  type BoardColumnId,
+  type BoardStatus,
+} from "@/components/dashboard/tarefas/pendencias/board-data";
 
 const EMPTY: Dashboard = {
   user: {
@@ -58,8 +58,10 @@ export interface PendenciasPageInitialData {
 type OptimisticTaskAction =
   | { type: "add"; task: Task }
   | { type: "update"; task: Task }
-  | { type: "toggle"; id: string; completed: boolean }
   | { type: "delete"; id: string };
+
+/** Campos que o drawer e o quadro alteram. `dueDate` vem como AAAA-MM-DD. */
+export type TaskPatch = Pick<UpdateTaskInput, "title" | "disciplineId" | "dueDate" | "priority" | "status">;
 
 export function usePendenciasPage({
   initialData,
@@ -91,20 +93,6 @@ export function usePendenciasPage({
           ),
         };
       }
-      if (action.type === "toggle") {
-        return {
-          ...state,
-          tasks: state.tasks.map((task) =>
-            task.id === action.id
-              ? {
-                  ...task,
-                  status: action.completed ? "COMPLETED" : "PENDING",
-                  completedAt: action.completed ? new Date().toISOString() : null,
-                }
-              : task,
-          ),
-        };
-      }
       if (action.type === "delete") {
         return {
           ...state,
@@ -116,7 +104,6 @@ export function usePendenciasPage({
   );
 
   const [search, setSearch] = useState("");
-  const [view, setView] = useState<"list" | "kanban">("list");
   const [availableFilters, setAvailableFilters] = useState<string[]>([
     "Alta prioridade",
     "Esta semana",
@@ -126,14 +113,11 @@ export function usePendenciasPage({
 
   // Dialog states
   const [newRecordOpen, setNewRecordOpen] = useState(false);
-  const [newRecordPriority, setNewRecordPriority] = useState<TaskPriority>("medium");
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
+  const [newRecordStatus, setNewRecordStatus] = useState<BoardStatus>("PENDING");
+  const [openedTaskId, setOpenedTaskId] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-
-  const [isSaving, setIsSaving] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const today = optimistic.today ?? initialDate ?? academicDate();
 
@@ -205,321 +189,159 @@ export function usePendenciasPage({
     return list;
   }, [optimistic.tasks, search, activeFilters, today]);
 
-  // List Sections Mapping
-  const listSections = useMemo(() => {
-    const overdueTasks: (ListTask & { raw: Task })[] = [];
-    const upcomingTasks: (ListTask & { raw: Task })[] = [];
-    const completedTasks: (ListTask & { raw: Task })[] = [];
-
-    for (const task of filteredTasks) {
-      const isCompleted = task.status === "COMPLETED";
-      const sectionId = getTaskSectionId(task, today);
-      const item: ListTask & { raw: Task } = {
-        id: task.id,
-        title: task.title,
-        discipline: task.discipline?.name ?? "Sem disciplina",
-        priority: PRIORITY_LABEL[task.priority] ?? "Média",
-        dueDate: formatTaskDueDate(task.dueDate, today, isCompleted),
-        state: sectionId,
-        raw: task,
-      };
-
-      if (sectionId === "overdue") {
-        overdueTasks.push(item);
-      } else if (sectionId === "upcoming") {
-        upcomingTasks.push(item);
-      } else {
-        completedTasks.push(item);
-      }
-    }
-
-    return [
-      {
-        id: "overdue" as const,
-        title: "Em atraso",
-        tasks: overdueTasks,
-      },
-      {
-        id: "upcoming" as const,
-        title: "Vence hoje e esta semana",
-        tasks: upcomingTasks,
-      },
-      {
-        id: "completed" as const,
-        title: "Concluídas recentemente",
-        tasks: completedTasks,
-      },
-    ];
-  }, [filteredTasks, today]);
-
-  // Board Columns Mapping
   const boardColumns: BoardColumn[] = useMemo(() => {
-    const lowTasks: (BoardTask & { raw: Task })[] = [];
-    const mediumTasks: (BoardTask & { raw: Task })[] = [];
-    const highTasks: (BoardTask & { raw: Task })[] = [];
-    const doneTasks: (BoardTask & { raw: Task })[] = [];
+    const columns = Object.fromEntries(
+      BOARD_COLUMNS.map((column) => [column.id, { ...column, tasks: [], lateCount: 0 } as BoardColumn]),
+    ) as Record<BoardColumnId, BoardColumn>;
 
-    for (const task of filteredTasks) {
-      const isCompleted = task.status === "COMPLETED";
-      const p = task.priority.toUpperCase();
+    // A tarefa otimista entra no lugar certo e não pula quando a resposta da API chega.
+    const sorted = [...filteredTasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    for (const task of sorted) {
+      const column = columns[columnForStatus(task.status)];
+      const completed = task.status === "COMPLETED";
       const taskDate = getTaskDateKey(task.dueDate);
-      const dueState =
-        taskDate < today && !isCompleted
-          ? "late"
-          : taskDate === today
-            ? "today"
-            : undefined;
+      const late = !completed && taskDate < today;
+      const dueDate = formatTaskDueDate(task.dueDate, today, completed);
 
-      const item: BoardTask & { raw: Task } = {
+      if (late) column.lateCount += 1;
+      else if (!completed) column.nextDue ??= dueDate.split(" · ")[0];
+
+      column.tasks.push({
         id: task.id,
         title: task.title,
         discipline: task.discipline?.name ?? "Sem disciplina",
         priority: PRIORITY_LABEL[task.priority] ?? "Média",
-        dueDate: formatTaskDueDate(task.dueDate, today, isCompleted),
-        dueState,
-        assignees: [],
-        accent:
-          p === "HIGH" || p === "URGENT"
-            ? "orange"
-            : p === "LOW"
-              ? "blue"
-              : isCompleted
-                ? "green"
-                : "violet",
-        raw: task,
-      };
-
-      if (isCompleted) {
-        doneTasks.push(item);
-      } else if (p === "LOW") {
-        lowTasks.push(item);
-      } else if (p === "HIGH" || p === "URGENT") {
-        highTasks.push(item);
-      } else {
-        mediumTasks.push(item);
-      }
+        dueDate,
+        dueState: late ? "late" : taskDate === today ? "today" : undefined,
+        attachments: task._count?.materials ?? 0,
+        completed,
+        syncing: task.id.startsWith("pending-"),
+      });
     }
 
-    return [
-      {
-        id: "low",
-        title: "Baixa prioridade",
-        tone: "blue",
-        tasks: lowTasks,
-      },
-      {
-        id: "medium",
-        title: "Média prioridade",
-        tone: "violet",
-        tasks: mediumTasks,
-      },
-      {
-        id: "high",
-        title: "Alta prioridade",
-        tone: "orange",
-        tasks: highTasks,
-      },
-      {
-        id: "done",
-        title: "Concluídas",
-        tone: "green",
-        tasks: doneTasks,
-      },
-    ];
+    return BOARD_COLUMNS.map((column) => columns[column.id]);
   }, [filteredTasks, today]);
 
-  // Mutations
-  async function createTask(values: TaskFormValues): Promise<boolean> {
-    if (!base.user.id) return false;
-    const timestamp = new Date().toISOString();
-    const id = `pending-${crypto.randomUUID()}`;
-    const isoDueDate = endOfAcademicDay(values.dueDate);
-    const upperPriority = values.priority.toUpperCase();
-
-    const provisional: Task = {
-      id,
-      title: values.title,
-      disciplineId: values.disciplineId,
-      dueDate: isoDueDate,
-      priority: upperPriority,
-      status: "PENDING",
-      completedAt: null,
-      userId: base.user.id,
-      discipline: base.disciplines.find((d) => d.id === values.disciplineId)
-        ? {
-            id: values.disciplineId,
-            name: base.disciplines.find((d) => d.id === values.disciplineId)!.name,
-          }
-        : null,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    };
-
-    startTransition(() => {
-      setOptimistic({ type: "add", task: provisional });
-    });
-
-    try {
-      setIsSaving(true);
-      await tasksApi.create({
-        title: values.title,
-        disciplineId: values.disciplineId,
-        dueDate: isoDueDate,
-        priority: upperPriority,
-        status: "PENDING",
-        userId: base.user.id,
-      });
-      await invalidateResource("tasks", mutate);
-      toast.add({
-        type: "success",
-        title: "Tarefa criada!",
-        description: "Sua tarefa foi adicionada com sucesso.",
-      });
-      setNewRecordOpen(false);
-      return true;
-    } catch (err) {
-      const message =
-        err instanceof ApiException
-          ? err.message
-          : "Não foi possível criar a tarefa.";
-      toast.add({ type: "error", title: "Erro ao criar", description: message });
-      refetch();
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  async function updateTask(id: string, values: TaskFormValues): Promise<boolean> {
-    const previous = optimistic.tasks.find((t) => t.id === id);
-    if (!previous) return false;
-
-    const isoDueDate = endOfAcademicDay(values.dueDate);
-    const upperPriority = values.priority.toUpperCase();
-
-    const updated: Task = {
-      ...previous,
-      title: values.title,
-      disciplineId: values.disciplineId,
-      dueDate: isoDueDate,
-      priority: upperPriority,
-      discipline: base.disciplines.find((d) => d.id === values.disciplineId)
-        ? {
-            id: values.disciplineId,
-            name: base.disciplines.find((d) => d.id === values.disciplineId)!.name,
-          }
-        : null,
-      updatedAt: new Date().toISOString(),
-    };
-
-    startTransition(() => {
-      setOptimistic({ type: "update", task: updated });
-    });
-
-    try {
-      setIsSaving(true);
-      await tasksApi.update(id, {
-        title: values.title,
-        disciplineId: values.disciplineId,
-        dueDate: isoDueDate,
-        priority: upperPriority,
-      });
-      await invalidateResource("tasks", mutate);
-      toast.add({
-        type: "success",
-        title: "Tarefa atualizada!",
-        description: "As alterações foram salvas com sucesso.",
-      });
-      setEditingTask(null);
-      setEditOpen(false);
-      return true;
-    } catch (err) {
-      const message =
-        err instanceof ApiException
-          ? err.message
-          : "Não foi possível atualizar a tarefa.";
-      toast.add({ type: "error", title: "Erro ao atualizar", description: message });
-      refetch();
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  async function toggleTask(id: string, completed: boolean) {
-    startTransition(() => {
-      setOptimistic({ type: "toggle", id, completed });
-    });
-
-    try {
-      if (completed) {
-        await tasksApi.complete(id);
-      } else {
-        await tasksApi.update(id, { status: "PENDING" });
+  /** A tela muda na hora; a API sincroniza por trás. Se falhar, o otimista se desfaz e o toast avisa. */
+  function sync(
+    action: OptimisticTaskAction,
+    save: () => Promise<unknown>,
+    feedback: { error: string; success?: string; retry?: () => void },
+  ) {
+    startTransition(async () => {
+      setOptimistic(action);
+      try {
+        await save();
+        await invalidateResource("tasks", mutate);
+        if (feedback.success) toast.add({ type: "success", title: feedback.success });
+      } catch (err) {
+        toast.add({
+          type: "error",
+          title: feedback.error,
+          description: err instanceof ApiException ? err.message : "A alteração foi desfeita.",
+          actionProps: feedback.retry ? { children: "Tentar de novo", onClick: feedback.retry } : undefined,
+        });
+        await refetch();
       }
-      await invalidateResource("tasks", mutate);
-      toast.add({
-        type: "success",
-        title: completed ? "Tarefa concluída!" : "Tarefa reaberta!",
-        description: completed
-          ? "Parabéns por finalizar mais uma entrega."
-          : "A tarefa voltou para as pendências.",
-      });
-    } catch (err) {
-      const message =
-        err instanceof ApiException
-          ? err.message
-          : "Não foi possível atualizar o status da tarefa.";
-      toast.add({ type: "error", title: "Erro", description: message });
-      refetch();
-    }
-  }
-
-  async function deleteTask(id: string): Promise<void> {
-    startTransition(() => {
-      setOptimistic({ type: "delete", id });
     });
-
-    try {
-      setIsDeleting(true);
-      await tasksApi.remove(id);
-      await invalidateResource("tasks", mutate);
-      toast.add({
-        type: "success",
-        title: "Tarefa na lixeira",
-        description: "Você pode restaurá-la em até 30 dias.",
-      });
-      setDeletingTask(null);
-      setDeleteOpen(false);
-    } catch (err) {
-      const message =
-        err instanceof ApiException
-          ? err.message
-          : "Não foi possível excluir a tarefa.";
-      toast.add({ type: "error", title: "Erro ao excluir", description: message });
-      refetch();
-    } finally {
-      setIsDeleting(false);
-    }
   }
 
-  function openEdit(task: Task) {
-    setEditingTask(task);
-    setEditOpen(true);
+  function createTask(values: TaskFormValues, status = newRecordStatus): Promise<boolean> {
+    const timestamp = new Date().toISOString();
+    const input = {
+      title: values.title,
+      disciplineId: values.disciplineId,
+      dueDate: endOfAcademicDay(values.dueDate),
+      priority: values.priority.toUpperCase(),
+      status,
+      userId: base.user.id,
+    };
+    const discipline = base.disciplines.find((d) => d.id === values.disciplineId);
+
+    sync(
+      {
+        type: "add",
+        task: {
+          ...input,
+          id: `pending-${crypto.randomUUID()}`,
+          completedAt: null,
+          discipline: discipline ? { id: discipline.id, name: discipline.name } : null,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+      },
+      () => tasksApi.create(input),
+      { error: "Não foi possível criar a tarefa", retry: () => void createTask(values, status) },
+    );
+    setNewRecordOpen(false);
+    return Promise.resolve(true);
+  }
+
+  function patchTask(id: string, patch: TaskPatch, success?: string) {
+    const previous = optimistic.tasks.find((task) => task.id === id);
+    if (!previous) return;
+
+    const input = { ...patch, ...(patch.dueDate ? { dueDate: endOfAcademicDay(patch.dueDate) } : {}) };
+    const discipline = patch.disciplineId ? base.disciplines.find((d) => d.id === patch.disciplineId) : undefined;
+    const completedAt =
+      patch.status === undefined
+        ? previous.completedAt
+        : patch.status === "COMPLETED"
+          ? new Date().toISOString()
+          : null;
+
+    sync(
+      {
+        type: "update",
+        task: {
+          ...previous,
+          ...input,
+          completedAt,
+          discipline: discipline ? { id: discipline.id, name: discipline.name } : previous.discipline,
+        },
+      },
+      () => tasksApi.update(id, input),
+      { error: "Não foi possível salvar a tarefa", success, retry: () => patchTask(id, patch, success) },
+    );
+  }
+
+  function moveTask(id: string, status: BoardStatus) {
+    const current = optimistic.tasks.find((task) => task.id === id);
+    if (current && columnForStatus(current.status) !== columnForStatus(status)) patchTask(id, { status });
+  }
+
+  function toggleTask(id: string, completed: boolean) {
+    patchTask(id, { status: completed ? "COMPLETED" : "PENDING" }, completed ? "Tarefa concluída!" : "Tarefa reaberta!");
+  }
+
+  function deleteTask(id: string) {
+    sync({ type: "delete", id }, () => tasksApi.remove(id), {
+      error: "Não foi possível excluir a tarefa",
+      success: "Tarefa na lixeira. Você pode restaurá-la em até 30 dias.",
+    });
+  }
+
+  function openTask(id: string) {
+    setOpenedTaskId(id);
+    setDrawerOpen(true);
   }
 
   function openDelete(task: Task) {
+    // O diálogo fica fora do drawer: com ele aberto, o clique na confirmação contaria como clique fora.
+    setDrawerOpen(false);
     setDeletingTask(task);
     setDeleteOpen(true);
   }
 
-  function openAddInColumn(columnId: string) {
-    if (columnId === "low" || columnId === "medium" || columnId === "high") {
-      setNewRecordPriority(columnId as TaskPriority);
-    } else {
-      setNewRecordPriority("medium");
-    }
+  function openAddInColumn(status: BoardStatus) {
+    setNewRecordStatus(status);
     setNewRecordOpen(true);
+  }
+
+  // O botão "Nova tarefa" do topo abre sem coluna: volta para "A fazer" ao fechar.
+  function changeNewRecordOpen(open: boolean) {
+    setNewRecordOpen(open);
+    if (!open) setNewRecordStatus("PENDING");
   }
 
   const cardError = base.user.id ? null : (error?.message ?? initialError ?? null);
@@ -527,7 +349,7 @@ export function usePendenciasPage({
 
   // Objeto simples: createTask é recriada a cada render, então memoizar não traria ganho.
   const recordIntegration = {
-    isSaving,
+    isSaving: false,
     createTask,
     createEvaluation: async () => false,
     createDiscipline: async () => false,
@@ -536,34 +358,28 @@ export function usePendenciasPage({
   return {
     loading,
     error: cardError,
-    view,
-    setView,
     search,
     setSearch,
     availableFilters,
     activeFilters,
     toggleFilter,
     removeFilterTag,
-    listSections,
     boardColumns,
     disciplineOptions,
     newRecordOpen,
-    setNewRecordOpen,
-    newRecordPriority,
-    editingTask,
-    editOpen,
-    setEditOpen,
+    setNewRecordOpen: changeNewRecordOpen,
+    openedTask: optimistic.tasks.find((task) => task.id === openedTaskId) ?? null,
+    drawerOpen,
+    setDrawerOpen,
     deletingTask,
     deleteOpen,
     setDeleteOpen,
-    isSaving,
-    isDeleting,
     recordIntegration,
-    createTask,
-    updateTask,
+    patchTask,
+    moveTask,
     deleteTask,
     toggleTask,
-    openEdit,
+    openTask,
     openDelete,
     openAddInColumn,
   };

@@ -32,7 +32,6 @@ export const cardRequests = {
   "file-inbox": "Classificação da inbox",
   "overview-inbox": "Arquivos pendentes",
   resources: "Links de disciplinas",
-  "tasks-list": "Lista de tarefas",
   "tasks-board": "Quadro Kanban",
   "calendar-events": "Eventos do calendário",
   "calendar-details": "Detalhes do evento",

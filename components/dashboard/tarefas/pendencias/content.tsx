@@ -31,34 +31,33 @@ export function PendenciasContent(props: PendenciasPageInitialData) {
         }
       />
 
-      <div className="flex min-h-0 flex-col gap-5">
-        <Dashboard.Tarefas.Pendencias.Views
-          filters={screen.availableFilters}
-          activeFilters={screen.activeFilters}
-          onToggleFilter={screen.toggleFilter}
-          onRemoveFilter={screen.removeFilterTag}
-          search={screen.search}
-          onSearchChange={screen.setSearch}
-          view={screen.view}
-          onViewChange={screen.setView}
-          sections={screen.listSections}
-          columns={screen.boardColumns}
-          onToggleTask={screen.toggleTask}
-          onEditTask={screen.openEdit}
-          onDeleteTask={screen.openDelete}
-          onAddTaskInColumn={screen.openAddInColumn}
-          isLoading={screen.loading}
-          error={screen.error}
-        />
-      </div>
+      <Dashboard.Tarefas.Pendencias.Views
+        search={{
+          filters: screen.availableFilters,
+          activeFilters: screen.activeFilters,
+          onToggleFilter: screen.toggleFilter,
+          onRemoveFilter: screen.removeFilterTag,
+          search: screen.search,
+          onSearchChange: screen.setSearch,
+        }}
+        board={{
+          columns: screen.boardColumns,
+          onAddTask: screen.openAddInColumn,
+          onOpenTask: screen.openTask,
+          onToggleTask: screen.toggleTask,
+          onMoveTask: screen.moveTask,
+        }}
+        isLoading={screen.loading}
+        error={screen.error}
+      />
 
-      <Dashboard.Tarefas.Pendencias.EditDialog
-        task={screen.editingTask}
+      <Dashboard.Tarefas.Pendencias.Drawer
+        task={screen.openedTask}
         disciplines={screen.disciplineOptions}
-        open={screen.editOpen}
-        onOpenChange={screen.setEditOpen}
-        onSave={screen.updateTask}
-        isSaving={screen.isSaving}
+        open={screen.drawerOpen}
+        onOpenChange={screen.setDrawerOpen}
+        onChange={screen.patchTask}
+        onDelete={screen.openDelete}
       />
 
       <Dashboard.Tarefas.Pendencias.DeleteDialog
@@ -66,7 +65,6 @@ export function PendenciasContent(props: PendenciasPageInitialData) {
         open={screen.deleteOpen}
         onOpenChange={screen.setDeleteOpen}
         onConfirm={screen.deleteTask}
-        isDeleting={screen.isDeleting}
       />
     </div>
   );

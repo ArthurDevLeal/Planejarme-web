@@ -1,34 +1,42 @@
-import type { AsyncCardProps } from "../../card-state";
 import { Dashboard } from "@/components/dashboard";
-import type { BoardColumn } from "./board-data";
+import type { AsyncCardProps } from "../../card-state";
+import type { BoardColumn, BoardStatus } from "./board-data";
 
 interface PendenciasBoardProps extends AsyncCardProps {
-  columns?: BoardColumn[];
-  onAddTask?: (columnId: string) => void;
+  columns: BoardColumn[];
+  onAddTask: (status: BoardStatus) => void;
+  onOpenTask: (id: string) => void;
+  onToggleTask: (id: string, completed: boolean) => void;
+  onMoveTask: (id: string, status: BoardStatus) => void;
 }
 
 export function PendenciasBoard({
-  columns = Dashboard.Tarefas.Pendencias.BoardColumns,
+  columns,
   onAddTask,
-  ...state
+  onOpenTask,
+  onToggleTask,
+  onMoveTask,
+  isLoading,
+  error,
 }: PendenciasBoardProps) {
+  if (error) return <Dashboard.Card error={error} requestKey="tasks-board" />;
+
   return (
     <section
-      className="flex flex-col gap-4"
       aria-label="Quadro Kanban de tarefas"
+      className="grid items-start gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))]"
     >
-      <div className="min-w-0">
-        <div className="card-grid gap-5 items-start">
-          {columns.map((column) => (
-            <Dashboard.Tarefas.Pendencias.BoardColumn
-              {...state}
-              key={column.id}
-              column={column}
-              onAddTask={onAddTask}
-            />
-          ))}
-        </div>
-      </div>
+      {columns.map((column) => (
+        <Dashboard.Tarefas.Pendencias.BoardColumn
+          key={column.id}
+          column={column}
+          isLoading={isLoading}
+          onAddTask={onAddTask}
+          onOpenTask={onOpenTask}
+          onToggleTask={onToggleTask}
+          onMoveTask={onMoveTask}
+        />
+      ))}
     </section>
   );
 }

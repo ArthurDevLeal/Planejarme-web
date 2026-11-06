@@ -11,11 +11,11 @@ Os cards de dados substituem todo o conteúdo interno durante o carregamento. O 
 | Faltas | Três resumos de frequência e card de faltas por disciplina |
 | Calculadora | Resumos de notas, histórico/tabela de avaliações e nota final |
 | Arquivos | Documentos/PDFs, atalhos, classificação da inbox, arquivos pendentes e links de disciplinas |
-| Pendências | Seções da lista e colunas Kanban, incluindo os cards de cada tarefa |
+| Pendências | Colunas do Kanban, com as linhas de cada tarefa |
 | Calendário | Mês, semana, lista/agenda e detalhes de aula, prova ou tarefa |
 | Estatísticas | Indicadores, comparativo, distribuição de faltas, evolução de notas e insights; validações adicionais em `ESTATISTICAS.md` |
 
-As 24 chaves de requisição estão em `components/dashboard/card-state.tsx`. Cards de uma mesma lista recebem o estado do grupo; cards individuais também aceitam estado próprio. Header, sidebar, busca, seletores de visualização e entrada de novos registros continuam disponíveis. Upload e onboarding são áreas de entrada do usuário, sem dados remotos a carregar neste projeto, e permanecem utilizáveis.
+As 23 chaves de requisição estão em `components/dashboard/card-state.tsx`. Cards de uma mesma lista recebem o estado do grupo; cards individuais também aceitam estado próprio. Header, sidebar, busca, seletores de visualização e entrada de novos registros continuam disponíveis. Upload e onboarding são áreas de entrada do usuário, sem dados remotos a carregar neste projeto, e permanecem utilizáveis.
 
 ## Integração com APIs
 

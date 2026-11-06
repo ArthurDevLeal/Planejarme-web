@@ -1,7 +1,4 @@
 import { academicDate, shiftDate, weekday } from "./academic-date";
-import type { Task } from "@/schemas/dashboard/task-schema";
-
-export type PendenciasListSectionId = "overdue" | "upcoming" | "completed";
 
 export const PRIORITY_LABEL: Record<string, "Alta" | "Média" | "Baixa"> = {
   HIGH: "Alta",
@@ -78,15 +75,4 @@ export function formatTaskDueDate(dueDateIso: string, today: string, isCompleted
   }
 
   return `${day} ${monthName}`;
-}
-
-export function getTaskSectionId(task: Task, today: string): PendenciasListSectionId {
-  if (task.status === "COMPLETED") {
-    return "completed";
-  }
-  const taskDate = getTaskDateKey(task.dueDate);
-  if (taskDate < today) {
-    return "overdue";
-  }
-  return "upcoming";
 }

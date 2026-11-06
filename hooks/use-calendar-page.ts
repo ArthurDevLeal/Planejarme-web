@@ -268,7 +268,7 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
       const id = `pending-${crypto.randomUUID()}`;
       const discipline = optimistic.disciplines.find((item) => item.id === values.disciplineId);
       const task = { ...input, id, disciplineId: values.disciplineId, discipline: discipline ? { id: discipline.id, name: discipline.name } : null, completedAt: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } as Task;
-      perform("create-task", { type: "task", task }, async () => { await saveTask(input); }, "Tarefa criada!");
+      perform(`create-${id}`, { type: "task", task }, async () => { await saveTask(input); }, "Tarefa criada!");
       return true;
     }
     const id = `pending-${crypto.randomUUID()}`;

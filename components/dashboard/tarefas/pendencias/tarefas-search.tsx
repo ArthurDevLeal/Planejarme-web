@@ -1,12 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  IconAdjustments,
-  IconLayoutKanbanFilled,
-  IconListCheckFilled,
-  IconX,
-} from "@tabler/icons-react";
+import { IconAdjustments, IconX } from "@tabler/icons-react";
 
 interface DisciplineSearchProps {
   filters: string[];
@@ -15,8 +10,6 @@ interface DisciplineSearchProps {
   onRemoveFilter?: (filter: string) => void;
   search?: string;
   onSearchChange?: (value: string) => void;
-  view: "list" | "kanban";
-  onViewChange: (view: "list" | "kanban") => void;
 }
 
 export function TarefasSearch({
@@ -26,8 +19,6 @@ export function TarefasSearch({
   onRemoveFilter,
   search = "",
   onSearchChange,
-  view,
-  onViewChange,
 }: DisciplineSearchProps) {
   return (
     <div className="flex flex-col gap-1">
@@ -36,7 +27,7 @@ export function TarefasSearch({
         <Input
           id="task-search"
           className="min-w-0 flex-1 basis-48"
-          placeholder="Digite aqui para pesquisar sua matéria"
+          placeholder="Busque por tarefa ou disciplina"
           value={search}
           onChange={(e) => onSearchChange?.(e.target.value)}
         />
@@ -53,28 +44,6 @@ export function TarefasSearch({
         >
           <IconAdjustments />
         </Button>
-        <div className="flex gap-2">
-          <Button
-            size="icon-lg"
-            variant={view === "list" ? "default" : "secondary"}
-            className="size-12"
-            aria-label="Visualização em lista"
-            aria-pressed={view === "list"}
-            onClick={() => onViewChange("list")}
-          >
-            <IconListCheckFilled />
-          </Button>
-          <Button
-            size="icon-lg"
-            variant={view === "kanban" ? "default" : "secondary"}
-            className="size-12"
-            aria-label="Visualização Kanban"
-            aria-pressed={view === "kanban"}
-            onClick={() => onViewChange("kanban")}
-          >
-            <IconLayoutKanbanFilled />
-          </Button>
-        </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {filters.map((filter, index) => {

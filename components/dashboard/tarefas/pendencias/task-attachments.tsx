@@ -8,7 +8,7 @@ import { useTaskAttachments } from "@/hooks/use-task-attachments";
 import { ApiException } from "@/types/api";
 import { IconFileText, IconLink, IconLoader2, IconPaperclip, IconTrash, IconUpload } from "@tabler/icons-react";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt,.xlsx,.pptx";
 
 function errorMessage(err: unknown, fallback: string) {
@@ -45,7 +45,7 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
   async function handleFile(file: File | undefined) {
     if (fileInput.current) fileInput.current.value = "";
     if (!file) return;
-    if (file.size > MAX_BYTES) {
+    if (file.size > MAX_ATTACHMENT_BYTES) {
       toast.add({
         type: "error",
         title: "Arquivo maior que 10 MB",

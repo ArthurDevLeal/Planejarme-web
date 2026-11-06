@@ -205,6 +205,34 @@
   }
 }
 
+/* Texto do drawer da tarefa. O Tailwind zera listas e títulos; aqui eles voltam. */
+.task-editor {
+  min-height: 9rem;
+  padding: 0.25rem 0.875rem 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  outline: none;
+
+  > * + * { margin-top: 0.5rem; }
+  h2 { margin-top: 1rem; font-size: 1.125rem; font-weight: 700; }
+  h3 { margin-top: 0.75rem; font-size: 1rem; font-weight: 700; }
+  ul:not([data-type="taskList"]) { padding-left: 1.25rem; list-style: disc; }
+  ol { padding-left: 1.25rem; list-style: decimal; }
+  a { color: var(--primary); text-decoration: underline; }
+  ul[data-type="taskList"] li { display: flex; gap: 0.5rem; }
+  ul[data-type="taskList"] li > label { margin-top: 0.15rem; }
+  ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
+  ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--muted-foreground); text-decoration: line-through; }
+  p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .ProseMirror-selectednode img { outline: 2px solid var(--ring); }
+}
+
 @utility card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));

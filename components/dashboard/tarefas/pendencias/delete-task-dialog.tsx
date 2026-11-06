@@ -15,21 +15,19 @@ interface DeleteTaskDialogProps {
   task: Task | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (id: string) => Promise<void>;
-  isDeleting?: boolean;
+  onConfirm: (id: string) => void;
 }
 
 export function DeleteTaskDialog({
   task,
   open,
   onOpenChange,
-  onConfirm,
-  isDeleting = false }: DeleteTaskDialogProps) {
+  onConfirm }: DeleteTaskDialogProps) {
   if (!task) return null;
 
-  async function handleConfirm() {
+  function handleConfirm() {
     if (!task) return;
-    await onConfirm(task.id);
+    onConfirm(task.id);
     onOpenChange(false);
   }
 
@@ -53,7 +51,6 @@ export function DeleteTaskDialog({
           <Button
             type="button"
             variant="outline"
-            disabled={isDeleting}
             onClick={() => onOpenChange(false)}
           >
             Cancelar
@@ -61,11 +58,10 @@ export function DeleteTaskDialog({
           <Button
             type="button"
             variant="destructive"
-            disabled={isDeleting}
             onClick={handleConfirm}
           >
             <IconTrash className="size-4 mr-1.5" />
-            {isDeleting ? "Excluindo..." : "Mover para a lixeira"}
+            Mover para a lixeira
           </Button>
         </DialogFooter>
       </DialogContent>

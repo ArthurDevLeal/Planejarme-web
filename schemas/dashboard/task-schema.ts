@@ -12,7 +12,16 @@ export const createTaskSchema = v.object({
 });
 export type CreateTaskInput = v.InferOutput<typeof createTaskSchema>;
 
-export const updateTaskSchema = v.partial(v.omit(createTaskSchema, ["userId"]));
+/** Documento do editor (Tiptap). A API só traz no detalhe da tarefa, não nas listas. */
+export const taskDescriptionSchema = v.looseObject({ type: v.literal("doc") });
+export type TaskDescription = v.InferOutput<typeof taskDescriptionSchema>;
+
+export const updateTaskSchema = v.partial(
+  v.object({
+    ...v.omit(createTaskSchema, ["userId"]).entries,
+    description: v.nullable(taskDescriptionSchema),
+  }),
+);
 export type UpdateTaskInput = v.InferOutput<typeof updateTaskSchema>;
 
 export const taskDisciplineSchema = v.object({
@@ -22,6 +31,7 @@ export const taskDisciplineSchema = v.object({
 export const taskSchema = v.object({
   id: v.string(),
   title: v.string(),
+  description: v.optional(v.nullable(taskDescriptionSchema)),
   dueDate: serializedDateSchema,
   priority: v.string(),
   status: v.string(),
@@ -29,6 +39,7 @@ export const taskSchema = v.object({
   userId: v.string(),
   disciplineId: v.nullable(v.string()),
   discipline: v.optional(v.nullable(taskDisciplineSchema)),
+  _count: v.optional(v.object({ materials: v.number() })),
   createdAt: serializedDateSchema,
   updatedAt: serializedDateSchema,
 });

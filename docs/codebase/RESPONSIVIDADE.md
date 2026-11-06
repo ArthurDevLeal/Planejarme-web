@@ -42,7 +42,7 @@ As seguintes interfaces foram examinadas no código, medidas no navegador e conf
 | Autenticação | Login e cadastro |
 | Configuração inicial | `/steps/1`, `/steps/2`, `/steps/3` |
 | Dashboard | Visão hoje, disciplinas, calculadora de média, faltas |
-| Tarefas | Pendências em lista e Kanban; calendário mensal, semanal e lista |
+| Tarefas | Pendências em Kanban; calendário mensal, semanal e lista |
 | Arquivos | Visão geral, materiais, atalhos, inbox |
 | Página ausente | Estado 404 de estatísticas |
 

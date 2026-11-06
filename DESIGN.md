@@ -183,6 +183,8 @@ The sky is three stops (top, mid, bottom) plus two blooms, redefined per `data-s
 
 **The Tiles Stay in the Nav Rule.** The indigo, amber and teal tile colors exist for sidebar group icons only. Indigo and teal do not appear in content.
 
+**The Board Paper Exception.** The Kanban in Minhas pendências is the one surface with warm paper columns: each column has its own paper and a grainy cover (`COLUMN_THEME` in `components/dashboard/tarefas/pendencias/board-data.ts`), and the task drawer reuses the cover of the task's column. Color here marks the stage, nothing else. The sky stays in the page header.
+
 **The Subject Pastel Exception.** The unified calendar is the one surface where color identifies a course, not a status. Each discipline takes a fixed pastel background with a darker ink of the same hue (`SUBJECT_TONES` in `components/dashboard/tarefas/calendario/utils.ts`, AA on its pastel). Classes and tasks use the pastel; exams use the ink as a solid fill with white text, so they stand out in the week. Tasks carry a checkbox. The same tones color discipline folders in Meus arquivos, in the same order, so a course keeps its color across both screens. They stay out of everything else.
 
 ## Typography

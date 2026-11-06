@@ -187,10 +187,12 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
       createdAt: timestamp,
       updatedAt: timestamp,
     };
-    return finishCreation(
-      perform("create", putTask(provisional), async () => putTask(await saveTask(input), id)),
+    void finishCreation(
+      perform(`create-${id}`, putTask(provisional), async () => putTask(await saveTask(input), id)),
       "Tarefa criada!",
     );
+    setNewRecordOpen(false);
+    return Promise.resolve(true);
   }
   function createEvaluation(values: EvaluationFormValues) {
     const timestamp = new Date().toISOString();

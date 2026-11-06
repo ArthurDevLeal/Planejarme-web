@@ -28,8 +28,9 @@ export function useTaskAttachments(taskId: string | null) {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("taskId", taskId);
-    await materialsApi.upload(formData);
+    const material = await materialsApi.upload(formData);
     await refresh();
+    return material;
   }
 
   async function remove(id: string) {

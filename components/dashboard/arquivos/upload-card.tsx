@@ -1,11 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { IconCloudUpload, IconLoader2 } from "@tabler/icons-react";
+import { useRef, useState, type ReactNode } from "react";
+import { IconCloudUpload, IconLoader2, IconPlus } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 import { useArquivosContext } from "./visao-geral/context";
 
-export function UploadCard() {
+interface UploadCardProps {
+  /** Botão de adicionar em vez da área de soltar. */
+  compact?: boolean;
+  /** Outras formas de adicionar, no mesmo menu do envio. */
+  children?: ReactNode;
+}
+
+export function UploadCard({ compact, children }: UploadCardProps) {
   const { uploadFile, isUploading } = useArquivosContext();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -42,6 +51,36 @@ export function UploadCard() {
     inputRef.current?.click();
   }
 
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      multiple
+      className="hidden"
+      accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt,.xlsx,.pptx"
+      onChange={(e) => void handleFiles(e.target.files)}
+      disabled={isUploading}
+    />
+  );
+
+  // No celular não há o que arrastar: tudo que entra na pasta sai de um botão só.
+  if (compact) {
+    return (
+      <>
+        <Menu>
+          <MenuTrigger render={<Button type="button" size="icon-lg" className="size-11 rounded-full" disabled={isUploading} aria-label={isUploading ? "Enviando arquivo" : "Adicionar"} />}>
+            {isUploading ? <IconLoader2 className="size-5 animate-spin" aria-hidden /> : <IconPlus className="size-5" stroke={1.8} aria-hidden />}
+          </MenuTrigger>
+          <MenuContent>
+            <MenuItem onClick={handleClick}><IconCloudUpload stroke={1.6} /> Enviar arquivo</MenuItem>
+            {children}
+          </MenuContent>
+        </Menu>
+        {fileInput}
+      </>
+    );
+  }
+
   return (
     <div
       onClick={handleClick}
@@ -66,15 +105,7 @@ export function UploadCard() {
       }}
       aria-label="Upload de arquivos"
     >
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        className="hidden"
-        accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt,.xlsx,.pptx"
-        onChange={(e) => void handleFiles(e.target.files)}
-        disabled={isUploading}
-      />
+      {fileInput}
       {isUploading ? (
         <div className="flex flex-col items-center gap-2">
           <IconLoader2 className="h-6 w-6 animate-spin text-primary" />

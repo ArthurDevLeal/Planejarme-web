@@ -4,7 +4,6 @@ import { useState, useMemo, useTransition } from "react";
 import { useUserDashboard } from "@/hooks/use-user";
 import { disciplinesApi, evaluationsApi } from "@/api/resources";
 import { academicDate } from "@/lib/academic-date";
-import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import {
   type AvaliacaoSimulada,
   fromEvaluationToSimulada,
@@ -18,31 +17,24 @@ import {
   calculateFinalAverage,
 } from "@/lib/calculadora-helpers";
 
-export interface CalculadoraMediaPageInitialData {
-  initialData?: Dashboard;
-  initialError?: string;
-  initialDate?: string;
+export interface CalculadoraMediaPageProps {
   /** Matéria já selecionada ao chegar por link (ex.: Visão Hoje), para ver a nota necessária num clique. */
   initialDisciplineId?: string;
 }
 
 export function useCalculadoraMediaPage({
-  initialData,
-  initialError,
-  initialDate,
   initialDisciplineId,
-}: CalculadoraMediaPageInitialData = {}) {
-  const userId = initialData?.user?.id ?? "me";
-  const { dashboard, isLoading, error, refetch } = useUserDashboard(userId, initialData);
+}: CalculadoraMediaPageProps = {}) {
+  const { dashboard, isLoading, error, refetch } = useUserDashboard("me");
 
   const disciplines = useMemo(
-    () => dashboard?.disciplines ?? initialData?.disciplines ?? [],
-    [dashboard?.disciplines, initialData?.disciplines],
+    () => dashboard?.disciplines ?? [],
+    [dashboard?.disciplines],
   );
 
-  const passingScore = dashboard?.user?.passingScore ?? initialData?.user?.passingScore ?? 7.0;
+  const passingScore = dashboard?.user?.passingScore ?? 7.0;
   const roundingMode: RoundingMode =
-    dashboard?.user?.roundingMode ?? initialData?.user?.roundingMode ?? "NEAREST";
+    dashboard?.user?.roundingMode ?? "NEAREST";
 
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>(initialDisciplineId ?? "");
   const selectedDiscipline = useMemo(
@@ -162,7 +154,7 @@ export function useCalculadoraMediaPage({
     const count = evaluations.length + 1;
     const title = `Prova ${count}`;
     const weight = 1.0;
-    const today = initialDate ?? dashboard?.today ?? academicDate();
+    const today = dashboard?.today ?? academicDate();
 
     try {
       const created = await evaluationsApi.create({
@@ -263,6 +255,6 @@ export function useCalculadoraMediaPage({
     passingScore,
     roundingMode,
     isLoading,
-    error: error ? error.message : initialError ?? null,
+    error: error ? error.message : null,
   };
 }

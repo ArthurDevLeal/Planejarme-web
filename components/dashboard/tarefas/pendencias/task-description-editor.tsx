@@ -1,10 +1,9 @@
 "use client";
 
-import { materialsApi } from "@/api/resources";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
-import { useTaskAttachments } from "@/hooks/use-task-attachments";
+import { useMaterialImage, useTaskAttachments } from "@/hooks/use-task-attachments";
 import type { TaskDescription } from "@/schemas/dashboard/task-schema";
 import { ApiException } from "@/types/api";
 import { mergeAttributes, Node, type JSONContent } from "@tiptap/core";
@@ -25,22 +24,17 @@ import {
   IconList,
   IconListCheck,
   IconListNumbers,
-  IconLoader2,
   IconPhoto,
 } from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import useSWR from "swr";
-import { MAX_ATTACHMENT_BYTES } from "./task-attachments";
+import { MAX_ATTACHMENT_BYTES, UploadPreview } from "./task-attachments";
 
 const SAVE_DELAY_MS = 800;
 const IMAGE_TYPES = ["image/png", "image/jpeg"];
 
 function TaskImageView({ node }: NodeViewProps) {
   const materialId: string | null = node.attrs.materialId;
-  // O bucket é privado: guardamos o id do anexo e pedimos a URL assinada a cada abertura.
-  const { data, error } = useSWR(materialId ? ["task-image", materialId] : null, () =>
-    materialsApi.downloadUrl(materialId!),
-  );
+  const { data, error } = useMaterialImage(materialId);
 
   return (
     <NodeViewWrapper className="my-3" contentEditable={false} data-drag-handle>
@@ -112,7 +106,7 @@ interface TaskDescriptionEditorProps {
 export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDescriptionEditorProps) {
   const { uploadFile } = useTaskAttachments(taskId);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [isUploading, setIsUploading] = useState(false);
+  const [uploads, setUploads] = useState<{ url: string; name: string }[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
   const unsaved = useRef<TaskDescription | null | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -168,12 +162,13 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
   }
 
   async function insertImages(files: File[]) {
-    setIsUploading(true);
     for (const file of files) {
       if (file.size > MAX_ATTACHMENT_BYTES) {
         toast.add({ type: "error", title: "Imagem maior que 10 MB", description: file.name });
         continue;
       }
+      const url = URL.createObjectURL(file);
+      setUploads((current) => [...current, { url, name: file.name }]);
       try {
         const material = await uploadFile(file);
         if (material) {
@@ -185,9 +180,11 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
           title: "Não foi possível enviar a imagem",
           description: err instanceof ApiException ? err.message : "Tente novamente.",
         });
+      } finally {
+        setUploads((current) => current.filter((item) => item.url !== url));
+        URL.revokeObjectURL(url);
       }
     }
-    setIsUploading(false);
   }
 
   if (!editor) return <Skeleton className="h-40" />;
@@ -214,8 +211,8 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
         <ToolbarButton label="Checklist" active={editor.isActive("taskList")} onClick={() => chain().toggleTaskList().run()}>
           <IconListCheck aria-hidden="true" />
         </ToolbarButton>
-        <ToolbarButton label="Inserir imagem" disabled={isUploading} onClick={() => fileInput.current?.click()}>
-          {isUploading ? <IconLoader2 className="animate-spin" aria-hidden="true" /> : <IconPhoto aria-hidden="true" />}
+        <ToolbarButton label="Inserir imagem" onClick={() => fileInput.current?.click()}>
+          <IconPhoto aria-hidden="true" />
         </ToolbarButton>
         <input
           ref={fileInput}
@@ -239,6 +236,13 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
         </span>
       </div>
       <EditorContent editor={editor} />
+      {uploads.length > 0 && (
+        <div className="flex flex-col gap-2 p-3 pt-0">
+          {uploads.map((upload) => (
+            <UploadPreview key={upload.url} url={upload.url} name={upload.name} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

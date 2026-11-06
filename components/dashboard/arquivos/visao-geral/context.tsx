@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { useArquivosPage, type ArquivosPageHook, type ArquivosPageInitialData } from "@/hooks/use-arquivos-page";
+import { useArquivosPage, type ArquivosPageHook } from "@/hooks/use-arquivos-page";
 import type { DrivePlace } from "@/lib/drive-helpers";
 import type { Folder } from "@/schemas/dashboard/folder-schema";
 import type { Material } from "@/schemas/dashboard/material-schema";
@@ -32,11 +32,8 @@ type ArquivosContextValue = ArquivosPageHook & {
 
 const ArquivosContext = createContext<ArquivosContextValue | null>(null);
 
-export function ArquivosProvider({
-  children,
-  ...props
-}: ArquivosPageInitialData & { children: ReactNode }) {
-  const page = useArquivosPage(props);
+export function ArquivosProvider({ children }: { children: ReactNode }) {
+  const page = useArquivosPage();
   const [preview, setPreview] = useState<{ material: Material; list: Material[] } | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [sharing, setSharing] = useState<ShareTarget | null>(null);

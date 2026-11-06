@@ -1,11 +1,10 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { TaskPriority } from "@/schemas/dashboard/forms/task-form-schema";
-import { IconCalendarClock, IconPointer } from "@tabler/icons-react";
+import { IconPointer } from "@tabler/icons-react";
 import { motion } from "motion/react";
-import type { ComponentProps } from "react";
 import { pillClass, spring } from "./config";
 import type { DisciplineOption } from "./types";
 
@@ -54,16 +53,28 @@ export function SubjectSelect({
   );
 }
 
-export function DateInput(props: ComponentProps<typeof Input>) {
+export function DateInput({
+  id,
+  value,
+  onValueChange,
+  onBlur,
+  "aria-invalid": ariaInvalid,
+}: {
+  id: string;
+  value?: string;
+  onValueChange: (value: string) => void;
+  onBlur?: () => void;
+  "aria-invalid"?: boolean;
+}) {
   return (
-    <div className="relative">
-      <Input
-        {...props}
-        type="date"
-        className={`${pillClass} w-full [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`}
-      />
-      <IconCalendarClock className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-    </div>
+    <DatePicker
+      id={id}
+      value={value ?? ""}
+      onValueChange={onValueChange}
+      onBlur={onBlur}
+      aria-invalid={ariaInvalid}
+      className={`${pillClass} w-full`}
+    />
   );
 }
 

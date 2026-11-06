@@ -22,8 +22,8 @@ export function StatisticsContent(state: AsyncCardProps = {}) {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <p className="text-xs text-muted-foreground">
-        {data?.label ?? "Sem períodos disponíveis"}
+      <p className="min-h-4 text-xs text-muted-foreground">
+        {loading ? null : data?.label ?? "Sem períodos disponíveis"}
       </p>
       {exportError && (
         <p role="alert" className="text-sm text-destructive">

@@ -2,7 +2,8 @@
 
 import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "./logo";
 import { SmoothBox } from "./smooth-box";
 
@@ -28,16 +29,65 @@ function useSkyName() {
   );
 }
 
+// O canvas é um só e muda de pai entre as telas: um contexto WebGL novo por navegação custaria um
+// frame longo e reiniciaria o céu. Por isso só pode haver um SkyShader animado por tela.
+let canvasHost: HTMLDivElement | null = null;
+
+function getCanvasHost() {
+  if (!canvasHost) {
+    canvasHost = document.createElement("div");
+    canvasHost.className = "size-full";
+  }
+  return canvasHost;
+}
+
+/** Fica no layout raiz para sobreviver às navegações. */
+export function SkyCanvas() {
+  const skyName = useSkyName();
+  const reduceMotion = useReducedMotion();
+  const host = useSyncExternalStore(subscribe, getCanvasHost, () => null);
+  const sky = SKIES[skyName] ?? SKIES.tarde;
+  if (!host) return null;
+
+  return createPortal(
+    <GrainGradient
+      colors={sky.colors}
+      colorBack={sky.back}
+      shape="wave"
+      softness={1}
+      intensity={0.35}
+      noise={0.3}
+      rotation={180}
+      speed={reduceMotion ? 0 : 0.35}
+      minPixelRatio={1}
+      maxPixelCount={1280 * 720}
+      style={{ width: "100%", height: "100%" }}
+    />,
+    host,
+  );
+}
+
 interface SkyShaderProps {
   className?: string;
   innerClassName?: string;
+  /** Sem WebGL: para quando já há um céu animado na tela, como colunas e gavetas. */
+  still?: boolean;
   children?: ReactNode;
 }
 
-export function SkyShader({ className, innerClassName, children }: SkyShaderProps) {
-  const skyName = useSkyName();
-  const reduceMotion = useReducedMotion();
-  const sky = SKIES[skyName] ?? SKIES.tarde;
+export function SkyShader({ className, innerClassName, still, children }: SkyShaderProps) {
+  const sky = SKIES[useSkyName()] ?? SKIES.tarde;
+  const slotRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    if (still || !slot) return;
+    const host = getCanvasHost();
+    slot.appendChild(host);
+    return () => {
+      if (host.parentElement === slot) host.remove();
+    };
+  }, [still]);
 
   return (
     <SmoothBox
@@ -49,19 +99,14 @@ export function SkyShader({ className, innerClassName, children }: SkyShaderProp
       className={className}
       innerClassName={`relative isolate overflow-hidden ${innerClassName ?? ""}`}
     >
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <GrainGradient
-          colors={sky.colors}
-          colorBack={sky.back}
-          shape="wave"
-          softness={1}
-          intensity={0.35}
-          noise={0.3}
-          rotation={180}
-          speed={reduceMotion ? 0 : 0.35}
-          style={{ width: "100%", height: "100%" }}
-        />
-      </div>
+      <div
+        ref={slotRef}
+        aria-hidden="true"
+        className="absolute inset-0 -z-10"
+        style={still ? {
+          background: `radial-gradient(90% 130% at 80% 110%, ${sky.colors[2]}, transparent 70%), radial-gradient(90% 120% at 15% 0%, ${sky.colors[1]}, transparent 75%), ${sky.colors[0]}`,
+        } : undefined}
+      />
       {children}
     </SmoothBox>
   );
@@ -70,24 +115,22 @@ export function SkyShader({ className, innerClassName, children }: SkyShaderProp
 const GREETING: Record<string, string> = { manha: "Bom dia", tarde: "Boa tarde", noite: "Boa noite" };
 
 /** Título das telas do dashboard. */
-export function SkyBanner({ title, message, large }: { title: string; message?: string; large?: boolean }) {
+export function SkyText({ title, message, large }: { title: string; message?: string; large?: boolean }) {
   return (
-    <SkyShader className={large ? "h-44 sm:h-52" : "h-40 sm:h-36"}>
-      <div className="flex h-full flex-col justify-end bg-[#10308F]/35 p-5 text-white sm:px-8 sm:py-6">
-        <h2 className={`animate-page-enter font-bold tracking-tight text-balance text-white [overflow-wrap:anywhere] ${large ? "text-3xl sm:text-4xl xl:text-5xl" : "text-2xl sm:text-3xl xl:text-4xl"}`}>
-          {title}
-        </h2>
-        {message && <p className="mt-1.5 max-w-3xl animate-page-enter text-sm text-white/85 sm:text-base">{message}</p>}
-      </div>
-    </SkyShader>
+    <>
+      <h2 className={`animate-page-enter font-bold tracking-tight text-balance text-white [overflow-wrap:anywhere] ${large ? "text-3xl sm:text-4xl xl:text-5xl" : "text-2xl sm:text-3xl xl:text-4xl"}`}>
+        {title}
+      </h2>
+      {message && <p className="mt-1.5 max-w-3xl animate-page-enter text-sm text-white/85 sm:text-base">{message}</p>}
+    </>
   );
 }
 
 /** Saudação da Visão hoje, pelo mesmo relógio do céu. */
-export function SkyGreeting({ name, message }: { name?: string; message?: string }) {
+export function useSkyGreeting(name?: string) {
   const greeting = GREETING[useSkyName()] ?? GREETING.tarde;
   const firstName = name?.trim().split(/\s+/)[0];
-  return <SkyBanner large title={firstName ? `${greeting}, ${firstName}.` : `${greeting}.`} message={message} />;
+  return firstName ? `${greeting}, ${firstName}.` : `${greeting}.`;
 }
 
 const DEFAULT_TITLE = "Seu semestre inteiro, em um lugar só.";

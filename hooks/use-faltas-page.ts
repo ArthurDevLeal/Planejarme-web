@@ -1,5 +1,6 @@
 "use client";
 
+import { academicDate } from "@/lib/academic-date";
 import { useEffect, useMemo, useOptimistic, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { disciplinesApi } from "@/api/resources";
@@ -55,27 +56,14 @@ function scheduleLabel(discipline: Discipline): string {
   return values.length ? values.join(" • ") : "Horário não informado";
 }
 
-export interface FaltasPageInitialData {
-  initialData?: Dashboard;
-  initialError?: string;
-  initialDate: string;
-}
-
 type FaltasOptimisticAction =
   | { type: "increment"; disciplineId: string }
   | { type: "decrement"; disciplineId: string };
 
-export function useFaltasPage({
-  initialData,
-  initialError,
-  initialDate,
-}: FaltasPageInitialData) {
+export function useFaltasPage() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard(
-    initialData?.user.id ?? "me",
-    initialData,
-  );
-  const base = dashboard ?? initialData ?? EMPTY;
+  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const base = dashboard ?? EMPTY;
 
   const [optimistic, setOptimistic] = useOptimistic(
     base,
@@ -108,7 +96,7 @@ export function useFaltasPage({
   const [pendingKeys, setPendingKeys] = useState(new Set<string>());
   const { setHistoricalAttendance } = useSetHistoricalAttendance();
 
-  const today = optimistic.today ?? initialDate;
+  const today = optimistic.today ?? academicDate();
 
   useEffect(() => {
     if (error?.status === 401) router.replace("/auth/session-expired");
@@ -415,7 +403,7 @@ export function useFaltasPage({
     recordIntegration,
     undoAbsence,
     registerAbsence,
-    error: error?.message ?? initialError ?? null,
+    error: error?.message ?? null,
     loading: !base.user.id && isLoading,
     pendingKeys,
   };

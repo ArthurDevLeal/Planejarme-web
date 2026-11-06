@@ -5,10 +5,9 @@ import { Dashboard } from "@/components/dashboard";
 import { toneAt } from "@/components/dashboard/tarefas/calendario/utils";
 import { childFolders, filesIn, folderTrail, placeHref, type DrivePlace } from "@/lib/drive-helpers";
 import { IconArrowRight, IconChevronRight, IconPencil, IconShare, IconTrash } from "@tabler/icons-react";
-import Link from "next/link";
 import { useMemo } from "react";
 import { useArquivosContext } from "../visao-geral/context";
-import { FolderTile, ItemMenu } from "./folder-tile";
+import { DriveLink, FolderTile, ItemMenu } from "./folder-tile";
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -36,7 +35,7 @@ function Breadcrumb({ place }: { place: DrivePlace }) {
               {last ? (
                 <span aria-current="page" className="font-semibold">{crumb.label}</span>
               ) : (
-                <Link href={crumb.href} className="rounded-lg px-1 py-0.5 text-muted-foreground hover:text-foreground">{crumb.label}</Link>
+                <DriveLink href={crumb.href} className="rounded-lg px-1 py-0.5 text-muted-foreground hover:text-foreground">{crumb.label}</DriveLink>
               )}
             </li>
           );

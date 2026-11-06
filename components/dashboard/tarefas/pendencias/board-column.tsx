@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type DragEvent } from "react";
+import type { PointerEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SkyShader } from "@/components/ui/sky-shader";
 import { SmoothBox } from "@/components/ui/smooth-box";
 import { cn } from "@/lib/utils";
 import {
@@ -13,7 +14,8 @@ import {
   IconSparkles,
   IconStarFilled,
 } from "@tabler/icons-react";
-import { COLUMN_THEME, type BoardColumn, type BoardColumnId, type BoardStatus, type BoardTask } from "./board-data";
+import type { BoardColumn, BoardColumnId, BoardStatus, BoardTask } from "./board-data";
+import { BoardDropZone, type BoardDragState } from "./board-drag";
 
 const COLUMN_ICON: Record<BoardColumnId, typeof IconStarFilled> = {
   todo: IconStarFilled,
@@ -26,22 +28,27 @@ interface TaskActions {
   onToggleTask: (id: string, completed: boolean) => void;
 }
 
-function TaskRow({ task, onOpenTask, onToggleTask }: TaskActions & { task: BoardTask }) {
+function TaskRow({
+  task,
+  lifted,
+  onStartDrag,
+  onOpenTask,
+  onToggleTask,
+}: TaskActions & { task: BoardTask; lifted: boolean; onStartDrag: BoardColumnProps["onStartDrag"] }) {
   return (
     <li
-      draggable={!task.syncing}
-      onDragStart={(event) => {
-        event.dataTransfer.setData("text/plain", task.id);
-        event.dataTransfer.effectAllowed = "move";
-      }}
-      className="relative -mx-2 flex animate-content-enter items-start gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-foreground/[0.05] has-[button:focus-visible]:bg-foreground/[0.05]"
+      onPointerDown={(event) => onStartDrag(event, task)}
+      className={cn(
+        "relative -mx-2 flex touch-pan-y animate-content-enter items-start gap-3 rounded-2xl px-2 py-2 transition-colors select-none hover:bg-muted has-[button:focus-visible]:bg-muted",
+        lifted && "opacity-25",
+      )}
     >
       <Checkbox
         checked={task.completed}
         disabled={task.syncing}
         onCheckedChange={(checked) => onToggleTask(task.id, checked)}
         aria-label={task.completed ? `Reabrir ${task.title}` : `Concluir ${task.title}`}
-        className="z-10 mt-px size-6 rounded-full border-2 border-foreground bg-transparent data-checked:border-foreground! data-checked:bg-foreground! data-checked:text-background dark:bg-transparent"
+        className="z-10 mt-px size-6 rounded-full border-2"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <button
@@ -67,7 +74,7 @@ function TaskRow({ task, onOpenTask, onToggleTask }: TaskActions & { task: Board
             </span>
           )}
           {task.priority === "Alta" && !task.completed && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-foreground px-1.5 py-0.5 text-[11px] font-medium text-background">
+            <span className="inline-flex items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-medium text-accent-foreground">
               <IconSparkles className="size-3" aria-hidden="true" />
               Alta
             </span>
@@ -81,22 +88,16 @@ function TaskRow({ task, onOpenTask, onToggleTask }: TaskActions & { task: Board
 interface BoardColumnProps extends TaskActions {
   column: BoardColumn;
   isLoading?: boolean;
+  drag: BoardDragState | null;
   onAddTask: (status: BoardStatus) => void;
-  onMoveTask: (id: string, status: BoardStatus) => void;
+  onStartDrag: (event: PointerEvent<HTMLElement>, task: BoardTask) => void;
 }
 
-export function BoardColumnView({ column, isLoading, onAddTask, onOpenTask, onToggleTask, onMoveTask }: BoardColumnProps) {
-  const [isDropTarget, setIsDropTarget] = useState(false);
-  const theme = COLUMN_THEME[column.id];
+export function BoardColumnView({ column, isLoading, drag, onAddTask, onStartDrag, onOpenTask, onToggleTask }: BoardColumnProps) {
   const Icon = COLUMN_ICON[column.id];
   const count = column.tasks.length;
 
-  function handleDrop(event: DragEvent) {
-    event.preventDefault();
-    setIsDropTarget(false);
-    const id = event.dataTransfer.getData("text/plain");
-    if (id) onMoveTask(id, column.status);
-  }
+  const showDropZone = drag !== null && !column.tasks.some((task) => task.id === drag.task.id);
 
   return (
     <SmoothBox
@@ -104,55 +105,42 @@ export function BoardColumnView({ column, isLoading, onAddTask, onOpenTask, onTo
       aria-labelledby={`column-${column.id}`}
       radius={36}
       lift
-      fill={theme.rim}
       className="min-w-0"
       innerClassName="flex flex-col p-2.5"
-      onDragOver={(event) => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
-        setIsDropTarget(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDropTarget(false);
-      }}
-      onDrop={handleDrop}
+      data-column-status={column.status}
     >
-      <div
-        className="flex h-28 items-start justify-between gap-2 rounded-t-[28px] bg-cover px-5 pt-4 text-white"
-        style={{ backgroundImage: theme.cover }}
-      >
-        <p className="pt-1 text-sm font-medium [text-shadow:0_1px_6px_rgb(0_0_0/0.3)]">
-          {count} {count === 1 ? "tarefa" : "tarefas"}
-        </p>
-        <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium">
-          {column.nextDue && (
-            <span className="rounded-lg bg-white/25 px-2.5 py-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.3)] backdrop-blur-sm [text-shadow:0_1px_3px_rgb(0_0_0/0.35)]">
-              Próxima: {column.nextDue}
-            </span>
-          )}
-          {column.lateCount > 0 && (
-            <span className="rounded-lg bg-[#1D1D1F] px-2.5 py-1.5">
-              {column.lateCount} {column.lateCount === 1 ? "atrasada" : "atrasadas"}
-            </span>
-          )}
+      <SkyShader still className="h-28" innerClassName="h-full">
+        <div className="absolute inset-0 bg-[#10308F]/35" />
+        <div className="relative flex items-start justify-between gap-2 px-5 pt-4 text-white">
+          <p className="pt-1 text-sm font-medium">
+            {count} {count === 1 ? "tarefa" : "tarefas"}
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium">
+            {column.nextDue && (
+              <span className="rounded-lg bg-white/20 px-2.5 py-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)]">
+                Próxima: {column.nextDue}
+              </span>
+            )}
+            {column.lateCount > 0 && (
+              <span className="rounded-lg bg-white px-2.5 py-1.5 text-foreground">
+                {column.lateCount} {column.lateCount === 1 ? "atrasada" : "atrasadas"}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      </SkyShader>
 
       <SmoothBox
         radius={28}
         border={0}
         borderTop="transparent"
         borderBottom="transparent"
-        fill={theme.paper}
         className="-mt-12 min-w-0"
-        innerClassName={cn(
-          "flex min-h-72 flex-col gap-3 px-5 pt-6 pb-5 transition-shadow",
-          isDropTarget && "shadow-[inset_0_0_0_2px_rgb(11_21_48/0.35)]",
-        )}
+        innerClassName="flex min-h-72 flex-col gap-3 px-5 pt-6 pb-5"
       >
         <h2 id={`column-${column.id}`} className="flex items-center gap-2 text-lg">
           Tarefas
-          <Icon className="size-[18px]" aria-hidden="true" />
+          <Icon className="size-[18px] text-primary" aria-hidden="true" />
           <span className="font-bold">{column.title}</span>
         </h2>
 
@@ -165,21 +153,29 @@ export function BoardColumnView({ column, isLoading, onAddTask, onOpenTask, onTo
         ) : count > 0 ? (
           <ul className="flex flex-col gap-0.5">
             {column.tasks.map((task) => (
-              <TaskRow key={task.id} task={task} onOpenTask={onOpenTask} onToggleTask={onToggleTask} />
+              <TaskRow
+                key={task.id}
+                task={task}
+                lifted={drag?.task.id === task.id}
+                onStartDrag={onStartDrag}
+                onOpenTask={onOpenTask}
+                onToggleTask={onToggleTask}
+              />
             ))}
           </ul>
-        ) : (
+        ) : showDropZone ? null : (
           <p className="py-6 text-sm text-muted-foreground">
             {column.id === "done" ? "As tarefas concluídas aparecem aqui." : "Nada por aqui. Arraste uma tarefa ou adicione uma nova."}
           </p>
         )}
 
+        {showDropZone && <BoardDropZone height={drag.height} active={drag.over === column.status} />}
+
         {column.id !== "done" && (
           <Button
             variant="secondary"
             onClick={() => onAddTask(column.status)}
-            className="mt-auto self-end text-foreground shadow-none hover:brightness-95"
-            style={{ background: theme.button }}
+            className="mt-auto self-end bg-accent text-accent-foreground shadow-none hover:bg-accent/70"
           >
             Adicionar tarefa
           </Button>

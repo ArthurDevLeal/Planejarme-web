@@ -11,7 +11,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 import { SettingsField } from "./field";
 import { settingsPillClass } from "./config";
 import type { Discipline } from "@/schemas/dashboard/discipline-schema";
@@ -133,22 +135,20 @@ function CreateSemesterForm({
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <SettingsField label="Início das aulas" htmlFor="new-semester-start">
-            <Input
+            <DatePicker
               id="new-semester-start"
-              type="date"
               value={startDate}
-              onChange={(event) => setStartDate(event.target.value)}
-              className={settingsPillClass}
+              onValueChange={setStartDate}
+              className={cn(settingsPillClass, "w-full")}
             />
           </SettingsField>
 
           <SettingsField label="Término das aulas" htmlFor="new-semester-end">
-            <Input
+            <DatePicker
               id="new-semester-end"
-              type="date"
               value={endDate}
-              onChange={(event) => setEndDate(event.target.value)}
-              className={settingsPillClass}
+              onValueChange={setEndDate}
+              className={cn(settingsPillClass, "w-full")}
             />
           </SettingsField>
         </div>

@@ -1,10 +1,8 @@
 import { Dashboard } from "@/components/dashboard";
-import { getTodayDashboardInitialData } from "@/lib/server/today-dashboard";
 
-export default async function CalendarioPage() {
-  const initial = await getTodayDashboardInitialData();
+export default function CalendarioPage() {
   return (
-    <Dashboard.Tarefas.Calendario.Root {...initial}>
+    <Dashboard.Tarefas.Calendario.Root>
       <div className="flex h-full min-h-0 w-full flex-col gap-4">
         <Dashboard.Header
           headerTitle="Calendário unificado"

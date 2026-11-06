@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
 // Mesma curva do SmoothShape do Kotlin: arco começa em 1.28×r, alças em 0.22×a.
 function smoothPath(w: number, h: number, radius: number) {
@@ -42,24 +42,24 @@ export function SmoothBox({
   ...props
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => {
-      const box = e.borderBoxSize[0];
-      setSize({ w: box.inlineSize, h: box.blockSize });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
+  const innerRef = useRef<HTMLDivElement>(null);
   const innerRadius = Math.max(0, radius - border);
-  const outerClip = size ? `path("${smoothPath(size.w, size.h, radius)}")` : undefined;
-  const innerClip = size
-    ? `path("${smoothPath(size.w - 2 * border, size.h - 2 * border, innerRadius)}")`
-    : undefined;
+
+  // Direto no DOM: com estado, cada card renderizaria de novo ao montar e o recorte chegaria um frame depois.
+  useLayoutEffect(() => {
+    const outer = ref.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+    const ro = new ResizeObserver(([e]) => {
+      const { inlineSize: w, blockSize: h } = e.borderBoxSize[0];
+      outer.style.clipPath = `path("${smoothPath(w, h, radius)}")`;
+      outer.style.borderRadius = '';
+      inner.style.clipPath = `path("${smoothPath(w - 2 * border, h - 2 * border, innerRadius)}")`;
+      inner.style.borderRadius = '';
+    });
+    ro.observe(outer);
+    return () => ro.disconnect();
+  }, [radius, border, innerRadius]);
 
   const box = (
     <div
@@ -70,19 +70,18 @@ export function SmoothBox({
         ...style,
         padding: border,
         background: `linear-gradient(${borderTop}, ${borderBottom})`,
-        clipPath: outerClip,
-        borderRadius: outerClip ? undefined : radius,
+        borderRadius: radius,
       }}
     >
       <div
+        ref={innerRef}
         data-smooth-inner
         // Fill as a class so a consumer `bg-*` in innerClassName replaces it via tailwind-merge.
         className={cn('bg-(--smooth-fill)', innerClassName)}
         style={{
           height: '100%',
           ['--smooth-fill' as string]: fill,
-          clipPath: innerClip,
-          borderRadius: innerClip ? undefined : innerRadius,
+          borderRadius: innerRadius,
         }}
       >
         {children}

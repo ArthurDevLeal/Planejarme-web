@@ -26,7 +26,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "w-[min(22rem,calc(100vw-2rem))] origin-(--transform-origin) rounded-3xl bg-popover p-4 text-sm text-popover-foreground shadow-[0_2px_6px_rgb(20_40_100/0.06),0_24px_48px_-16px_rgb(20_40_100/0.28)] ring-1 ring-foreground/[0.07] outline-none duration-250 ease-out-expo data-open:animate-in data-open:fade-in-0 data-open:zoom-in-90 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:duration-150 data-closed:ease-in-quick",
+            "w-[min(22rem,calc(100vw-2rem))] origin-(--transform-origin) rounded-3xl bg-popover p-4 text-sm text-popover-foreground shadow-[0_2px_6px_rgb(20_40_100/0.06),0_24px_48px_-16px_rgb(20_40_100/0.28)] ring-1 ring-foreground/[0.07] outline-none duration-150 ease-out-expo data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:duration-100 data-closed:ease-in-quick",
             className
           )}
           {...props}

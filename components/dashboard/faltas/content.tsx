@@ -3,10 +3,10 @@
 import { Dashboard } from "@/components/dashboard";
 import { NewRecord } from "@/components/dashboard/new-record";
 import { RecordIntegrationContext } from "@/components/dashboard/new-record/integration";
-import { useFaltasPage, type FaltasPageInitialData } from "@/hooks/use-faltas-page";
+import { useFaltasPage } from "@/hooks/use-faltas-page";
 
-export function FaltasContent(props: FaltasPageInitialData) {
-  const screen = useFaltasPage(props);
+export function FaltasContent() {
+  const screen = useFaltasPage();
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full gap-4">

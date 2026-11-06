@@ -1,11 +1,8 @@
 import { Dashboard } from "@/components/dashboard";
-import { getTodayDashboardInitialData } from "@/lib/server/today-dashboard";
 
-export default async function InboxPage() {
-  const initial = await getTodayDashboardInitialData();
-
+export default function InboxPage() {
   return (
-    <Dashboard.Arquivos.VisaoGeral.Root {...initial}>
+    <Dashboard.Arquivos.VisaoGeral.Root>
       <Dashboard.Arquivos.Inbox.Content />
     </Dashboard.Arquivos.VisaoGeral.Root>
   );

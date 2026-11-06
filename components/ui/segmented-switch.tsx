@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 interface SegmentedSwitchOption<Value extends string> {
   value: Value
-  label: string
+  label: React.ReactNode
   disabled?: boolean
 }
 

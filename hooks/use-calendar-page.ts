@@ -29,7 +29,6 @@ const EMPTY: Dashboard = {
 const BRASILIA = "America/Sao_Paulo";
 const PRIORITY_LABEL: Record<string, "Alta" | "Média" | "Baixa"> = { HIGH: "Alta", MEDIUM: "Média", LOW: "Baixa", high: "Alta", medium: "Média", low: "Baixa" };
 
-export interface CalendarPageInitialData { initialData?: Dashboard; initialError?: string; initialDate: string }
 
 function dateParts(value: string) {
   const dateValue = new Date(value);
@@ -123,12 +122,12 @@ function reducer(state: Dashboard, action: Action): Dashboard {
   return { ...state, disciplines: state.disciplines.map((discipline) => ({ ...discipline, evaluations: discipline.evaluations?.map((evaluation) => evaluation.id === action.id ? { ...evaluation, date: action.date } : evaluation) })) };
 }
 
-export function useCalendarPage({ initialData, initialError, initialDate }: CalendarPageInitialData) {
+export function useCalendarPage() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard(initialData?.user.id ?? "me", initialData);
-  const base = dashboard ?? initialData ?? EMPTY;
+  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const base = dashboard ?? EMPTY;
   const [optimistic, dispatch] = useOptimistic(base, reducer);
-  const todayKey = optimistic.today ?? initialDate ?? academicDate();
+  const todayKey = optimistic.today ?? academicDate();
   const [view, setView] = useState<CalendarView>("week");
   const [direction, setDirection] = useState(0);
   const [cursor, setCursor] = useState(() => fromKey(todayKey));
@@ -279,7 +278,7 @@ export function useCalendarPage({ initialData, initialError, initialDate }: Cale
 
   const recordIntegration = { isSaving: isCreatingTask || isCreatingEvaluation || pendingKeys.size > 0, createTask: async () => false, createEvaluation: async () => false, createDiscipline: async () => false, createCalendarEvent, updateSchedule };
   function addEvent(event: CalendarEvent) { setSelectedId(event.id); setSelectedDay(event.date); }
-  const errorMessage = error?.message ?? initialError ?? null;
+  const errorMessage = error?.message ?? null;
   const state = { error: errorMessage, isLoading: !base.user.id && isLoading, isEmpty: Boolean(base.user.id) && allEvents.length === 0, emptyMessage: "Nenhum evento encontrado." };
   return { today: fromKey(todayKey), subjects, view, cursor, subject, search, selectedId, selectedDay, selectedEvent, absences, eventsByDay, listDays, listHasMore, listExpanded, setListExpanded, upcoming, direction, goToDay, eventForm, setEventForm, scheduleEditor, setScheduleEditor, setView, setSubject, setSearch, setSelectedId, setSelectedDay, shift, toggleTask, registerAbsence, openEventForm, openScheduleForm, openScheduleCreateForm, addEvent, moveEvent, onEventAction, onToday, recordIntegration, state, error: errorMessage, pendingKeys };
 }

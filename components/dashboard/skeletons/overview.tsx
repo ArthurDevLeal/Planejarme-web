@@ -21,9 +21,13 @@ export function ScheduleSkeleton({ classes }: { classes: ClassItem[] }) {
   return (
     <>
       <SkeletonHeader title="Aulas de hoje" />
-      <div className="grid grid-cols-1 gap-5 @lg/card:grid-cols-2">
+      <SkeletonText className="text-xl font-bold">Dia livre</SkeletonText>
+      <div className="grid h-[72px] grid-cols-7 gap-1 rounded-full bg-foreground/[0.06] p-1">
+        {Array.from({ length: 7 }, (_, i) => <SkeletonText key={i} className="size-full rounded-full"> </SkeletonText>)}
+      </div>
+      <div className="grid grid-cols-1 gap-3 @lg/card:grid-cols-2">
         {rows.map((row) => (
-          <div key={row.id} className="flex min-w-0 items-center gap-2">
+          <div key={row.id} className="flex min-w-0 items-center gap-3 rounded-[22px] bg-foreground/[0.035] p-4">
             <SkeletonText className="text-lg font-bold">
               {row.time}
             </SkeletonText>

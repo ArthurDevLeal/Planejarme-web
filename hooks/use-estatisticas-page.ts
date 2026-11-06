@@ -8,48 +8,34 @@ import {
   statisticsPeriods,
   type StatisticsPeriod,
 } from "@/components/dashboard/estatisticas/data";
-import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 
 export interface EstatisticasPageInitialData {
-  initialData?: Dashboard;
-  initialError?: string;
-  initialDate?: string;
   periods?: StatisticsPeriod[];
 }
 
 export function useEstatisticasPage({
-  initialData,
-  initialError,
   periods: staticPeriods,
 }: EstatisticasPageInitialData = {}) {
-  const defaultSemesterId =
-    initialData?.currentSemesterId ??
-    initialData?.semesters?.[0]?.id ??
+  // Sem escolha, usa a mesma chave do resto do painel: o semestre atual já vem no cache.
+  const [selectedPeriodId, setPeriodId] = useState<string>();
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const { dashboard, isLoading, error } = useUserDashboard("me", selectedPeriodId);
+  const periodId =
+    selectedPeriodId ??
+    dashboard?.currentSemesterId ??
+    dashboard?.semesters?.[0]?.id ??
     staticPeriods?.[0]?.id ??
     "current";
 
-  const [periodId, setPeriodId] = useState(defaultSemesterId);
-  const [exportError, setExportError] = useState<string | null>(null);
-
-  const userId = initialData?.user?.id ?? "me";
-  const { dashboard, isLoading, error } = useUserDashboard(
-    userId,
-    initialData,
-    periodId !== "current" ? periodId : undefined,
-  );
-
   const dashboardSemesters = dashboard?.semesters;
-  const initialSemesters = initialData?.semesters;
 
   const periods = useMemo<StatisticsPeriod[]>(() => {
     if (staticPeriods && staticPeriods.length > 0) {
       return staticPeriods;
     }
 
-    const rawSemesters =
-      dashboardSemesters && dashboardSemesters.length > 0
-        ? dashboardSemesters
-        : initialSemesters ?? [];
+    const rawSemesters = dashboardSemesters ?? [];
 
     if (rawSemesters.length > 0) {
       return rawSemesters.map((s) => ({
@@ -66,14 +52,14 @@ export function useEstatisticasPage({
     }
 
     return statisticsPeriods;
-  }, [staticPeriods, dashboardSemesters, initialSemesters]);
+  }, [staticPeriods, dashboardSemesters]);
 
   const data = useMemo<StatisticsPeriod | undefined>(() => {
     if (staticPeriods && staticPeriods.length > 0) {
       return staticPeriods.find((p) => p.id === periodId) ?? staticPeriods[0];
     }
 
-    const currentDashboard = dashboard ?? initialData;
+    const currentDashboard = dashboard;
     if (currentDashboard) {
       const selectedPeriodMeta = periods.find((p) => p.id === periodId);
       return buildStatisticsPeriodFromDashboard(
@@ -84,7 +70,7 @@ export function useEstatisticasPage({
     }
 
     return statisticsPeriods[0];
-  }, [staticPeriods, periodId, dashboard, initialData, periods]);
+  }, [staticPeriods, periodId, dashboard, periods]);
 
   function selectPeriod(id: string) {
     setPeriodId(id);
@@ -117,7 +103,7 @@ export function useEstatisticasPage({
     data,
     exportError,
     loading: isLoading,
-    error: error ? error.message : initialError ?? null,
+    error: error ? error.message : null,
     selectPeriod,
     exportReport,
   };

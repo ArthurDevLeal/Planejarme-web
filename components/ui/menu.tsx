@@ -12,7 +12,7 @@ export function MenuContent({ className, align = "end", ...props }: MenuPrimitiv
       <MenuPrimitive.Positioner className="isolate z-50 outline-none" align={align} sideOffset={4}>
         <MenuPrimitive.Popup
           className={cn(
-            "max-h-(--available-height) min-w-48 origin-(--transform-origin) overflow-y-auto rounded-2xl bg-popover p-1 text-popover-foreground shadow-[0_2px_6px_rgb(20_40_100/0.06),0_24px_48px_-16px_rgb(20_40_100/0.28)] ring-1 ring-foreground/[0.07] duration-250 ease-out-expo outline-none data-closed:duration-150 data-closed:ease-in-quick data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "max-h-(--available-height) min-w-48 origin-(--transform-origin) overflow-y-auto rounded-2xl bg-popover p-1 text-popover-foreground shadow-[0_2px_6px_rgb(20_40_100/0.06),0_24px_48px_-16px_rgb(20_40_100/0.28)] ring-1 ring-foreground/[0.07] duration-150 ease-out-expo outline-none data-closed:duration-100 data-closed:ease-in-quick data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className,
           )}
           {...props}

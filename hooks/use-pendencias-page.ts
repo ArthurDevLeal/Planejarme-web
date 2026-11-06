@@ -8,7 +8,7 @@ import { invalidateResource } from "@/api/invalidate";
 import { useUserDashboard } from "@/hooks/use-user";
 import { toast } from "@/components/ui/toast";
 import { ApiException } from "@/types/api";
-import { academicDate, endOfAcademicDay, shiftDate, weekday } from "@/lib/academic-date";
+import { academicDate, endOfAcademicDay } from "@/lib/academic-date";
 import { formatTaskDueDate, getTaskDateKey, PRIORITY_LABEL } from "@/lib/pendencias-helpers";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { Task, UpdateTaskInput } from "@/schemas/dashboard/task-schema";
@@ -49,12 +49,6 @@ const EMPTY: Dashboard = {
   },
 };
 
-export interface PendenciasPageInitialData {
-  initialData?: Dashboard;
-  initialError?: string;
-  initialDate: string;
-}
-
 type OptimisticTaskAction =
   | { type: "add"; task: Task }
   | { type: "update"; task: Task }
@@ -63,18 +57,11 @@ type OptimisticTaskAction =
 /** Campos que o drawer e o quadro alteram. `dueDate` vem como AAAA-MM-DD. */
 export type TaskPatch = Pick<UpdateTaskInput, "title" | "disciplineId" | "dueDate" | "priority" | "status">;
 
-export function usePendenciasPage({
-  initialData,
-  initialError,
-  initialDate,
-}: PendenciasPageInitialData) {
+export function usePendenciasPage() {
   const router = useRouter();
   const { mutate } = useSWRConfig();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard(
-    initialData?.user.id ?? "me",
-    initialData,
-  );
-  const base = dashboard ?? initialData ?? EMPTY;
+  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const base = dashboard ?? EMPTY;
 
   const [optimistic, setOptimistic] = useOptimistic(
     base,
@@ -103,14 +90,6 @@ export function usePendenciasPage({
     },
   );
 
-  const [search, setSearch] = useState("");
-  const [availableFilters, setAvailableFilters] = useState<string[]>([
-    "Alta prioridade",
-    "Esta semana",
-    "Em atraso",
-  ]);
-  const [activeFilters, setActiveFilters] = useState<string[]>([]);
-
   // Dialog states
   const [newRecordOpen, setNewRecordOpen] = useState(false);
   const [newRecordStatus, setNewRecordStatus] = useState<BoardStatus>("PENDING");
@@ -119,7 +98,7 @@ export function usePendenciasPage({
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const today = optimistic.today ?? initialDate ?? academicDate();
+  const today = optimistic.today ?? academicDate();
 
   useEffect(() => {
     if (error?.status === 401) {
@@ -136,66 +115,13 @@ export function usePendenciasPage({
     [optimistic.disciplines],
   );
 
-  function toggleFilter(filterName: string) {
-    setActiveFilters((current) =>
-      current.includes(filterName)
-        ? current.filter((f) => f !== filterName)
-        : [...current, filterName],
-    );
-  }
-
-  function removeFilterTag(filterName: string) {
-    setAvailableFilters((current) => current.filter((f) => f !== filterName));
-    setActiveFilters((current) => current.filter((f) => f !== filterName));
-  }
-
-  const filteredTasks = useMemo(() => {
-    let list = optimistic.tasks;
-
-    const q = search.trim().toLowerCase();
-    if (q) {
-      list = list.filter((task) => {
-        const titleMatch = task.title.toLowerCase().includes(q);
-        const disciplineMatch =
-          task.discipline?.name?.toLowerCase().includes(q) ?? false;
-        return titleMatch || disciplineMatch;
-      });
-    }
-
-    if (activeFilters.includes("Alta prioridade")) {
-      list = list.filter((task) => {
-        const p = task.priority.toUpperCase();
-        return p === "HIGH" || p === "URGENT";
-      });
-    }
-
-    if (activeFilters.includes("Esta semana")) {
-      const weekStart = shiftDate(today, -weekday(today));
-      const weekEnd = shiftDate(weekStart, 7);
-      list = list.filter((task) => {
-        const taskDate = getTaskDateKey(task.dueDate);
-        return taskDate >= weekStart && taskDate < weekEnd;
-      });
-    }
-
-    if (activeFilters.includes("Em atraso")) {
-      list = list.filter((task) => {
-        if (task.status === "COMPLETED") return false;
-        const taskDate = getTaskDateKey(task.dueDate);
-        return taskDate < today;
-      });
-    }
-
-    return list;
-  }, [optimistic.tasks, search, activeFilters, today]);
-
   const boardColumns: BoardColumn[] = useMemo(() => {
     const columns = Object.fromEntries(
       BOARD_COLUMNS.map((column) => [column.id, { ...column, tasks: [], lateCount: 0 } as BoardColumn]),
     ) as Record<BoardColumnId, BoardColumn>;
 
     // A tarefa otimista entra no lugar certo e não pula quando a resposta da API chega.
-    const sorted = [...filteredTasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const sorted = [...optimistic.tasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     for (const task of sorted) {
       const column = columns[columnForStatus(task.status)];
       const completed = task.status === "COMPLETED";
@@ -220,7 +146,7 @@ export function usePendenciasPage({
     }
 
     return BOARD_COLUMNS.map((column) => columns[column.id]);
-  }, [filteredTasks, today]);
+  }, [optimistic.tasks, today]);
 
   /** A tela muda na hora; a API sincroniza por trás. Se falhar, o otimista se desfaz e o toast avisa. */
   function sync(
@@ -344,7 +270,7 @@ export function usePendenciasPage({
     if (!open) setNewRecordStatus("PENDING");
   }
 
-  const cardError = base.user.id ? null : (error?.message ?? initialError ?? null);
+  const cardError = base.user.id ? null : (error?.message ?? null);
   const loading = !base.user.id && !cardError && isLoading;
 
   // Objeto simples: createTask é recriada a cada render, então memoizar não traria ganho.
@@ -358,12 +284,6 @@ export function usePendenciasPage({
   return {
     loading,
     error: cardError,
-    search,
-    setSearch,
-    availableFilters,
-    activeFilters,
-    toggleFilter,
-    removeFilterTag,
     boardColumns,
     disciplineOptions,
     newRecordOpen,

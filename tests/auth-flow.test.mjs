@@ -166,8 +166,9 @@ test("RN05: Componentes de Auth e Steps redirecionam para as rotas corretas", ()
   const finishContent = fs.readFileSync(path.join(__dirname, "../components/steps/use-finish-wizard.ts"), "utf8");
   assert.ok(finishContent.includes('markAccountConfigured'), "Concluir o wizard deve marcar a conta como configurada");
 
-  const todayContent = fs.readFileSync(path.join(__dirname, "../lib/server/today-dashboard.ts"), "utf8");
-  assert.ok(todayContent.includes('redirect("/steps/1")'), "Dashboard server helper deve redirecionar conta não configurada para /steps/1");
+  const guard = fs.readFileSync(path.join(__dirname, "../components/dashboard/session-guard.tsx"), "utf8");
+  assert.ok(guard.includes('router.replace("/steps/1")'), "O painel deve redirecionar conta não configurada para /steps/1");
+  assert.ok(guard.includes('router.replace("/auth/session-expired")'), "O painel deve tratar sessão expirada");
 });
 
 test("RN06: Concluir o wizard salva curso, disciplinas e atalhos na API", () => {

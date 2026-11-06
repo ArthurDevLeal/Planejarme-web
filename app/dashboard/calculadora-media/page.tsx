@@ -1,18 +1,11 @@
+import { Suspense } from "react";
 import { Dashboard } from "@/components/dashboard";
-import { getTodayDashboardInitialData } from "@/lib/server/today-dashboard";
 
-export default async function CalculadoraMediaPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ disciplineId?: string | string[] }>;
-}) {
-  const [initial, { disciplineId }] = await Promise.all([getTodayDashboardInitialData(), searchParams]);
-
+export default function CalculadoraMediaPage() {
+  // useSearchParams precisa de Suspense para o build estático.
   return (
-    <Dashboard.CalculadoraMedia.Root
-      {...initial}
-      initialDisciplineId={typeof disciplineId === "string" ? disciplineId : undefined}
-    >
+    <Suspense>
+    <Dashboard.CalculadoraMedia.Root>
       <div className="flex flex-col h-full min-h-0 w-full gap-4">
         <Dashboard.Header
           headerTitle="Calculadora de Média"
@@ -38,5 +31,6 @@ export default async function CalculadoraMediaPage({
         </div>
       </div>
     </Dashboard.CalculadoraMedia.Root>
+    </Suspense>
   );
 }

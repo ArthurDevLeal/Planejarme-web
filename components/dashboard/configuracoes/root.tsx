@@ -9,10 +9,10 @@ import { AccountDataCard } from "./account-data-card";
 import { PreferencesPanel } from "./preferences-panel";
 import { SemestersPanel } from "./semesters-panel";
 import type { SettingsSection } from "./sections";
-import { useSettingsPage, type SettingsPageInitialData } from "@/hooks/use-settings-page";
+import { useSettingsPage } from "@/hooks/use-settings-page";
 
-export function SettingsRoot(props: SettingsPageInitialData) {
-  const screen = useSettingsPage(props);
+export function SettingsRoot() {
+  const screen = useSettingsPage();
   const [section, setSection] = useState<SettingsSection>("perfil");
 
   return (

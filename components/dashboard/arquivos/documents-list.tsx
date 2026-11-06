@@ -56,14 +56,15 @@ export function DocumentsList({ files, searching }: { files: Material[]; searchi
                 <span className="block truncate text-sm font-medium" title={documento.title}>{documento.title}</span>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   {shared && <IconUsers className="size-3.5 shrink-0" stroke={1.8} role="img" aria-label="Compartilhado" />}
-                  <span className="truncate">{place}, {formatFileSize(documento.fileSizeMb)}, {formatMaterialDate(documento.createdAt)}</span>
+                  <span className="truncate"><span className={searching ? undefined : "max-md:hidden"}>{place}, </span>{formatFileSize(documento.fileSizeMb)}, {formatMaterialDate(documento.createdAt)}</span>
                 </span>
               </button>
               <div className="relative z-10 flex shrink-0">
-                <Button type="button" variant="ghost" size="icon-lg" className="size-11 text-muted-foreground md:size-9" onClick={() => downloadMaterial(documento)} aria-label={`Baixar ${documento.title}`} title="Baixar">
+                <Button type="button" variant="ghost" size="icon-lg" className="text-muted-foreground max-md:hidden md:size-9" onClick={() => downloadMaterial(documento)} aria-label={`Baixar ${documento.title}`} title="Baixar">
                   <IconDownload className="size-4.5" stroke={1.6} />
                 </Button>
                 <ItemMenu name={documento.title}>
+                  <MenuItem className="md:hidden" onClick={() => downloadMaterial(documento)}><IconDownload stroke={1.6} /> Baixar</MenuItem>
                   <MenuItem onClick={() => drive.share({ kind: "material", id: documento.id, name: documento.title })}><IconShare stroke={1.6} /> Compartilhar</MenuItem>
                   <MenuItem onClick={() => drive.move({ kind: "material", material: documento })}><IconArrowRight stroke={1.6} /> Mover para…</MenuItem>
                   <MenuItem destructive onClick={() => setMaterialToDelete(documento)}><IconTrash stroke={1.6} /> Mover para a lixeira</MenuItem>

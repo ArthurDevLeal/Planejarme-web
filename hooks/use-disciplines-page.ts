@@ -1,5 +1,6 @@
 "use client";
 
+import { academicDate } from "@/lib/academic-date";
 import { useEffect, useMemo, useOptimistic, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useUserDashboard } from "@/hooks/use-user";
@@ -20,17 +21,16 @@ const EMPTY: Dashboard = {
 };
 const DAY = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export interface DisciplinesPageInitialData { initialData?: Dashboard; initialError?: string; initialDate: string }
 
 function scheduleLabel(discipline: Discipline) {
   const values = (discipline.schedules ?? []).map((schedule) => `${DAY[schedule.dayOfWeek]} ${schedule.startTime ?? "00:00"}${schedule.endTime ? `–${schedule.endTime}` : ""}`);
   return values.length ? values.join(" • ") : "Horário não informado";
 }
 
-export function useDisciplinesPage({ initialData, initialError, initialDate }: DisciplinesPageInitialData) {
+export function useDisciplinesPage() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard(initialData?.user.id ?? "me", initialData);
-  const base = dashboard ?? initialData ?? EMPTY;
+  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const base = dashboard ?? EMPTY;
   const [optimistic, setOptimistic] = useOptimistic(base, (state: Dashboard, action: { type: "add" | "attendance"; discipline?: Discipline; id?: string; date?: string; attended?: boolean }) => {
     if (action.type === "add" && action.discipline) return { ...state, disciplines: [...state.disciplines, action.discipline].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")) };
     if (action.type === "attendance" && action.id && action.date !== undefined) return { ...state, disciplines: state.disciplines.map((discipline) => ({
@@ -49,7 +49,7 @@ export function useDisciplinesPage({ initialData, initialError, initialDate }: D
   const [pendingKeys, setPendingKeys] = useState(new Set<string>());
   const { createDiscipline: createDisciplineApi, isCreating } = useCreateDiscipline();
   const { setHistoricalAttendance } = useSetHistoricalAttendance();
-  const today = optimistic.today ?? initialDate;
+  const today = optimistic.today ?? academicDate();
 
   useEffect(() => { if (error?.status === 401) router.replace("/auth/session-expired"); }, [error, router]);
 
@@ -158,5 +158,5 @@ export function useDisciplinesPage({ initialData, initialError, initialDate }: D
 
   const recordIntegration = { isSaving: isCreating, createTask: async () => false, createEvaluation: async () => false, createDiscipline };
   function openAbsence(discipline: Discipline) { setSelectedDiscipline(discipline); setAbsenceOpen(true); }
-  return { cards, disciplines, search, setSearch, selectedDiscipline, absenceOpen, setAbsenceOpen, openAbsence, performAttendance, recordIntegration, error: error?.message ?? initialError ?? null, loading: !base.user.id && isLoading, pendingKeys };
+  return { cards, disciplines, search, setSearch, selectedDiscipline, absenceOpen, setAbsenceOpen, openAbsence, performAttendance, recordIntegration, error: error?.message ?? null, loading: !base.user.id && isLoading, pendingKeys };
 }

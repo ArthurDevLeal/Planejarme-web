@@ -30,11 +30,6 @@ import { getPendingInboxMaterials } from "@/lib/inbox-helpers";
 import type { Material } from "@/schemas/dashboard/material-schema";
 import type { InboxFile } from "@/components/dashboard/visao-hoje/inbox-card";
 
-export interface TodayDashboardInitialData {
-  initialData?: Dashboard;
-  initialError?: string;
-  initialDate: string;
-}
 const emptyDashboard: Dashboard = {
   user: {
     id: "",
@@ -62,13 +57,10 @@ const emptyDashboard: Dashboard = {
   },
 };
 
-export function useTodayDashboard({ initialData, initialError, initialDate }: TodayDashboardInitialData) {
+export function useTodayDashboard() {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard(
-    initialData?.user.id ?? "me",
-    initialData,
-  );
-  const base = dashboard ?? initialData ?? emptyDashboard;
+  const { dashboard, error, refetch, isLoading } = useUserDashboard("me");
+  const base = dashboard ?? emptyDashboard;
   const [settledOperations, setSettledOperations] = useState<Set<string>>(new Set());
   const [optimistic, dispatch] = useOptimistic(
     { data: base, settledOperations },
@@ -86,16 +78,15 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
   const { setAttendance } = useSetAttendance();
   const isSaving =
     isCreatingTask || isCreatingEvaluation || isCreatingDiscipline || pendingKeys.has("create");
-  const today = optimistic.data.today ?? initialDate;
+  const today = optimistic.data.today ?? academicDate();
   const view = todayView(optimistic.data, today);
 
   const activeSemesterId = useMemo(() => {
-    const semesters = optimistic.data.semesters ?? initialData?.semesters ?? [];
+    const semesters = optimistic.data.semesters ?? [];
     return semesters.find((s) => s.isCurrent)?.id ?? semesters[0]?.id;
-  }, [optimistic.data.semesters, initialData?.semesters]);
+  }, [optimistic.data.semesters]);
 
-  const userId = base.user.id || initialData?.user?.id || "me";
-  const materialsKey = userId ? routes.materials.byUser(userId, activeSemesterId) : null;
+  const materialsKey = base.user.id ? routes.materials.byUser(base.user.id, activeSemesterId) : null;
   const {
     data: rawMaterials,
     isLoading: isLoadingMaterials,
@@ -253,7 +244,7 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
     );
   }
 
-  const cardError = base.user.id ? null : (error?.message ?? initialError ?? null);
+  const cardError = base.user.id ? null : (error?.message ?? null);
   const loading = !base.user.id && !cardError && isLoading;
 
   async function finishCreation(operation: Promise<boolean>, title: string, description?: string) {
@@ -293,7 +284,10 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
     userName: base.user.name || undefined,
     message: base.user.id ? view.message : (cardError ?? ""),
     classes: view.classes.map((item) => ({ ...item, isPending: isPending(item.id) })),
-    nextClass: view.nextClass,
+    week: view.week,
+    scheduleVerdict: view.scheduleVerdict,
+    taskVerdict: view.taskVerdict,
+    subjectVerdict: view.subjectVerdict,
     overdue: view.overdue.map((item) => ({ ...item, isPending: isPending(item.id) })),
     subjects: view.subjects,
     groups: view.groups.map((group) => ({
@@ -304,14 +298,12 @@ export function useTodayDashboard({ initialData, initialError, initialDate }: To
     subjectState: {
       error: cardError,
       isLoading: loading,
-      isEmpty: !loading && !view.subjects.length,
-      emptyMessage: "Você ainda não cadastrou disciplinas.",
     },
     inboxFiles,
     inboxState: {
       error: cardError || (materialsError ? "Não foi possível carregar os arquivos da caixa de entrada." : null),
-      isLoading: loading || (isLoadingMaterials && !initialData),
-      isEmpty: !(loading || (isLoadingMaterials && !initialData)) && inboxFiles.length === 0,
+      isLoading: loading || isLoadingMaterials,
+      isEmpty: !(loading || isLoadingMaterials) && inboxFiles.length === 0,
       emptyMessage: "Nenhum arquivo ou link pendente para classificar.",
     },
     newRecordOpen,

@@ -1,11 +1,8 @@
 import { Dashboard } from "@/components/dashboard";
-import { getTodayDashboardInitialData } from "@/lib/server/today-dashboard";
 
-export default async function StatisticsPage() {
-  const initial = await getTodayDashboardInitialData();
-
+export default function StatisticsPage() {
   return (
-    <Dashboard.Estatisticas.Root {...initial}>
+    <Dashboard.Estatisticas.Root>
       <div className="flex h-full min-h-0 w-full flex-col gap-4">
         <Dashboard.Header
           headerTitle="Estatísticas & Desempenho Geral"

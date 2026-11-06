@@ -1,3 +1,4 @@
+import { SkyCanvas } from "@/components/ui/sky-shader";
 import { Toaster } from "@/components/ui/toast";
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: skyClock }} />
       </head>
       <body className="min-h-full flex flex-col">{children}</body>
+      <SkyCanvas />
       <Toaster />
     </html>
   );

@@ -23,19 +23,8 @@ export interface StatisticsRootProps extends EstatisticasPageInitialData {
   children: ReactNode;
 }
 
-export function StatisticsRoot({
-  initialData,
-  initialError,
-  initialDate,
-  periods,
-  children,
-}: StatisticsRootProps) {
-  const value = useEstatisticasPage({
-    initialData,
-    initialError,
-    initialDate,
-    periods,
-  });
+export function StatisticsRoot({ periods, children }: StatisticsRootProps) {
+  const value = useEstatisticasPage({ periods });
 
   return (
     <StatisticsContext.Provider value={value}>

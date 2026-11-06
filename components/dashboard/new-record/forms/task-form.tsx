@@ -65,10 +65,10 @@ export function TaskForm({
             {(field) => (
               <NewRecordField label="Data de vencimento" htmlFor="task-due-date" errors={field.errors}>
                 <DateInput
-                  {...field.props}
                   id="task-due-date"
                   value={field.input ?? ""}
-                  onInput={(event) => field.onChange(event.currentTarget.value)}
+                  onValueChange={(value) => field.onChange(value)}
+                  onBlur={field.props.onBlur}
                   aria-invalid={field.errors !== null}
                 />
               </NewRecordField>

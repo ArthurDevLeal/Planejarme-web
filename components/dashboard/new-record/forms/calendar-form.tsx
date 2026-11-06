@@ -104,9 +104,10 @@ export function CalendarForm({
             {(field) => (
               <NewRecordField label="Data" htmlFor="calendar-date" errors={field.errors}>
                 <DateInput
-                  {...field.props}
                   id="calendar-date"
                   value={field.input ?? ""}
+                  onValueChange={(value) => field.onChange(value)}
+                  onBlur={field.props.onBlur}
                   aria-invalid={field.errors !== null}
                 />
               </NewRecordField>

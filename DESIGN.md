@@ -183,8 +183,6 @@ The sky is three stops (top, mid, bottom) plus two blooms, redefined per `data-s
 
 **The Tiles Stay in the Nav Rule.** The indigo, amber and teal tile colors exist for sidebar group icons only. Indigo and teal do not appear in content.
 
-**The Board Paper Exception.** The Kanban in Minhas pendências is the one surface with warm paper columns: each column has its own paper and a grainy cover (`COLUMN_THEME` in `components/dashboard/tarefas/pendencias/board-data.ts`), and the task drawer reuses the cover of the task's column. Color here marks the stage, nothing else. The sky stays in the page header.
-
 **The Subject Pastel Exception.** The unified calendar is the one surface where color identifies a course, not a status. Each discipline takes a fixed pastel background with a darker ink of the same hue (`SUBJECT_TONES` in `components/dashboard/tarefas/calendario/utils.ts`, AA on its pastel). Classes and tasks use the pastel; exams use the ink as a solid fill with white text, so they stand out in the week. Tasks carry a checkbox. The same tones color discipline folders in Meus arquivos, in the same order, so a course keeps its color across both screens. They stay out of everything else.
 
 ## Typography
@@ -210,13 +208,13 @@ The sky is three stops (top, mid, bottom) plus two blooms, redefined per `data-s
 
 ## Layout
 
-The app shell is a full-height flex row. On md and up, a 240px sidebar sits directly on the sky, and the content column scrolls on its own with no visible scrollbar. The gap between sidebar and content is 16px (24px at xl). Below md, the sidebar becomes a drawer. A 44px round icon button opens an opaque white squircle panel (radius 30) over a 10% navy scrim with a 2px blur, and the header keeps only that button and the page title.
+The app shell is a full-height flex row. On md and up, a 240px sidebar sits directly on the sky, and the content column scrolls on its own with no visible scrollbar. The gap between sidebar and content is 16px (24px at xl). Below md, the sidebar becomes a drawer. A 44px round icon button opens an opaque white squircle panel (radius 30) over a 10% navy scrim with a 2px blur, and the header keeps that button and the notifications bell inside the sky. Actions never hide behind a toggle or sit in a white panel.
 
 Content is a container-query grid. Cards auto-fill at a minimum of 20rem, and card internals switch columns on the card's own container width (wells go to two columns at the card's `@lg` size). Card padding steps from 16px/20px (mobile) to 24px (sm) to 32px horizontal (xl), with a 20px gap between card sections. Wells use 16px padding and a 12px gap between them. On touch or under 768px, every control has a minimum height of 44px, and inputs go to 16px text so iOS does not zoom.
 
 The unified calendar opens on the week: a 64px-per-hour timeline from 06:00 to 23:59 where a block's position is its time and its height is its duration. Overlapping events cascade with an 18% offset instead of splitting the column, because a split is unreadable in a narrow column. Events without a time sit in a "Sem hora" row under the day headers. Clicking an empty hour creates an event there. A 320px rail (mini month, day agenda, upcoming deliveries) sits beside the grid when the content is at least 1024px wide and below it otherwise. Under 672px of card width the grid shows only the selected day, and the seven day headers switch days.
 
-**The Sky Statement Rule.** Every screen outside the dashboard uses `SkySplit` (`components/ui/sky-shader.tsx`): content on white, and the Sky Shader panel with one large white statement and one small line under it. It is the platform's signature. Write the statement about this visitor when the screen knows something, as in "Arthur compartilhou isto com você.", and fall back to the default statement otherwise. Never rebuild the panel by hand. Inside the dashboard the page title lives in the panel too: `DashboardHeader` keeps the date and the actions in a slim row and renders `SkyBanner` under it, so every screen gets it automatically. Visão hoje uses the taller `SkyGreeting`, which follows the sky clock.
+**The Sky Statement Rule.** Every screen outside the dashboard uses `SkySplit` (`components/ui/sky-shader.tsx`): content on white, and the Sky Shader panel with one large white statement and one small line under it. It is the platform's signature. Write the statement about this visitor when the screen knows something, as in "Arthur compartilhou isto com você.", and fall back to the default statement otherwise. Never rebuild the panel by hand. Inside the dashboard every screen gets the panel from `DashboardHeader`: on the desktop the actions sit in a slim row above the sky, and below md the sky holds the whole top as one block, with menu and notifications in a first row, then the title, then the page's actions as white buttons. The subtitle stays on the desktop; on the phone only the Visão hoje greeting, which is taller and follows the sky clock, keeps its line. There is no date in the header.
 
 Auth and onboarding share one split window that fills the viewport (radius 32, 8px inset): content on the left, an inset Sky Shader panel (radius 26) on the right; below `lg` the shader moves to the top on auth and on the share link, still carrying its statement plus a white logo, and stacks under the form on onboarding. The Sky Shader (`components/ui/sky-shader.tsx`) is a Paper Shaders GrainGradient in the brand blues, picks its palette from `data-sky`, is dark at the bottom so white text stays legible, and stops moving under reduced motion. On auth it carries one large white statement. On onboarding it holds a white card with the semester assembling live as the student types; the card persists across the three steps, with the current step at full opacity and the others at 60%.
 
@@ -268,6 +266,9 @@ Tactile pills that press in (scale 0.97 on active).
 ### Stat Wells (signature)
 Quiet tinted rounded rectangles (well) inside a card that each hold one subject's numbers: name in body-strong, white icon circles at the top right, then a two-column `dl` of label over stat numeral.
 
+### Day Verdict (Visão hoje)
+With little data a Visão hoje card never just says "nada aqui". It opens with a verdict computed from real data (`todayView`): a loose 24px status icon, a 1.25rem bold phrase, one slate line and at most one outline action. Green means nothing is needed, amber ink means something must be updated or done, and red means a grade or absence is at risk. Aulas de hoje adds the week strip, a Segmented Switch over today plus the next 6 days, where each day shows up to three blue dots for its classes and selecting it lists them below. It opens on the first day with a class.
+
 ### Inputs / Fields
 - **Style:** Pill, 48px, glass-field fill, 1px ring of navy ink at 7%, field inset, 16px horizontal padding. Placeholders are slate ink. The caret is brand blue.
 - **Focus:** A 3px ring in brand blue at 50%.
@@ -282,16 +283,16 @@ A pill track (navy ink at 6%, 4px inset, 48px tall) with a white thumb that glid
 - **Items:** 36px rows (44px on touch) in 0.875rem 500 slate ink, each with an 18px outline icon. Hover adds navy ink at 4%. The active item is navy with a blue icon on a white pill (Morning Tint inside the white drawer), and that pill glides between items through a shared layout animation (spring 500/38, instant under reduced motion).
 
 ### Overlays
-Dialogs (card radius, 24px padding), popovers, select menus and toasts are glass-overlay with the overlay lift and a backdrop blur. They open with fade plus zoom (95%) on the expo ease-out (250 to 300ms) and close faster on the quick ease-in (150 to 200ms). The dialog scrim is navy ink at 30% with a small blur.
+Dialogs (card radius, 24px padding), popovers, select menus and toasts are glass-overlay with the overlay lift and a backdrop blur. They open with fade plus zoom (95%) on the expo ease-out (150 to 200ms) and close faster on the quick ease-in (100ms). The dialog scrim is navy ink at 30% with a small blur.
 
 ### File Drive
-Meus arquivos is a drive. Disciplines are automatic folders in their subject pastel, free folders are white tiles, and both sit directly on the sky. Files stay in one white card as a list. Every item action lives in a three-dot menu, so the same path works with mouse, touch and keyboard. A small people icon marks what is shared. The public share page uses the same split as login: content on white, Sky Shader with one statement about who shared it, and it never asks for an account.
+Meus arquivos is a drive. Below md its sky holds the search field in place of action buttons, with one plus button at the end of the field for sending a file, creating a folder or adding a material, and the type filters showing once the field is touched. Disciplines are automatic folders in their subject pastel, free folders are white tiles, and both sit directly on the sky. Files stay in one white card as a list. Every item action lives in a three-dot menu, so the same path works with mouse, touch and keyboard. A small people icon marks what is shared. The public share page uses the same split as login: content on white, Sky Shader with one statement about who shared it, and it never asks for an account.
 
 ### File Preview
 Files open in a large white dialog (full screen on phones), never in a new tab by default. The header holds the file name, its details, previous and next, open in a new tab, download and close. The body is a faint navy well (4%) with the document on white pages. PDF pages render only near the viewport, with a floating pill for zoom and the page count. Converted Word HTML always stays inside an empty-sandbox iframe. Formats without a preview show the file icon, one sentence and a download button.
 
 ### Motion
-Entrances use the expo ease-out (cubic-bezier(0.16, 1, 0.3, 1)) and exits use the quick ease-in (cubic-bezier(0.4, 0, 1, 1)). Pages enter over 420ms (12px rise plus a 4px blur clearing), and content over 320ms (6px rise). Reduced motion collapses all CSS animation and transition to 1ms.
+Entrances use the expo ease-out (cubic-bezier(0.16, 1, 0.3, 1)) and exits use the quick ease-in (cubic-bezier(0.4, 0, 1, 1)). Titles enter over 200ms (6px rise) and content over 160ms (3px rise); the page itself does not animate, so the sky stays put between screens. Reduced motion collapses all CSS animation and transition to 1ms.
 
 ## Do's and Don'ts
 

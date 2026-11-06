@@ -13,12 +13,6 @@ import { ApiException } from "@/types/api";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { SemesterItem } from "@/schemas/dashboard/semester-schema";
 
-export interface SettingsPageInitialData {
-  initialData?: Dashboard;
-  initialError?: string;
-  initialDate?: string;
-}
-
 export interface SettingsProfileForm {
   name: string;
   email: string;
@@ -72,16 +66,10 @@ function messageOf(error: unknown, fallback: string) {
   return error instanceof ApiException ? error.message : fallback;
 }
 
-export function useSettingsPage({
-  initialData,
-  initialError,
-}: SettingsPageInitialData = {}) {
+export function useSettingsPage() {
   const router = useRouter();
-  const { dashboard, isLoading, error, refetch } = useUserDashboard(
-    initialData?.user?.id ?? "me",
-    initialData,
-  );
-  const base = dashboard ?? initialData;
+  const { dashboard, isLoading, error, refetch } = useUserDashboard("me");
+  const base = dashboard;
   const userId = base?.user?.id ?? "me";
 
   const semesters = useMemo<SemesterItem[]>(() => base?.semesters ?? [], [base?.semesters]);
@@ -92,14 +80,20 @@ export function useSettingsPage({
   const activeSemesterId = currentSemester?.id ?? semesters[0]?.id ?? null;
 
   // --- Perfil e preferências -------------------------------------------------
-  // O estado inicial vem dos dados do servidor; depois disso o formulário é a
+  // O estado inicial vem da primeira resposta; depois disso o formulário é a
   // fonte da verdade até o usuário salvar (não há sincronização em efeito).
   const [profile, setProfile] = useState<SettingsProfileForm>(() =>
-    profileFromDashboard(dashboard ?? initialData),
+    profileFromDashboard(dashboard),
   );
   const [preferences, setPreferences] = useState<SettingsPreferencesForm>(() =>
-    preferencesFromDashboard(dashboard ?? initialData),
+    preferencesFromDashboard(dashboard),
   );
+  const [formLoaded, setFormLoaded] = useState(Boolean(dashboard));
+  if (dashboard && !formLoaded) {
+    setFormLoaded(true);
+    setProfile(profileFromDashboard(dashboard));
+    setPreferences(preferencesFromDashboard(dashboard));
+  }
   const [profileDirty, setProfileDirty] = useState(false);
   const [preferencesDirty, setPreferencesDirty] = useState(false);
 
@@ -335,7 +329,7 @@ export function useSettingsPage({
     isCreatingSemester ||
     isSwitchingSemester ||
     isCopyingDisciplines;
-  const loadError = error?.message ?? initialError ?? null;
+  const loadError = error?.message ?? null;
 
   return {
     // dados

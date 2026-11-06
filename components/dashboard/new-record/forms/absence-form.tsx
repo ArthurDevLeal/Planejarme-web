@@ -47,9 +47,10 @@ export function AbsenceForm({
           {(field) => (
             <NewRecordField label="Data da falta" htmlFor="absence-date" errors={field.errors}>
               <DateInput
-                {...field.props}
                 id="absence-date"
                 value={field.input ?? ""}
+                onValueChange={(value) => field.onChange(value)}
+                onBlur={field.props.onBlur}
                 aria-invalid={field.errors !== null}
               />
             </NewRecordField>

@@ -7,7 +7,6 @@ import { disciplinesApi, foldersApi, materialsApi, sharesApi, tasksApi } from "@
 import { routes } from "@/api/routes";
 import { invalidateResource } from "@/api/invalidate";
 import { toast } from "@/components/ui/toast";
-import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { Material } from "@/schemas/dashboard/material-schema";
 import type { Folder } from "@/schemas/dashboard/folder-schema";
 import { classifyPayload, type DrivePlace, type MoveOption } from "@/lib/drive-helpers";
@@ -20,41 +19,31 @@ import {
   getPendingInboxMaterials,
 } from "@/lib/inbox-helpers";
 
-export interface ArquivosPageInitialData {
-  initialData?: Dashboard;
-  initialError?: string;
-  initialDate?: string;
-}
-
-export function useArquivosPage({
-  initialData,
-  initialError,
-}: ArquivosPageInitialData = {}) {
-  const initialUserId = initialData?.user?.id ?? "me";
-  const { dashboard, isLoading: isLoadingDashboard } = useUserDashboard(initialUserId, initialData);
+export function useArquivosPage() {
+  const { dashboard, isLoading: isLoadingDashboard } = useUserDashboard("me");
 
   const activeSemesterId = useMemo(() => {
-    const semesters = dashboard?.semesters ?? initialData?.semesters ?? [];
+    const semesters = dashboard?.semesters ?? [];
     return semesters.find((s) => s.isCurrent)?.id ?? semesters[0]?.id;
-  }, [dashboard?.semesters, initialData?.semesters]);
+  }, [dashboard?.semesters]);
 
   const disciplines = useMemo(() => {
-    const list = dashboard?.disciplines ?? initialData?.disciplines ?? [];
+    const list = dashboard?.disciplines ?? [];
     if (!activeSemesterId) return list;
     const filtered = list.filter((d) => {
       const semId = (d as { semesterId?: string | null }).semesterId;
       return !semId || semId === activeSemesterId;
     });
     return filtered.length > 0 ? filtered : list;
-  }, [dashboard?.disciplines, initialData?.disciplines, activeSemesterId]);
+  }, [dashboard?.disciplines, activeSemesterId]);
 
-  const userId = dashboard?.user?.id ?? initialData?.user?.id ?? "me";
+  const userId = dashboard?.user?.id ?? "me";
   // O dashboard só traz o semestre atual; as pastas precisam dos anteriores também.
-  const { data: everyDiscipline } = useSWR(routes.disciplines.byUser(userId), disciplinesApi.list, { revalidateOnFocus: false });
+  const { data: everyDiscipline } = useSWR(dashboard ? routes.disciplines.byUser(userId) : null, disciplinesApi.list, { revalidateOnFocus: false });
   const allDisciplines = useMemo(() => everyDiscipline ?? disciplines, [everyDiscipline, disciplines]);
 
   // Sem filtro de semestre: as pastas dos semestres anteriores continuam acessíveis.
-  const materialsKey = userId ? routes.materials.byUser(userId) : null;
+  const materialsKey = dashboard ? routes.materials.byUser(userId) : null;
   const { mutate } = useSWRConfig();
 
   const {
@@ -278,7 +267,6 @@ export function useArquivosPage({
   );
 
   const dashboardUserId = dashboard?.user?.id;
-  const initialDataUserId = initialData?.user?.id;
 
   // Classificar item da caixa de entrada para Material, Atalho ou Tarefa
   const classifyInboxItem = useCallback(
@@ -321,7 +309,6 @@ export function useArquivosPage({
           const targetUserId =
             (userId && userId !== "me" ? userId : undefined) ??
             dashboardUserId ??
-            initialDataUserId ??
             targetDiscipline?.userId ??
             "me";
 
@@ -364,7 +351,7 @@ export function useArquivosPage({
         return false;
       }
     },
-    [dashboardUserId, disciplines, initialDataUserId, mutate, mutateMaterials, userId],
+    [dashboardUserId, disciplines, mutate, mutateMaterials, userId],
   );
 
   // Descartar item avulso da caixa de entrada
@@ -487,7 +474,7 @@ export function useArquivosPage({
     setSelectedDiscipline,
     isUploading,
     isLoading: isLoadingDashboard || isLoadingMaterials,
-    error: initialError || materialsError,
+    error: materialsError,
     uploadFile,
     openMaterial,
     downloadMaterial,

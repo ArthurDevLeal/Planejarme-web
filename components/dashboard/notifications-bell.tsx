@@ -20,7 +20,7 @@ function timeAgo(iso: string) {
 }
 
 /** RF17: avisos de prazos e provas gerados pelo cron diário. */
-export function NotificationsBell() {
+export function NotificationsBell({ className }: { className?: string }) {
   const { notifications = [] } = useNotifications("me");
   const { markAllAsRead, isMarkingAllAsRead } = useMarkAllNotificationsAsRead("me");
   const { mutate } = useSWRConfig();
@@ -39,7 +39,7 @@ export function NotificationsBell() {
           <Button
             size="icon-lg"
             variant="ghost"
-            className="relative size-11 text-muted-foreground md:size-10"
+            className={cn("relative size-11 text-muted-foreground md:size-10", className)}
             aria-label={unread > 0 ? `Notificações, ${unread} não lidas` : "Notificações"}
           />
         }

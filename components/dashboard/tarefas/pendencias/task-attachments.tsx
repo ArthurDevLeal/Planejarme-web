@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { useTaskAttachments } from "@/hooks/use-task-attachments";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMaterialImage, useTaskAttachments } from "@/hooks/use-task-attachments";
 import { ApiException } from "@/types/api";
 import { IconFileText, IconLink, IconLoader2, IconPaperclip, IconTrash, IconUpload } from "@tabler/icons-react";
 
@@ -15,12 +16,35 @@ function errorMessage(err: unknown, fallback: string) {
   return err instanceof ApiException ? err.message : fallback;
 }
 
+/** Imagem ainda subindo, mostrada do próprio arquivo enquanto a API responde. */
+export function UploadPreview({ url, name }: { url: string; name: string }) {
+  return (
+    <div role="status" className="relative overflow-hidden rounded-2xl bg-muted">
+      {/* eslint-disable-next-line @next/next/no-img-element -- blob local do arquivo escolhido. */}
+      <img src={url} alt="" className="max-h-64 w-full object-cover opacity-60" />
+      <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-lg bg-popover px-2 py-1 text-xs font-medium">
+        <IconLoader2 className="size-3.5 animate-spin" aria-hidden />
+        Enviando {name}
+      </span>
+    </div>
+  );
+}
+
+function AttachmentThumbnail({ materialId, alt }: { materialId: string; alt: string }) {
+  const { data, error } = useMaterialImage(materialId);
+  if (error) return <IconFileText className="m-2 size-4 shrink-0 text-muted-foreground" aria-hidden />;
+  if (!data) return <Skeleton className="h-16 w-24 shrink-0" />;
+  // eslint-disable-next-line @next/next/no-img-element -- URL assinada de outro host e com validade curta.
+  return <img src={data.downloadUrl} alt={alt} className="h-16 w-24 shrink-0 rounded-xl object-cover" />;
+}
+
 /** RF13: arquivos e links da tarefa. Fica fora do formulário da tarefa: salva na hora, sem "Salvar alterações". */
 export function TaskAttachments({ taskId }: { taskId: string }) {
   const { attachments, isLoading, addLink, uploadFile, remove, open } = useTaskAttachments(taskId);
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"link" | "file" | string | null>(null);
+  const [uploading, setUploading] = useState<{ url: string; name: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   async function handleAddLink(event: React.FormEvent) {
@@ -53,13 +77,17 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
       });
       return;
     }
+    const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
     setBusy("file");
+    if (preview) setUploading({ url: preview, name: file.name });
     try {
       await uploadFile(file);
     } catch (err) {
       toast.add({ type: "error", title: "Não foi possível anexar", description: errorMessage(err, "Tente novamente.") });
     } finally {
       setBusy(null);
+      setUploading(null);
+      if (preview) URL.revokeObjectURL(preview);
     }
   }
 
@@ -89,9 +117,14 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
         <ul className="flex flex-col gap-1">
           {attachments.map((item) => {
             const Icon = item.storagePath ? IconFileText : IconLink;
+            const isImage = Boolean(item.storagePath && item.mimeType?.startsWith("image/"));
             return (
-              <li key={item.id} className="flex items-center gap-2 rounded-2xl bg-muted/60 py-1 pl-3 pr-1">
-                <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <li key={item.id} className={`flex items-center gap-2 rounded-2xl bg-muted/60 pr-1 ${isImage ? "py-1 pl-1" : "py-1 pl-3"}`}>
+                {isImage ? (
+                  <AttachmentThumbnail materialId={item.id} alt={item.title} />
+                ) : (
+                  <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                )}
                 <button
                   type="button"
                   onClick={() =>
@@ -118,6 +151,8 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
           })}
         </ul>
       )}
+
+      {uploading && <UploadPreview url={uploading.url} name={uploading.name} />}
 
       <form onSubmit={handleAddLink} className="flex flex-col gap-1.5" noValidate>
         <label htmlFor="task-attachment-link" className="sr-only">Link para anexar</label>

@@ -1,11 +1,8 @@
 import { Dashboard } from "@/components/dashboard";
-import { getTodayDashboardInitialData } from "@/lib/server/today-dashboard";
 
-export default async function CompartilhadosPage() {
-  const initial = await getTodayDashboardInitialData();
-
+export default function CompartilhadosPage() {
   return (
-    <Dashboard.Arquivos.VisaoGeral.Root {...initial}>
+    <Dashboard.Arquivos.VisaoGeral.Root>
       <Dashboard.Arquivos.SharesContent />
     </Dashboard.Arquivos.VisaoGeral.Root>
   );

@@ -4,6 +4,8 @@ import { SubjectsSkeleton } from "../skeletons/overview";
 import { Dashboard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { IconFilesFilled, IconUsers } from "@tabler/icons-react";
+import type { RecordType } from "../new-record/config";
+import { VerdictLine, type Verdict } from "./verdict";
 
 export interface SubjectItem {
   id: string;
@@ -15,9 +17,11 @@ export interface SubjectItem {
 
 interface SubjectsCardProps extends AsyncCardProps {
   subjects: SubjectItem[];
+  verdict: Verdict;
+  onRecord: (record: RecordType) => void;
 }
 
-export function SubjectsCard({ subjects, ...state }: SubjectsCardProps) {
+export function SubjectsCard({ subjects, verdict, onRecord, ...state }: SubjectsCardProps) {
   return (
     <Dashboard.Card
       {...state}
@@ -25,8 +29,9 @@ export function SubjectsCard({ subjects, ...state }: SubjectsCardProps) {
       skeleton={<SubjectsSkeleton subjects={subjects} />}
     >
       <Dashboard.Card.Title>Resumo das disciplinas</Dashboard.Card.Title>
+      <VerdictLine verdict={verdict} onRecord={onRecord} />
 
-      <Dashboard.Card.Content className="grid grid-cols-1 gap-3 @lg/card:grid-cols-2">
+      {subjects.length > 0 && <Dashboard.Card.Content className="grid grid-cols-1 gap-3 @lg/card:grid-cols-2">
         {subjects.map((s) => (
           <div key={s.id} className="flex min-w-0 flex-col gap-3 rounded-[22px] bg-foreground/[0.035] p-4">
             <div className="flex items-start justify-between gap-3">
@@ -59,11 +64,11 @@ export function SubjectsCard({ subjects, ...state }: SubjectsCardProps) {
             </dl>
           </div>
         ))}
-      </Dashboard.Card.Content>
+      </Dashboard.Card.Content>}
 
-      <Dashboard.Card.Footer>
+      {subjects.length > 0 && <Dashboard.Card.Footer>
         <Link href="/dashboard/disciplinas">Clique para acessar o resumo de todas as disciplinas</Link>
-      </Dashboard.Card.Footer>
+      </Dashboard.Card.Footer>}
     </Dashboard.Card>
   );
 }

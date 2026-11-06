@@ -3,7 +3,14 @@ import { materialsApi } from "@/api/resources";
 import { invalidateResource } from "@/api/invalidate";
 import { routes } from "@/api/routes";
 import { useApiQuery } from "@/hooks/use-api";
-import { useSWRConfig } from "swr";
+import useSWR, { useSWRConfig } from "swr";
+
+const imageKey = (materialId: string) => ["material-image", materialId] as const;
+
+/** O bucket é privado: a imagem do anexo sai de uma URL assinada, pedida a cada abertura. */
+export function useMaterialImage(materialId: string | null) {
+  return useSWR(materialId ? imageKey(materialId) : null, () => materialsApi.downloadUrl(materialId!));
+}
 
 /** RF13: arquivos e links anexados a uma tarefa. */
 export function useTaskAttachments(taskId: string | null) {
@@ -29,6 +36,10 @@ export function useTaskAttachments(taskId: string | null) {
     formData.append("file", file);
     formData.append("taskId", taskId);
     const material = await materialsApi.upload(formData);
+    // Já temos o arquivo aqui: o preview aparece sem esperar a URL assinada.
+    if (file.type.startsWith("image/")) {
+      await mutate(imageKey(material.id), { downloadUrl: URL.createObjectURL(file) }, { revalidate: false });
+    }
     await refresh();
     return material;
   }

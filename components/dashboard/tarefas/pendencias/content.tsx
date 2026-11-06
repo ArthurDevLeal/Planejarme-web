@@ -3,13 +3,10 @@
 import { Dashboard } from "@/components/dashboard";
 import { NewRecord } from "@/components/dashboard/new-record";
 import { RecordIntegrationContext } from "@/components/dashboard/new-record/integration";
-import {
-  usePendenciasPage,
-  type PendenciasPageInitialData,
-} from "@/hooks/use-pendencias-page";
+import { usePendenciasPage } from "@/hooks/use-pendencias-page";
 
-export function PendenciasContent(props: PendenciasPageInitialData) {
-  const screen = usePendenciasPage(props);
+export function PendenciasContent() {
+  const screen = usePendenciasPage();
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-4">
@@ -31,22 +28,12 @@ export function PendenciasContent(props: PendenciasPageInitialData) {
         }
       />
 
-      <Dashboard.Tarefas.Pendencias.Views
-        search={{
-          filters: screen.availableFilters,
-          activeFilters: screen.activeFilters,
-          onToggleFilter: screen.toggleFilter,
-          onRemoveFilter: screen.removeFilterTag,
-          search: screen.search,
-          onSearchChange: screen.setSearch,
-        }}
-        board={{
-          columns: screen.boardColumns,
-          onAddTask: screen.openAddInColumn,
-          onOpenTask: screen.openTask,
-          onToggleTask: screen.toggleTask,
-          onMoveTask: screen.moveTask,
-        }}
+      <Dashboard.Tarefas.Pendencias.Board
+        columns={screen.boardColumns}
+        onAddTask={screen.openAddInColumn}
+        onOpenTask={screen.openTask}
+        onToggleTask={screen.toggleTask}
+        onMoveTask={screen.moveTask}
         isLoading={screen.loading}
         error={screen.error}
       />

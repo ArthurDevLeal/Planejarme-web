@@ -1,5 +1,6 @@
 import { Dashboard } from "@/components/dashboard";
 import { CardPreviewProvider } from "@/components/dashboard/card-state";
+import { DashboardSessionGuard } from "@/components/dashboard/session-guard";
 
 export default function DashboardLayout({
   children,
@@ -8,12 +9,13 @@ export default function DashboardLayout({
 }) {
   return (
     <CardPreviewProvider>
+      <DashboardSessionGuard />
       <div className="relative flex h-dvh w-full flex-col gap-4 overflow-hidden md:flex-row md:gap-4 xl:gap-6">
         <div className="hidden h-full w-60 shrink-0 py-5 pl-3 md:block xl:py-6 xl:pl-4">
           <Dashboard.Sidebar />
         </div>
 
-        <div className="relative z-10 h-full min-h-0 min-w-0 flex-1 overflow-y-auto scrollbar-none scrollbar">
+        <div data-dashboard-scroll className="relative z-10 h-full min-h-0 min-w-0 flex-1 overflow-y-auto scrollbar-none scrollbar">
           <div className="@container/dashboard min-w-0 px-4 py-4 md:pl-0 xl:py-6 xl:pr-6">
             {children}
           </div>

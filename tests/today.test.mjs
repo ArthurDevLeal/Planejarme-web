@@ -61,10 +61,10 @@ test("atrasadas: só tarefas abertas vencidas antes de hoje, mais antigas primei
 test("sem aula hoje mostra a próxima com dia, horário, disciplina e sala", () => {
   const data = { ...dashboard, disciplines: [{ ...discipline, classroom: "Bloco A-204", schedules: [{ id: "x", dayOfWeek: 2, startTime: "19:00", endTime: "20:40" }] },
     { ...discipline, id: "e", name: "Banco de Dados", schedules: [{ id: "y", dayOfWeek: 3, startTime: "08:00", endTime: "09:40" }] }] };
-  assert.equal(todayView(data, "2026-11-01").nextClass, "Ter 19:00 · Algoritmos · Sala Bloco A-204");
-  assert.equal(todayView(data, "2026-11-02").nextClass, "Amanhã 19:00 · Algoritmos · Sala Bloco A-204");
-  assert.equal(todayView(data, "2026-11-03").nextClass, null);
-  assert.equal(todayView({ ...dashboard, disciplines: [] }, date).nextClass, null);
+  assert.equal(todayView(data, "2026-11-01").scheduleVerdict.description, "Próxima aula na terça às 19:00.");
+  assert.equal(todayView(data, "2026-11-02").scheduleVerdict.description, "Próxima aula amanhã às 19:00.");
+  assert.equal(todayView(data, "2026-11-03").scheduleVerdict.title, "1 aula hoje");
+  assert.equal(todayView({ ...dashboard, disciplines: [] }, date).scheduleVerdict.action.record, "discipline");
 });
 test("presença otimista é idempotente, afeta só sua disciplina e pode ser revertida", () => {
   const original = structuredClone(dashboard);
@@ -85,4 +85,30 @@ test("reabrir tarefa limpa estado de conclusão sem alterar outras tarefas", () 
 });
 test("caixa de entrada não vem do dashboard: usa os materiais pendentes, como a Central de arquivos", () => {
   assert.equal("inboxFiles" in todayView({ ...dashboard, inboxItems: [{ id: "i1", title: "Aviso", type: "ANNOUNCEMENT" }] }, date), false);
+});
+test("semana começa hoje e veredito de aulas avisa presença e horário pendente", () => {
+  const free = todayView(dashboard, "2026-10-17");
+  assert.equal(free.week.length, 7);
+  assert.equal(free.week[0].label, "Hoje");
+  assert.equal(free.week[2].classes[0].startPending, true);
+  assert.equal(free.scheduleVerdict.title, "Dia livre");
+  assert.equal(free.scheduleVerdict.tone, "todo");
+  assert.equal(free.scheduleVerdict.description, "Próxima aula na segunda. Algoritmos está sem horário.");
+  const timed = { ...dashboard, disciplines: [{ ...discipline, schedules: [{ id: "t", dayOfWeek: 1, startTime: "19:00", endTime: "21:00", attended: false }] }] };
+  assert.equal(todayView(timed, "2026-10-17").scheduleVerdict.tone, "ok");
+  assert.equal(todayView(timed, date).scheduleVerdict.tone, "todo");
+  assert.equal(todayView({ ...dashboard, disciplines: [{ ...timed.disciplines[0], schedules: [{ ...timed.disciplines[0].schedules[0], attended: true }] }] }, date).scheduleVerdict.description, "Presença em dia.");
+});
+test("veredito de tarefas mostra a próxima entrega fora da janela de 3 dias", () => {
+  const verdict = todayView({ ...dashboard, tasks: [task("prova", "2026-10-20"), task("feita", "2026-10-19", "COMPLETED")] }, date).taskVerdict;
+  assert.equal(verdict.description, "Próxima entrega: prova (Algoritmos), em 8 dias.");
+  assert.equal(todayView(dashboard, date).taskVerdict.action.record, "task");
+});
+test("veredito de disciplinas prioriza faltas, depois média, nota atrasada e ausência de notas", () => {
+  const withDiscipline = (extra) => todayView({ ...dashboard, user: { id: "u", passingScore: 7, maxAbsencePct: 25 }, disciplines: [{ ...discipline, absences: 0, workloadHours: 60, ...extra }] }, date).subjectVerdict;
+  assert.equal(withDiscipline({ absences: 16 }).title, "Faltas acima do limite");
+  assert.equal(withDiscipline({ evaluations: [evaluation("a", 5)] }).title, "Média abaixo de 7,0");
+  assert.equal(withDiscipline({ evaluations: [evaluation("a", 8), evaluation("b", null, 1, "2026-10-01")] }).title, "1 avaliação sem nota");
+  assert.equal(withDiscipline({}).title, "Nenhuma nota lançada");
+  assert.equal(withDiscipline({ evaluations: [evaluation("a", 8)] }).tone, "ok");
 });

@@ -1,6 +1,9 @@
+"use client";
+
 import { Dashboard } from "@/components/dashboard";
 import type { AsyncCardProps } from "../../card-state";
 import type { BoardColumn, BoardStatus } from "./board-data";
+import { BoardDragGhost, useBoardDrag } from "./board-drag";
 
 interface PendenciasBoardProps extends AsyncCardProps {
   columns: BoardColumn[];
@@ -19,6 +22,8 @@ export function PendenciasBoard({
   isLoading,
   error,
 }: PendenciasBoardProps) {
+  const { drag, ghostRef, startDrag } = useBoardDrag(onMoveTask);
+
   if (error) return <Dashboard.Card error={error} requestKey="tasks-board" />;
 
   return (
@@ -31,12 +36,14 @@ export function PendenciasBoard({
           key={column.id}
           column={column}
           isLoading={isLoading}
+          drag={drag}
+          onStartDrag={startDrag}
           onAddTask={onAddTask}
           onOpenTask={onOpenTask}
           onToggleTask={onToggleTask}
-          onMoveTask={onMoveTask}
         />
       ))}
+      {drag && <BoardDragGhost drag={drag} ghostRef={ghostRef} />}
     </section>
   );
 }

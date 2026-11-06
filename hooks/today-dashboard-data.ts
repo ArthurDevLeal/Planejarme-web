@@ -1,4 +1,6 @@
-import type { Assignment, AssignmentGroup } from "@/components/dashboard/visao-hoje/today-card";
+import type { Assignment, AssignmentGroup, WeekDay } from "@/components/dashboard/visao-hoje/today-card";
+import type { Verdict } from "@/components/dashboard/visao-hoje/verdict";
+import { calculateAbsenceLimit, calculateAbsenceRisk } from "@/lib/absence-rules";
 import { academicDate, shiftDate, weekday } from "@/lib/academic-date";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { Discipline } from "@/schemas/dashboard/discipline-schema";
@@ -15,40 +17,17 @@ export function disciplineAverage(discipline: Discipline): number | null {
 }
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const WEEKDAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const CALENDAR = "/dashboard/tarefas/calendario";
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+const shortDate = (date: string) => date.slice(5).split("-").reverse().join("/");
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
-// Primeira aula depois de hoje, em até uma semana: "Ter 19:00 · Algoritmos · Sala X".
-export function nextClass(data: Dashboard, today: string): string | null {
-  for (let offset = 1; offset <= 7; offset++) {
-    const day = shiftDate(today, offset);
-    const next = data.disciplines
-      .flatMap((discipline) =>
-        (discipline.schedules ?? [])
-          .filter((schedule) => schedule.dayOfWeek === weekday(day))
-          .map((schedule) => ({ schedule, discipline })),
-      )
-      .sort((a, b) => (a.schedule.startTime ?? "99").localeCompare(b.schedule.startTime ?? "99"))[0];
-    if (next)
-      return [
-        [offset === 1 ? "Amanhã" : WEEKDAYS[weekday(day)], next.schedule.startTime].filter(Boolean).join(" "),
-        next.discipline.name,
-        next.discipline.classroom && `Sala ${next.discipline.classroom}`,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-  }
-  return null;
-}
-
-export function todayView(data: Dashboard, today: string) {
-  const disciplineName = (task: Dashboard["tasks"][number]) =>
-    task.discipline?.name ??
-    data.disciplines.find((item) => item.id === task.disciplineId)?.name ??
-    "Sem disciplina";
-  const classes = data.disciplines
+function classesOn(data: Dashboard, day: string) {
+  return data.disciplines
     .flatMap((discipline) =>
       (discipline.schedules ?? [])
-        .filter((schedule) => schedule.dayOfWeek === weekday(today))
+        .filter((schedule) => schedule.dayOfWeek === weekday(day))
         .map((schedule) => ({
           id: schedule.id,
           time: schedule.startTime ?? "00:00",
@@ -61,9 +40,120 @@ export function todayView(data: Dashboard, today: string) {
             .join(" • "),
           attended: schedule.attended ?? false,
           timePending: schedule.startTime === null || schedule.endTime === null,
+          startPending: schedule.startTime === null,
         })),
     )
     .sort((a, b) => a.time.localeCompare(b.time) || a.subject.localeCompare(b.subject, "pt-BR"));
+}
+
+function nextClassPhrase(today: string, day: WeekDay) {
+  const index = weekday(day.date);
+  const when = daysBetween(today, day.date) === 1
+    ? "amanhã"
+    : `${index === 0 || index === 6 ? "no" : "na"} ${WEEKDAY_NAMES[index].toLowerCase()}`;
+  const [first] = day.classes;
+  return `Próxima aula ${when}${first.startPending ? "" : ` às ${first.time}`}.`;
+}
+
+function scheduleVerdict(data: Dashboard, today: string, week: WeekDay[]): Verdict {
+  const all = week.flatMap((day) => day.classes);
+  if (!all.length)
+    return data.disciplines.length
+      ? { tone: "todo", title: "Monte sua grade", description: "Defina os dias das aulas para ver sua semana aqui.", action: { label: "Definir horários", href: CALENDAR } }
+      : { tone: "todo", title: "Monte sua grade", description: "Adicione uma disciplina para ver sua semana aqui.", action: { label: "Adicionar disciplina", record: "discipline" } };
+
+  const pending = all.filter((item) => item.timePending);
+  const pendingNote = pending.length === 1
+    ? `${pending[0].subject} está sem horário.`
+    : pending.length > 1 ? `${pending.length} aulas estão sem horário.` : "";
+  const action = pending.length ? { label: "Definir horário", href: CALENDAR } : undefined;
+  const todayClasses = week[0].classes;
+  const describe = (text: string) => [text, pendingNote].filter(Boolean).join(" ");
+
+  if (todayClasses.length) {
+    const unmarked = todayClasses.some((item) => !item.attended);
+    return {
+      tone: unmarked || pending.length ? "todo" : "ok",
+      title: plural(todayClasses.length, "aula hoje", "aulas hoje"),
+      // Aula sem presença marcada já conta como falta (ver `presence` e `putDiscipline`).
+      description: describe(unmarked ? "Marque a presença para não contar falta." : "Presença em dia."),
+      action,
+    };
+  }
+  const next = week.find((day) => day.classes.length);
+  return {
+    tone: pending.length ? "todo" : "ok",
+    title: "Dia livre",
+    description: describe(next ? nextClassPhrase(today, next) : ""),
+    action,
+  };
+}
+
+function subjectVerdict(data: Dashboard, today: string, subjects: { id: string; name: string; average: number | null }[]): Verdict {
+  if (!data.disciplines.length)
+    return { tone: "todo", title: "Nenhuma disciplina ainda", description: "Adicione a primeira para acompanhar notas e faltas.", action: { label: "Adicionar disciplina", record: "discipline" } };
+
+  const risks = data.disciplines
+    .map((discipline) => {
+      const limit = calculateAbsenceLimit(discipline.workloadHours, data.user.maxAbsencePct);
+      return { discipline, limit, status: calculateAbsenceRisk(discipline.absences, limit).status };
+    })
+    .filter((item) => item.status !== "normal")
+    .sort((a, b) => (a.status === "critical" ? 0 : 1) - (b.status === "critical" ? 0 : 1));
+  if (risks[0]) {
+    const { discipline, limit, status } = risks[0];
+    return {
+      tone: "alert",
+      title: status === "critical" ? "Faltas acima do limite" : "Faltas perto do limite",
+      description: `${discipline.name}: ${discipline.absences} de ${plural(limit, "falta permitida", "faltas permitidas")}.`,
+      action: { label: "Ver faltas", href: `/dashboard/faltas?disciplineId=${encodeURIComponent(discipline.id)}` },
+    };
+  }
+
+  const passing = data.user.passingScore ?? 7;
+  const format = (value: number) => value.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const low = subjects.find((item) => item.average !== null && item.average < passing);
+  if (low)
+    return {
+      tone: "alert",
+      title: `Média abaixo de ${format(passing)}`,
+      description: `${low.name} está com ${format(low.average!)}.`,
+      action: { label: "Ver quanto falta", href: `/dashboard/calculadora-media?disciplineId=${encodeURIComponent(low.id)}` },
+    };
+
+  const ungraded = data.disciplines.flatMap((discipline) =>
+    (discipline.evaluations ?? [])
+      .filter((item) => item.score === null && academicDate(new Date(item.date)) < today)
+      .map(() => discipline.id),
+  );
+  if (ungraded.length)
+    return {
+      tone: "todo",
+      title: plural(ungraded.length, "avaliação sem nota", "avaliações sem nota"),
+      description: "A data já passou. Lance a nota para atualizar sua média.",
+      action: { label: "Lançar nota", href: `/dashboard/calculadora-media?disciplineId=${encodeURIComponent(ungraded[0])}` },
+    };
+  if (subjects.every((item) => item.average === null))
+    return { tone: "todo", title: "Nenhuma nota lançada", description: "Lance a primeira para saber quanto falta para passar.", action: { label: "Lançar nota", record: "evaluation" } };
+  return { tone: "ok", title: "Tudo sob controle", description: "Notas e faltas dentro do esperado." };
+}
+
+export function todayView(data: Dashboard, today: string) {
+  const disciplineName = (task: Dashboard["tasks"][number]) =>
+    task.discipline?.name ??
+    data.disciplines.find((item) => item.id === task.disciplineId)?.name ??
+    "Sem disciplina";
+  const week: WeekDay[] = Array.from({ length: 7 }, (_, offset) => {
+    const day = shiftDate(today, offset);
+    return {
+      date: day,
+      label: offset === 0 ? "Hoje" : WEEKDAYS[weekday(day)],
+      heading: `${offset === 0 ? "Hoje" : offset === 1 ? "Amanhã" : WEEKDAY_NAMES[weekday(day)]}, ${shortDate(day)}`,
+      dayNumber: Number(day.slice(8)),
+      classes: classesOn(data, day),
+    };
+  });
+  const classes = week[0].classes;
   const subjects = data.disciplines
     .map((discipline) => ({
       id: discipline.id,
@@ -131,12 +221,37 @@ export function todayView(data: Dashboard, today: string) {
       items: items.slice(0, 4),
     };
   }).filter((group) => group.total > 0);
+  const nextDelivery = [
+    ...data.tasks
+      .filter((task) => task.status !== "COMPLETED")
+      .map((task) => ({ title: task.title, date: academicDate(new Date(task.dueDate)), discipline: disciplineName(task) })),
+    ...evaluations
+      .filter((item) => item.score === null)
+      .map((item) => ({ title: item.title, date: academicDate(new Date(item.date)), discipline: item.disciplineName })),
+  ]
+    .filter((item) => item.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const taskVerdict: Verdict = nextDelivery
+    ? {
+        tone: "ok",
+        title: "Sem prazos por perto",
+        description: `Próxima entrega: ${nextDelivery.title} (${nextDelivery.discipline}), em ${plural(daysBetween(today, nextDelivery.date), "dia", "dias")}.`,
+      }
+    : {
+        tone: "ok",
+        title: "Nenhuma entrega à vista",
+        description: "Anotou algo na aula? Registre antes que esqueça.",
+        action: { label: "Criar tarefa", record: "task" },
+      };
   return {
     classes,
-    nextClass: classes.length ? null : nextClass(data, today),
+    week,
+    scheduleVerdict: scheduleVerdict(data, today, week),
     overdue,
     subjects,
+    subjectVerdict: subjectVerdict(data, today, subjects),
     groups,
+    taskVerdict,
     // Só cita o que existe; zeros já aparecem no card "Hoje".
     message: summary.length
       ? `Você tem ${new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(summary)}.`

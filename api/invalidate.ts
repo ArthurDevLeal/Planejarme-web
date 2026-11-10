@@ -1,7 +1,7 @@
 import type { ScopedMutator } from "swr";
 import { routes } from "@/api/routes";
 
-export type ApiResource = Exclude<keyof typeof routes, "auth" | "publicShares">;
+export type ApiResource = Exclude<keyof typeof routes, "auth" | "publicShares" | "publicPlans">;
 const dependencies: Record<ApiResource, ApiResource[]> = {
   users: [
     "users",

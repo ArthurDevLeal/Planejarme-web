@@ -47,14 +47,16 @@ const logoTaglineVariants = cva("whitespace-nowrap text-muted-foreground", {
 export interface LogoProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof logoTitleVariants> {
   variant?: "full" | "compact";
+  /** Numa página que já tem o seu próprio h1 (a landing), o logo vira texto comum. */
+  as?: "h1" | "span";
 }
 
-export function Logo({ variant = "full", size = "lg", className, ...props }: LogoProps) {
+export function Logo({ variant = "full", size = "lg", as: Title = "h1", className, ...props }: LogoProps) {
   return (
     <div className={cn(logoContainerVariants({ size }), className)} {...props}>
-      <h1 className={logoTitleVariants({ size })}>
+      <Title className={logoTitleVariants({ size })}>
         Planejar<span className="text-primary">me</span>
-      </h1>
+      </Title>
 
       {variant === "full" && (
         <div className="flex items-center justify-center gap-2 w-full">

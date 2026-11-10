@@ -53,6 +53,11 @@
   --animate-page-enter: page-enter 200ms var(--ease-out-expo) backwards;
   --animate-content-enter: content-enter 160ms var(--ease-out-expo) backwards;
 
+  /* Landing: entrada do hero em ordem de leitura. É CSS para o texto existir antes do JavaScript (LCP e sem JS). */
+  --animate-landing-enter: landing-enter 500ms var(--ease-out-expo) backwards;
+  @keyframes landing-enter {
+    from { opacity: 0; transform: translateY(16px); }
+  }
   @keyframes page-enter {
     from { opacity: 0; transform: translateY(6px); }
   }

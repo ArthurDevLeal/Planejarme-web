@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { request, parseInput } from "@/api/request";
 import { routes } from "@/api/routes";
-import { adminAffiliatesSchema, adminCommissionsSchema, affiliateSchema, billingSchema, redirectSchema, type BillingInterval } from "@/schemas/dashboard/billing-schema";
+import { adminAffiliatesSchema, adminCommissionsSchema, affiliateSchema, billingSchema, publicPlansSchema, redirectSchema, type BillingInterval } from "@/schemas/dashboard/billing-schema";
 import { createClientException } from "@/lib/api-errors";
 import { ApiException, ErrorCode } from "@/types/api";
 import { trashSchema, type TrashKind } from "@/schemas/dashboard/trash-schema";
@@ -331,4 +331,8 @@ export const adminApi = {
   unblock: (id: string) => request(routes.admin.affiliate(validId(id), "unblock"), v.null(), post()),
   pay: (id: string) => request(routes.admin.commission(validId(id), "pay"), v.null(), post()),
   cancel: (id: string) => request(routes.admin.commission(validId(id), "cancel"), v.null(), post()),
+};
+
+export const publicApi = {
+  plans: (path: string) => request(path, publicPlansSchema, { skipAuth: true }),
 };

@@ -11,7 +11,9 @@ const GrainGradient = dynamic(() => import("@paper-design/shaders-react").then((
   ssr: false,
 });
 
-const SKIES: Record<string, { back: string; colors: string[] }> = {
+export type Sky = { back: string; colors: string[] };
+
+export const SKIES: Record<string, Sky> = {
   manha: { back: "#123A9E", colors: ["#2F6BFF", "#3FA8FF", "#8FD0FF"] },
   tarde: { back: "#10308F", colors: ["#245CF0", "#2F6BFF", "#6FA4FF"] },
   noite: { back: "#1B2478", colors: ["#2F4BDB", "#4B5BEA", "#8C93F0"] },
@@ -25,6 +27,18 @@ function useSkyName() {
     () => document.documentElement.dataset.sky ?? "tarde",
     () => "tarde",
   );
+}
+
+// A landing troca o relógio pelo scroll: enquanto houver um céu imposto, ele vale no lugar do céu da hora.
+let skyOverride: Sky | null = null;
+const overrideListeners = new Set<() => void>();
+const subscribeOverride = (listener: () => void) => {
+  overrideListeners.add(listener);
+  return () => void overrideListeners.delete(listener);
+};
+export function setSkyOverride(sky: Sky | null) {
+  skyOverride = sky;
+  overrideListeners.forEach((listener) => listener());
 }
 
 let canvasHost: HTMLDivElement | null = null;
@@ -41,7 +55,8 @@ export function SkyCanvas() {
   const skyName = useSkyName();
   const reduceMotion = useReducedMotion();
   const host = useSyncExternalStore(subscribe, getCanvasHost, () => null);
-  const sky = SKIES[skyName] ?? SKIES.tarde;
+  const imposed = useSyncExternalStore(subscribeOverride, () => skyOverride, () => null);
+  const sky = imposed ?? SKIES[skyName] ?? SKIES.tarde;
   if (!host) return null;
 
   return createPortal(
@@ -67,6 +82,15 @@ interface SkyShaderProps {
   innerClassName?: string;
   still?: boolean;
   children?: ReactNode;
+}
+
+/** Põe o canvas único do céu dentro de `slot` e devolve a função que o tira de lá. */
+export function attachSkyCanvas(slot: HTMLElement) {
+  const host = getCanvasHost();
+  slot.appendChild(host);
+  return () => {
+    if (host.parentElement === slot) host.remove();
+  };
 }
 
 export function SkyShader({ className, innerClassName, still, children }: SkyShaderProps) {

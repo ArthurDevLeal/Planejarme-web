@@ -16,6 +16,7 @@ export const routes = {
     tasks: (semesterId: string) => `/users/me/tasks?semesterId=${encodeURIComponent(semesterId)}`,
     collection: "/users",
   },
+  publicPlans: "/public/plans",
   billing: {
     collection: "/billing",
     me: "/billing/me",

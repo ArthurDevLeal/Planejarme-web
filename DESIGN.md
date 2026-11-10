@@ -183,7 +183,7 @@ The sky is three stops (top, mid, bottom) plus two blooms, redefined per `data-s
 
 **The Tiles Stay in the Nav Rule.** The indigo, amber and teal tile colors exist for sidebar group icons only. Indigo and teal do not appear in content.
 
-**The Subject Pastel Exception.** The unified calendar is the one surface where color identifies a course, not a status. Each discipline takes a fixed pastel background with a darker ink of the same hue (`SUBJECT_TONES` in `components/dashboard/tarefas/calendario/utils.ts`, AA on its pastel). Classes and tasks use the pastel; exams use the ink as a solid fill with white text, so they stand out in the week. Tasks carry a checkbox. The same tones color discipline folders in Meus arquivos, in the same order, so a course keeps its color across both screens. They stay out of everything else.
+**The Subject Pastel Exception.** The unified calendar is the one surface where color identifies a course, not a status. Each discipline takes a fixed pastel background with a darker ink of the same hue (`SUBJECT_TONES` in `components/dashboard/tarefas/calendario/utils.ts`, AA on its pastel). Classes and tasks use the pastel; exams use the ink as a solid fill with white text, so they stand out in the week. Tasks carry a checkbox. The same tones color discipline folders in Meus arquivos, so a course keeps its color across both screens. A student may pick the tone and an icon when creating a discipline (`Discipline.color`, `Discipline.icon`); without a choice the tone follows the list order. On the discipline card the choice shows only as a loose icon in the tone ink before the name: no tinted tile, no colored border. They stay out of everything else.
 
 ## Typography
 
@@ -311,3 +311,51 @@ Entrances use the expo ease-out (cubic-bezier(0.16, 1, 0.3, 1)) and exits use th
 - **Don't** use green, amber or red unless a grade, attendance, priority or deadline calls for it.
 - **Don't** reuse the indigo, amber or teal nav tile colors in content.
 - **Don't** use flat grey cards or pale grey secondary text. That is the dashboard this system replaces.
+
+## Add-record dialogs
+
+The "Novo registro" dialogs (`components/dashboard/new-record`) share one shell. The header is a still Sky Shader band (`SkyShader still`, 35% navy scrim) with a loose white icon, the title and one line of description, and a white round close button. The body is white. Fields sit in sections: a navy 3.5% well (radius 22) with a 0.75rem slate legend, entering in a short stagger (60ms apart, 280ms, expo ease-out). Inputs use the standard field style; errors show a red ring plus an alert icon and message that fade in. The submit button is the single blue pill and shows a spinner with "Salvando…" while saving. Difficulty uses status tints (green, amber, red) because priority is a status. The record picker is a 2×2 grid of wells with a loose blue icon, the label and one line of description.
+
+## Charts
+
+Charts use Recharts through `components/ui/chart.tsx` with `--chart-1` to `--chart-5`. A grade bar or number is green or red only against the passing score. Every chart has an `aria-label` that states its numbers and a "Ver os dados em tabela" disclosure with the same data. A chart with no data is not rendered. Entry animation is 500ms and off under reduced motion.
+
+## Landing page (`/` for visitors)
+
+Reading: the home page of Planejar.me for university students arriving on a phone or laptop, a page meant to convince, in the app's own language (white sheets over the sky), built with Next 16, Tailwind v4 and motion. Intensity: Variation high, Motion high, Density medium.
+
+```design-tokens
+fonts: Figtree
+colors: #2E5ED5, #0B1530, #56617D, #FFFFFF, #EAF0FC, #123A9E, #10308F, #1B2478, #17884A, #E5484D
+radii: 22px, 28px, 48px, 9999px
+```
+
+**The page is one student day.** One sky canvas sits fixed behind the page (`components/landing/sky.tsx`). Scroll interpolates the three `SKIES` palettes: morning at the top, afternoon over the features, night for the single dark section, morning again at the final call. No new colors. White sheets (radius 48, 32 on phones) slide over the sky; the sky shows only in the hero, the night section and the final call.
+
+- **Hero.** Display headline `clamp(2.5rem, 6.4vw, 5.5rem)`, weight 700, leading 1.02, tracking -0.03em, white, three lines on desktop and four on a phone, with the primary action visible without scrolling. Tabler icons sit inside the sentence in a lighter sky disc the height of the letters. The real "Visão hoje" screenshot breaks the bottom edge and overlaps the first white sheet.
+- **Window frame and notches.** The hero is a window cut out of a white frame: 14px borders, 40px concave corners, and from 1280px up a centered white notch where the header pill rests. Concave corners are drawn by `Fillet` (a radial-gradient quarter circle), never an image. Two feature tiles reuse the notch for their icon.
+- **Header.** A floating pill: logo, five anchor links, "Entrar" outlined and "Criar conta" filled. Past 24px of scroll it shrinks from 64 to 56px and gains a 78% white fill with backdrop blur. This is the one glass surface in the product, by owner decision. Below 1024px the links move to a full-screen menu.
+- **One blue per screen.** On the sky the primary button is white with a soft white halo (`0 0 0 6px rgb(255 255 255 / 0.14), 0 12px 40px -8px rgb(255 255 255 / 0.55)`). On a white sheet it is the blue pill.
+- **Motion.** Signature: the sky moving through the day. Supports: the hero entering in reading order (CSS, 500ms, 100ms apart), one block of sentences that light up with scroll (from 45% navy, 3.2:1, to full ink), one-time reveals (16px rise, 450ms), and the calculator and affiliate figures responding to input. Under reduced motion the sentences are fully lit and nothing slides.
+- **Content rules.** Screenshots are captured from the real app with the example account (`scripts/capture-landing.mjs`). Prices, limits and affiliate terms come from `GET /public/plans`. No testimonials, logos, user counts or stock images. A missing photo is a red block naming its file (`MissingAsset`), listed in `ASSETS-NEEDED.md`.
+- **Not on this page.** A headline word in another color, an eyebrow above titles, a three-step "how it works", a row of statistics.
+
+## Decision log
+
+### 2026-11-10 — Landing follows one day, with one sky
+- Context: the owner supplied six references (dark hero, sheets with large corners, scroll-lit lines, floating pill header, notched containers) and asked to keep the app identity.
+- Decision: take the composition logic from the references and keep the app palette; a single fixed sky canvas driven by scroll is the page signature, with exactly one night section.
+- Why: the sky that follows the clock is the one element only this product has.
+- Don't: add a second dark section, a second scroll-lit block, or new sky colors.
+- Pages: marketing.
+
+### 2026-11-10 — Discipline color and icon chosen by the student
+- Decision: optional `color` (index into the six subject tones) and `icon` on a discipline; shown on the card as a loose tinted icon, and used by the calendar and folders.
+- Why: owner request for the add-discipline dialog (color, icon and live card preview).
+- Don't: tint the card, add a colored border, or use the tones outside calendar, folders and the card icon.
+- Pages: app.
+
+### 2026-11-10 — Add-record dialogs get a sky header
+- Decision: still Sky Shader band with loose icon, title and description; white body with sectioned wells.
+- Why: the old solid blue card broke the One Blue Voice rule and looked unlike the rest of the app.
+- Pages: app.

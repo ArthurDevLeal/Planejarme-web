@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { SkyCanvas } from "@/components/ui/sky-shader";
 import { Toaster } from "@/components/ui/toast";
 import type { Metadata } from "next";
@@ -12,6 +13,7 @@ const figtree = Figtree({
 const skyClock = `(function(){var h=new Date().getHours();document.documentElement.dataset.sky=h>=5&&h<12?"manha":h>=18||h<5?"noite":"tarde"})()`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "Planejar.me", template: "%s | Planejar.me" },
   description:
     "Disciplinas, notas, faltas, prazos e materiais do semestre, com o que vence hoje primeiro.",

@@ -77,3 +77,10 @@ export const adminCommissionsSchema = v.array(
   }),
 );
 export type AdminCommission = v.InferOutput<typeof adminCommissionsSchema>[number];
+
+export const publicPlansSchema = v.object({
+  prices: v.object({ monthlyCents: v.number(), yearlyCents: v.number() }),
+  limits: v.object({ FREE: planLimits, PRO: planLimits }),
+  affiliate: v.object({ commissionPct: v.number(), holdDays: v.number() }),
+});
+export type PublicPlans = v.InferOutput<typeof publicPlansSchema>;

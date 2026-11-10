@@ -103,9 +103,12 @@ test("RN01: Usuário não autenticado em rotas públicas (/auth/login, /auth/reg
 test("RN02: Usuário não autenticado em rota protegida é redirecionado para /auth/login", () => {
   const { proxy } = loadProxyModule();
 
-  const resRoot = proxy(createMockRequest("/"));
-  assert.equal(resRoot.status, 307);
-  assert.equal(resRoot.url, "https://planejarme.app/auth/login");
+  // "/" é a landing para visitante: não redireciona mais.
+  assert.equal(proxy(createMockRequest("/")).status, 200);
+
+  // O destino volta com os parâmetros: é o que leva "Assinar o Pro" da landing até Plano e cobrança.
+  const resPlan = proxy(createMockRequest("/dashboard/configuracoes?secao=plano&assinar=monthly"));
+  assert.equal(new URL(resPlan.url).searchParams.get("redirect"), "/dashboard/configuracoes?secao=plano&assinar=monthly");
 
   const resDashboard = proxy(createMockRequest("/dashboard/visao-hoje"));
   assert.equal(resDashboard.status, 307);

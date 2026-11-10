@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_ROUTES = ["/auth", "/compartilhado", "/steps"];
+const PUBLIC_ROUTES = ["/auth", "/compartilhado", "/steps", "/termos", "/privacidade", "/opengraph-image"];
 const PUBLIC_ONLY_ROUTES = ["/auth/login", "/auth/register"];
 const HOME_AUTENTICADO = "/dashboard/visao-hoje";
 
@@ -39,9 +39,11 @@ function route(request: NextRequest) {
     return NextResponse.redirect(new URL(HOME_AUTENTICADO, request.url));
   }
 
-  if (!token && !isPublic) {
+  // Sem sessão, "/" é a landing. O resto do app pede login e volta para onde a pessoa queria ir,
+  // com os parâmetros (é o que leva "Assinar o Pro" da landing até Plano e cobrança).
+  if (!token && !isPublic && !isRoot) {
     const loginUrl = new URL("/auth/login", request.url);
-    if (!isRoot) loginUrl.searchParams.set("redirect", pathname);
+    loginUrl.searchParams.set("redirect", pathname + request.nextUrl.search);
     return NextResponse.redirect(loginUrl);
   }
 

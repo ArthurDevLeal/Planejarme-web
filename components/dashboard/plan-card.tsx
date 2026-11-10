@@ -50,9 +50,11 @@ function FeatureList({ items }: { items: string[] }) {
 /** Plano atual, assinatura do Pro (Stripe Checkout) e gestão da assinatura (Customer Portal). */
 export function PlanCard() {
   const { billing, error, refetch } = useBilling();
-  const [interval, setInterval] = useState<BillingInterval>("yearly");
+  const params = useSearchParams();
+  // ?assinar=monthly|yearly vem do botão "Assinar o Pro" da landing.
+  const [interval, setInterval] = useState<BillingInterval>(params.get("assinar") === "monthly" ? "monthly" : "yearly");
   const [busy, setBusy] = useState(false);
-  const checkout = useSearchParams().get("checkout");
+  const checkout = params.get("checkout");
 
   useEffect(() => {
     if (checkout !== "sucesso") return;

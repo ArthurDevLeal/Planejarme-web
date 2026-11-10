@@ -8,6 +8,7 @@ import { useCreateDiscipline } from "@/hooks/use-disciplines";
 import { useSetHistoricalAttendance } from "@/hooks/use-schedules";
 import { toast } from "@/components/ui/toast";
 import { ApiException } from "@/types/api";
+import { upgradeAction } from "@/lib/api-errors";
 import { disciplineAverage } from "@/hooks/today-dashboard-data";
 import { calculateAbsenceLimit, calculateAbsenceRisk } from "@/lib/absence-rules";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
@@ -147,6 +148,7 @@ export function useDisciplinesPage() {
           type: "error",
           title: "Não foi possível salvar",
           description: failure instanceof ApiException ? failure.message : "A disciplina não foi adicionada.",
+          ...upgradeAction(failure),
         });
         resolve(false);
       }

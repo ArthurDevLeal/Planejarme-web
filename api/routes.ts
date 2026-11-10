@@ -10,6 +10,7 @@ export const routes = {
     me: "/users/me",
     export: "/users/me/export",
     context: "/users/me/context",
+    usage: "/users/me/usage",
     disciplines: (semesterId: string, include: readonly string[] = []) =>
       `/users/me/disciplines?semesterId=${encodeURIComponent(semesterId)}${include.length ? `&include=${include.join(",")}` : ""}`,
     tasks: (semesterId: string) => `/users/me/tasks?semesterId=${encodeURIComponent(semesterId)}`,
@@ -53,6 +54,7 @@ export const routes = {
   materials: {
     collection: "/materials",
     upload: "/materials/upload",
+    uploadUrl: "/materials/upload-url",
     byUser: (userId: string, semesterId?: string) =>
       `/materials/user/${encodeURIComponent(userId)}${semesterId ? `?semesterId=${encodeURIComponent(semesterId)}` : ""}`,
     byDiscipline: (disciplineId: string) =>

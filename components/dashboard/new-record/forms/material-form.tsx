@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSWRConfig } from "swr";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { upgradeAction } from "@/lib/api-errors";
 import { MaterialFormSchema } from "@/schemas/dashboard/forms/material-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
@@ -31,14 +32,6 @@ export function MaterialForm({
     setIsSubmitting(true);
     try {
       if (file) {
-        if (file.size > 10 * 1024 * 1024) {
-          toast.add({
-            title: "Arquivo muito grande",
-            description: "O tamanho máximo permitido é de 10 MB.",
-            type: "error",
-          });
-          return;
-        }
         const formData = new FormData();
         formData.append("file", file);
         formData.append("title", material.title);
@@ -64,6 +57,7 @@ export function MaterialForm({
         title: "Erro ao adicionar material",
         description: message,
         type: "error",
+        ...upgradeAction(err),
       });
     } finally {
       setIsSubmitting(false);

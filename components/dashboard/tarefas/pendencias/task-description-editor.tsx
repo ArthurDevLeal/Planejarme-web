@@ -27,7 +27,8 @@ import {
   IconPhoto,
 } from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { MAX_ATTACHMENT_BYTES, UploadPreview } from "./task-attachments";
+import { UploadPreview } from "./task-attachments";
+import { upgradeAction } from "@/lib/api-errors";
 
 const SAVE_DELAY_MS = 800;
 const IMAGE_TYPES = ["image/png", "image/jpeg"];
@@ -161,10 +162,6 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
 
   async function insertImages(files: File[]) {
     for (const file of files) {
-      if (file.size > MAX_ATTACHMENT_BYTES) {
-        toast.add({ type: "error", title: "Imagem maior que 10 MB", description: file.name });
-        continue;
-      }
       const url = URL.createObjectURL(file);
       setUploads((current) => [...current, { url, name: file.name }]);
       try {
@@ -177,6 +174,7 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
           type: "error",
           title: "Não foi possível enviar a imagem",
           description: err instanceof ApiException ? err.message : "Tente novamente.",
+          ...upgradeAction(err),
         });
       } finally {
         setUploads((current) => current.filter((item) => item.url !== url));

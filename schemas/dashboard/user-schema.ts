@@ -53,3 +53,13 @@ export const userSchema = v.object({
   updatedAt: serializedDateSchema,
 });
 export type User = v.InferOutput<typeof userSchema>;
+
+export const usageSchema = v.object({
+  plan: v.string(),
+  usedBytes: v.number(),
+  limitBytes: v.number(),
+  savedBytes: v.number(),
+  maxFileBytes: v.number(),
+  maxDisciplinesPerSemester: v.nullable(v.number()),
+});
+export type Usage = v.InferOutput<typeof usageSchema>;

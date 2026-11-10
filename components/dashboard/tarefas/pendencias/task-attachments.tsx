@@ -4,12 +4,14 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { useUsage } from "@/hooks/use-user";
+import { upgradeAction } from "@/lib/api-errors";
+import { formatBytes } from "@/lib/arquivos-helpers";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMaterialImage, useTaskAttachments } from "@/hooks/use-task-attachments";
 import { ApiException } from "@/types/api";
 import { IconFileText, IconLink, IconLoader2, IconPaperclip, IconTrash, IconUpload } from "@tabler/icons-react";
 
-export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt,.xlsx,.pptx";
 
 function errorMessage(err: unknown, fallback: string) {
@@ -39,6 +41,7 @@ function AttachmentThumbnail({ materialId, alt }: { materialId: string; alt: str
 
 export function TaskAttachments({ taskId }: { taskId: string }) {
   const { attachments, isLoading, addLink, uploadFile, remove, open } = useTaskAttachments(taskId);
+  const { usage } = useUsage();
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"link" | "file" | string | null>(null);
@@ -66,21 +69,13 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
   async function handleFile(file: File | undefined) {
     if (fileInput.current) fileInput.current.value = "";
     if (!file) return;
-    if (file.size > MAX_ATTACHMENT_BYTES) {
-      toast.add({
-        type: "error",
-        title: "Arquivo maior que 10 MB",
-        description: "Envie para o Google Drive ou similar e anexe o link.",
-      });
-      return;
-    }
     const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
     setBusy("file");
     if (preview) setUploading({ url: preview, name: file.name });
     try {
       await uploadFile(file);
     } catch (err) {
-      toast.add({ type: "error", title: "Não foi possível anexar", description: errorMessage(err, "Tente novamente.") });
+      toast.add({ type: "error", title: "Não foi possível anexar", description: errorMessage(err, "Tente novamente."), ...upgradeAction(err) });
     } finally {
       setBusy(null);
       setUploading(null);
@@ -187,7 +182,7 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
         {linkError && (
           <p id="task-attachment-link-error" role="alert" className="text-xs text-destructive">{linkError}</p>
         )}
-        <p className="text-xs text-muted-foreground">Arquivos até 10 MB: PDF, imagem, Word, Excel, PowerPoint ou TXT.</p>
+        <p className="text-xs text-muted-foreground">Arquivos{usage ? ` até ${formatBytes(usage.maxFileBytes)}` : ""}: PDF, imagem, Word, Excel, PowerPoint ou TXT.</p>
       </form>
     </section>
   );

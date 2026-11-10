@@ -4,6 +4,8 @@ import { useRef, useState, type ReactNode } from "react";
 import { IconCloudUpload, IconLoader2, IconPlus } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { useUsage } from "@/hooks/use-user";
+import { formatBytes } from "@/lib/arquivos-helpers";
 import { cn } from "@/lib/utils";
 import { useArquivosContext } from "./visao-geral/context";
 
@@ -14,6 +16,7 @@ interface UploadCardProps {
 
 export function UploadCard({ compact, children }: UploadCardProps) {
   const { uploadFile, isUploading } = useArquivosContext();
+  const { usage } = useUsage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -118,7 +121,7 @@ export function UploadCard({ compact, children }: UploadCardProps) {
             Arraste arquivos ou clique para enviar
           </p>
           <p className="text-xs text-muted-foreground">
-            PDF, Word, Excel, PowerPoint, imagem ou TXT, até 10 MB
+            PDF, Word, Excel, PowerPoint, imagem ou TXT{usage ? `, até ${formatBytes(usage.maxFileBytes)}` : ""}
           </p>
         </>
       )}

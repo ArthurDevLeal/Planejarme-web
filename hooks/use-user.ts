@@ -15,6 +15,11 @@ export function useUserContext() {
   return { context: data, ...state };
 }
 
+export function useUsage() {
+  const { data, ...state } = useApiQuery(routes.users.usage, usersApi.usage);
+  return { usage: data, ...state };
+}
+
 export function useCreateUser() {
   const { trigger, isMutating, error, data, reset } = useApiMutation(
     routes.users.collection,

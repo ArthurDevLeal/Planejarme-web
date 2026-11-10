@@ -1,6 +1,8 @@
 import * as v from "valibot";
 import { request, parseInput } from "@/api/request";
 import { routes } from "@/api/routes";
+import { createClientException } from "@/lib/api-errors";
+import { ApiException, ErrorCode } from "@/types/api";
 import { trashSchema, type TrashKind } from "@/schemas/dashboard/trash-schema";
 import { forgotPasswordSchema, resetPasswordSchema, signInSchema, signInResponseSchema } from "@/schemas/auth/auth-schema";
 import { userContextSchema } from "@/schemas/dashboard/dashboard-schema";
@@ -16,6 +18,7 @@ import {
   createUserSchema,
   updateUserSchema,
   changePasswordSchema,
+  usageSchema,
 } from "@/schemas/dashboard/user-schema";
 import {
   disciplineSchema,
@@ -126,6 +129,7 @@ export const usersApi = {
     publicCreate: true,
   }),
   context: (path: string) => request(path, userContextSchema),
+  usage: (path: string) => request(path, usageSchema),
   disciplines: (path: string) => request(path, v.array(disciplineSchema)),
   tasks: (path: string) => request(path, v.array(taskSchema)),
   changePassword: (input: v.InferInput<typeof changePasswordSchema>) =>
@@ -216,11 +220,28 @@ export const materialsApi = {
     createMaterialSchema,
     updateMaterialSchema,
   ),
-  upload: (formData: FormData) =>
-    request(routes.materials.upload, materialSchema, {
+  // O arquivo vai direto ao Storage por URL assinada (a API não recebe corpos grandes); depois a API confere, comprime e registra.
+  upload: async (formData: FormData) => {
+    const file = formData.get("file") as File;
+    const fields = Object.fromEntries([...formData].filter(([key, value]) => key !== "file" && typeof value === "string"));
+    const { path, signedUrl } = await request(routes.materials.uploadUrl, v.object({ path: v.string(), signedUrl: v.string() }), {
       method: "POST",
-      body: formData,
-    }),
+      body: JSON.stringify({ fileName: file.name, sizeBytes: file.size }),
+    });
+    const sent = await fetch(signedUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type || "application/octet-stream" },
+      body: file,
+    }).catch(() => null);
+    if (!sent) throw createClientException(ErrorCode.NETWORK_ERROR);
+    if (!sent.ok) {
+      throw new ApiException("O arquivo foi recusado no envio. Confira o tipo e o tamanho e tente novamente.", sent.status, ErrorCode.INVALID_DATA);
+    }
+    return request(routes.materials.upload, materialSchema, {
+      method: "POST",
+      body: JSON.stringify({ ...fields, path, fileName: file.name }),
+    });
+  },
   downloadUrl: (id: string) =>
     request(routes.materials.downloadUrl(validId(id)), downloadUrlSchema),
   byTask: (path: string) => request(path, v.array(materialSchema)),

@@ -38,6 +38,7 @@ export enum ErrorCode {
   INVALID_JSON = "INVALID_JSON",
   PAYLOAD_TOO_LARGE = "PAYLOAD_TOO_LARGE",
   SEMESTER_NOT_FOUND = "SEMESTER_NOT_FOUND",
+  PLAN_LIMIT_REACHED = "PLAN_LIMIT_REACHED",
 }
 
 export class ApiException extends Error {

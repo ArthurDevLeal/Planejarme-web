@@ -9,6 +9,13 @@ export function formatFileSize(sizeMb: number | null | undefined): string {
   return `${sizeMb.toFixed(1)} MB`;
 }
 
+export function formatBytes(bytes: number): string {
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1024) return `${(mb / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} GB`;
+  if (mb >= 1) return `${mb.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
 export function formatDomain(url: string | null | undefined): string {
   if (!url) return "";
   try {

@@ -60,6 +60,8 @@ const messages: Record<ErrorCode, string> = {
     "Um dos registros vinculados não existe ou impede esta operação. Confira o usuário e a disciplina selecionados.",
   [ErrorCode.INVALID_JSON]:
     "Não foi possível enviar os dados no formato esperado. Atualize a página e tente novamente.",
+  [ErrorCode.PLAN_LIMIT_REACHED]:
+    "Você atingiu um limite do seu plano. Faça upgrade para continuar.",
   [ErrorCode.PAYLOAD_TOO_LARGE]:
     "Os dados enviados ultrapassam o limite permitido. Reduza o tamanho e tente novamente.",
 };
@@ -176,8 +178,11 @@ export function createApiException(
     displayCode === ErrorCode.INVALID_DATA
       ? validationSummary(payload.errors)
       : "";
+  // O limite do plano muda com o plano: a frase certa (qual limite, quanto) só a API sabe.
+  const planLimit =
+    displayCode === ErrorCode.PLAN_LIMIT_REACHED && typeof payload.message === "string" ? payload.message : "";
   return new ApiException(
-    details ? `${messages[displayCode]} ${details}` : messages[displayCode],
+    planLimit || (details ? `${messages[displayCode]} ${details}` : messages[displayCode]),
     status,
     serverCode ?? displayCode,
     payload.errors,
@@ -189,4 +194,14 @@ export function createClientException(
   status = 0,
 ): ApiException {
   return new ApiException(messages[code], status, code);
+}
+
+// shortcut: leva a Configurações > Plano e armazenamento; a Fase 5 troca pelo fluxo de upgrade.
+export const UPGRADE_HREF = "/dashboard/configuracoes?secao=plano";
+
+/** Para espalhar em `toast.add`: erro de limite do plano ganha o botão "Fazer upgrade". */
+export function upgradeAction(error: unknown) {
+  if (!(error instanceof ApiException) || error.errorCode !== ErrorCode.PLAN_LIMIT_REACHED) return {};
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- o toast vive fora do React, sem acesso ao router.
+  return { actionProps: { children: "Fazer upgrade", onClick: () => window.location.assign(UPGRADE_HREF) } };
 }

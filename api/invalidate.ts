@@ -38,7 +38,7 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
 
 export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {
   if (typeof key !== "string") return false;
-  if (/^\/users\/[^/]+\/(?:context|disciplines|tasks)(?:\?.*)?$/.test(key)) return true;
+  if (/^\/users\/[^/]+\/(?:context|disciplines|tasks|usage)(?:\?.*)?$/.test(key)) return true;
   return dependencies[resource].some((name) => {
     const path = routes[name].collection;
     return key === path || key.startsWith(`${path}/`);

@@ -7,6 +7,8 @@ import { disciplinesApi, foldersApi, materialsApi, sharesApi, tasksApi } from "@
 import { routes } from "@/api/routes";
 import { invalidateResource } from "@/api/invalidate";
 import { toast } from "@/components/ui/toast";
+import { upgradeAction } from "@/lib/api-errors";
+import { formatBytes } from "@/lib/arquivos-helpers";
 import type { Material } from "@/schemas/dashboard/material-schema";
 import type { Folder } from "@/schemas/dashboard/folder-schema";
 import { classifyPayload, type DrivePlace, type MoveOption } from "@/lib/drive-helpers";
@@ -136,15 +138,6 @@ export function useArquivosPage() {
 
   const uploadFile = useCallback(
     async (file: File, options?: { title?: string }) => {
-      if (file.size > 10 * 1024 * 1024) {
-        toast.add({
-          title: "Arquivo muito grande",
-          description: "O tamanho máximo permitido é de 10 MB.",
-          type: "error",
-        });
-        return false;
-      }
-
       setIsUploading(true);
       try {
         const formData = new FormData();
@@ -154,15 +147,16 @@ export function useArquivosPage() {
         if (place.kind === "folder") formData.append("folderId", place.id);
         if (place.kind === "discipline") formData.append("disciplineId", place.id);
 
-        await materialsApi.upload(formData);
+        const saved = await materialsApi.upload(formData);
         await invalidateResource("materials", mutate);
         await mutateMaterials();
 
+        const economy = (saved.originalSizeBytes ?? 0) - (saved.sizeBytes ?? 0);
         toast.add({
           title: "Upload concluído!",
-          description: uploadPlace.current.kind === "root" || uploadPlace.current.kind === "previous"
+          description: (uploadPlace.current.kind === "root" || uploadPlace.current.kind === "previous"
             ? "Arquivo salvo na Caixa de entrada para classificação posterior."
-            : "Arquivo salvo na pasta aberta.",
+            : "Arquivo salvo na pasta aberta.") + (economy > 0 ? ` A compressão economizou ${formatBytes(economy)}.` : ""),
         });
         return true;
       } catch (err: unknown) {
@@ -171,6 +165,7 @@ export function useArquivosPage() {
           title: "Erro no envio",
           description: message,
           type: "error",
+          ...upgradeAction(err),
         });
         return false;
       } finally {

@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { request, parseInput } from "@/api/request";
 import { routes } from "@/api/routes";
-import { adminAffiliatesSchema, adminCommissionsSchema, affiliateSchema, billingSchema, publicPlansSchema, redirectSchema, type BillingInterval } from "@/schemas/dashboard/billing-schema";
+import { adminAffiliatesSchema, adminCommissionsSchema, affiliateSchema, billingSchema, cancelSchema, publicPlansSchema, redirectSchema, type BillingInterval } from "@/schemas/dashboard/billing-schema";
 import { createClientException } from "@/lib/api-errors";
 import { ApiException, ErrorCode } from "@/types/api";
 import { trashSchema, type TrashKind } from "@/schemas/dashboard/trash-schema";
@@ -318,7 +318,7 @@ const post = (body?: unknown) => ({ method: "POST", ...(body === undefined ? {} 
 export const billingApi = {
   me: (path: string) => request(path, billingSchema),
   checkout: (interval: BillingInterval) => request(routes.billing.checkout, redirectSchema, post({ interval })),
-  portal: () => request(routes.billing.portal, redirectSchema, post()),
+  cancel: () => request(routes.billing.cancel, cancelSchema, post()),
 };
 export const affiliatesApi = {
   me: (path: string) => request(path, affiliateSchema),

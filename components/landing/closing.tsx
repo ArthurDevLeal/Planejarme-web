@@ -91,7 +91,7 @@ export function LandingPricing() {
             <div className="mt-auto flex flex-col gap-2">
               {/* Sem conta a pessoa passa pelo cadastro e chega em Plano e cobrança com o período já escolhido. */}
               <Button nativeButton={false} render={<Link href={`/dashboard/configuracoes?secao=plano&assinar=${interval}`} />}>Assinar o Pro</Button>
-              <p className="text-xs text-muted-foreground">Pagamento no cartão, pela página do Stripe. Sem período de teste; cancele quando quiser e seus arquivos continuam guardados.</p>
+              <p className="text-xs text-muted-foreground">Pagamento pela página segura da Abacate Pay. Sem período de teste; cancele quando quiser e seus arquivos continuam guardados.</p>
             </div>
           </Reveal>
         </div>
@@ -167,7 +167,7 @@ export function LandingFaq() {
     ["É grátis mesmo?", free ? `Sim. O plano gratuito tem ${formatBytes(free.storageBytes)} para arquivos e até ${free.maxDisciplinesPerSemester} disciplinas por semestre, sem prazo para acabar. Calendário, faltas, calculadora e tarefas não têm limite.` : "Sim. O plano gratuito não tem prazo para acabar."],
     ["Preciso instalar alguma coisa?", "Não. O Planejar.me abre no navegador do celular e do computador, com a mesma conta."],
     ["Como a calculadora sabe quanto eu preciso tirar?", "Você informa a média de aprovação da sua faculdade (o padrão é 7) e se a média é simples ou ponderada. A partir das notas já lançadas, o app calcula o que falta na próxima avaliação, e também na prova final."],
-    ["Posso pagar o Pro com Pix?", "Por enquanto a assinatura é só no cartão de crédito, pela página de pagamento do Stripe."],
+    ["Posso pagar o Pro com Pix?", "O pagamento é pela página da Abacate Pay, uma empresa brasileira de pagamentos. As formas aceitas aparecem lá na hora de assinar."],
     ["O que acontece com meus arquivos se eu cancelar o Pro?", "Nada é apagado. Você volta para os limites do plano gratuito e, se já estiver acima deles, só não consegue enviar arquivos novos até liberar espaço."],
     ["Dá para compartilhar materiais com a turma?", "Dá. Você gera um link com prazo para um arquivo, uma pasta ou uma disciplina inteira, e quem recebe abre sem criar conta. Também dá para convidar alguém pelo e-mail."],
     ["Posso sair e levar meus dados?", "Pode. Em Configurações > Segurança você baixa tudo o que cadastrou em um arquivo e, se quiser, exclui a conta."],

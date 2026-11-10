@@ -21,7 +21,7 @@ export const routes = {
     collection: "/billing",
     me: "/billing/me",
     checkout: "/billing/checkout",
-    portal: "/billing/portal",
+    cancel: "/billing/cancel",
   },
   affiliates: {
     collection: "/affiliates",

@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { IconCheck, IconCreditCard, IconLoader2 } from "@tabler/icons-react";
+import { IconCheck, IconLoader2 } from "@tabler/icons-react";
 import { billingApi } from "@/api/resources";
 import { Card } from "@/components/dashboard/card";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
@@ -15,16 +16,17 @@ import { formatBRL } from "@/lib/referral";
 import type { Billing, BillingInterval } from "@/schemas/dashboard/billing-schema";
 import { ApiException } from "@/types/api";
 
-const STATUS_TEXT: Record<string, string> = {
-  active: "Assinatura ativa.",
-  trialing: "Assinatura ativa.",
-  past_due: "O último pagamento falhou. Estamos tentando de novo; atualize o cartão para não perder o Pro.",
-  canceled: "Assinatura encerrada.",
-  unpaid: "Assinatura suspensa por falta de pagamento.",
-  incomplete: "Pagamento ainda não confirmado.",
-};
-
 const date = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+
+function statusText({ subscriptionStatus, currentPeriodEnd }: Billing) {
+  const until = currentPeriodEnd ? date(currentPeriodEnd) : null;
+  if (subscriptionStatus === "CANCELED") return until ? `Assinatura cancelada. O Pro continua até ${until}.` : "Assinatura cancelada.";
+  if (subscriptionStatus === "PAST_DUE") return "O último pagamento não foi confirmado. Estamos tentando de novo; o Pro continua enquanto isso.";
+  return until ? `Assinatura ativa. Próxima cobrança em ${until}.` : "Assinatura ativa.";
+}
+
+const METHOD_TEXT: Record<string, string> = { PIX: "Pix", CARD: "cartão" };
+const methodsText = (methods: string[]) => methods.map((m) => METHOD_TEXT[m] ?? m).join(" ou ");
 
 function features(limits: Billing["limits"]["PRO"]) {
   return [
@@ -47,19 +49,20 @@ function FeatureList({ items }: { items: string[] }) {
   );
 }
 
-/** Plano atual, assinatura do Pro (Stripe Checkout) e gestão da assinatura (Customer Portal). */
+/** Plano atual, assinatura do Pro (checkout da Abacate Pay) e cancelamento da renovação. */
 export function PlanCard() {
   const { billing, error, refetch } = useBilling();
   const params = useSearchParams();
   // ?assinar=monthly|yearly vem do botão "Assinar o Pro" da landing.
   const [interval, setInterval] = useState<BillingInterval>(params.get("assinar") === "monthly" ? "monthly" : "yearly");
   const [busy, setBusy] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const checkout = params.get("checkout");
 
   useEffect(() => {
     if (checkout !== "sucesso") return;
     toast.add({ type: "success", title: "Pagamento recebido", description: "Seu plano Pro é liberado em instantes." });
-    // O plano muda quando o webhook do Stripe chega, um pouco depois do retorno do checkout.
+    // O plano muda quando o webhook da Abacate Pay chega, um pouco depois do retorno do checkout.
     const timer = window.setTimeout(() => void refetch(), 4000);
     return () => window.clearTimeout(timer);
   }, [checkout, refetch]);
@@ -70,6 +73,20 @@ export function PlanCard() {
       window.location.assign((await open()).url);
     } catch (err) {
       toast.add({ type: "error", title: "Não foi possível abrir a cobrança", description: err instanceof ApiException ? err.message : "Tente novamente em instantes." });
+      setBusy(false);
+    }
+  }
+
+  async function cancel() {
+    setBusy(true);
+    try {
+      const { currentPeriodEnd } = await billingApi.cancel();
+      toast.add({ type: "success", title: "Assinatura cancelada", description: currentPeriodEnd ? `O Pro continua até ${date(currentPeriodEnd)} e não haverá nova cobrança.` : "Não haverá nova cobrança." });
+      setConfirmCancel(false);
+      await refetch();
+    } catch (err) {
+      toast.add({ type: "error", title: "Não foi possível cancelar", description: err instanceof ApiException ? err.message : "Tente novamente em instantes." });
+    } finally {
       setBusy(false);
     }
   }
@@ -94,7 +111,7 @@ export function PlanCard() {
         <Card.Title>{pro ? "Plano Pro" : "Plano Gratuito"}</Card.Title>
         <Card.Description>
           {pro
-            ? `${STATUS_TEXT[billing.subscriptionStatus ?? ""] ?? "Assinatura ativa."}${billing.currentPeriodEnd && billing.subscriptionStatus === "active" ? ` Próxima cobrança em ${date(billing.currentPeriodEnd)}.` : ""}`
+            ? statusText(billing)
             : "Tudo o que organiza o semestre é gratuito. O Pro aumenta o espaço e tira o limite de disciplinas."}
         </Card.Description>
       </Card.Header>
@@ -102,12 +119,32 @@ export function PlanCard() {
       {pro ? (
         <Card.Content className="flex flex-col gap-4">
           <FeatureList items={features(billing.limits.PRO)} />
-          <div>
-            <Button variant="outline" disabled={busy} onClick={() => void go(billingApi.portal)}>
-              {spinner ?? <IconCreditCard />} Gerenciar assinatura
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">Trocar de plano, atualizar o cartão, baixar faturas ou cancelar. Ao cancelar, seus arquivos continuam guardados.</p>
+          {billing.subscriptionStatus !== "CANCELED" && (
+            <>
+              <div>
+                <Button variant="outline" disabled={busy} onClick={() => setConfirmCancel(true)}>
+                  Cancelar assinatura
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Ao cancelar, o Pro continua até o fim do período já pago e seus arquivos continuam guardados.</p>
+            </>
+          )}
+          <Dialog open={confirmCancel} onOpenChange={(open) => !busy && setConfirmCancel(open)}>
+            <DialogContent className="max-w-md">
+              <DialogHeader className="gap-2">
+                <DialogTitle className="text-lg font-semibold">Cancelar a assinatura?</DialogTitle>
+                <DialogDescription>
+                  Não haverá nova cobrança.{billing.currentPeriodEnd ? ` O Pro continua até ${date(billing.currentPeriodEnd)}; depois` : " Sua conta"} volta para os limites do plano gratuito, sem apagar nada.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="mt-4">
+                <Button variant="outline" disabled={busy} onClick={() => setConfirmCancel(false)}>Manter o Pro</Button>
+                <Button variant="destructive" disabled={busy} onClick={() => void cancel()}>
+                  {spinner} Cancelar assinatura
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </Card.Content>
       ) : (
         <Card.Content className="flex flex-col gap-4">
@@ -143,7 +180,7 @@ export function PlanCard() {
             </Button>
             <p className="min-w-0 flex-1 text-xs text-muted-foreground">
               {billing.checkoutAvailable
-                ? "Pagamento no cartão, pela página segura do Stripe. Sem período de teste; cancele quando quiser."
+                ? `Pagamento no ${methodsText(billing.paymentMethods)}, pela página segura da Abacate Pay. Sem período de teste; cancele quando quiser.`
                 : "A assinatura ainda não está disponível."}
             </p>
           </div>

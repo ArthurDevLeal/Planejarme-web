@@ -14,12 +14,14 @@ export const billingSchema = v.object({
   prices: v.object({ monthlyCents: v.number(), yearlyCents: v.number() }),
   limits: v.object({ FREE: planLimits, PRO: planLimits }),
   checkoutAvailable: v.boolean(),
+  paymentMethods: v.array(v.string()),
   isAdmin: v.boolean(),
 });
 export type Billing = v.InferOutput<typeof billingSchema>;
 export type BillingInterval = "monthly" | "yearly";
 
 export const redirectSchema = v.object({ url: v.string() });
+export const cancelSchema = v.object({ currentPeriodEnd: v.nullable(serializedDateSchema) });
 
 const commissionStatus = v.picklist(["PENDING", "AVAILABLE", "PAID", "CANCELED", "FROZEN"]);
 export type CommissionStatus = v.InferOutput<typeof commissionStatus>;
@@ -71,7 +73,7 @@ export type AdminAffiliate = v.InferOutput<typeof adminAffiliatesSchema>[number]
 export const adminCommissionsSchema = v.array(
   v.object({
     ...commission.entries,
-    stripeInvoiceId: v.string(),
+    paymentId: v.string(),
     affiliate: v.object({ id: v.string(), ...person.entries }),
     referredUser: v.nullable(person),
   }),

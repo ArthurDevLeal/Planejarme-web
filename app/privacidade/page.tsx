@@ -23,7 +23,7 @@ export default function PrivacidadePage() {
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold tracking-tight">Com quem compartilhamos</h2>
-        <p className="leading-relaxed text-muted-foreground">Com os fornecedores que hospedam o serviço e processam o pagamento: hospedagem e banco de dados, armazenamento de arquivos, envio de e-mail e o Stripe para a assinatura. Não vendemos dados.</p>
+        <p className="leading-relaxed text-muted-foreground">Com os fornecedores que hospedam o serviço e processam o pagamento: hospedagem e banco de dados, armazenamento de arquivos, envio de e-mail e a Abacate Pay para a assinatura. Não vendemos dados.</p>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold tracking-tight">Cookies</h2>

@@ -23,7 +23,7 @@ export default function TermosPage() {
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold tracking-tight">Planos e pagamento</h2>
-        <p className="leading-relaxed text-muted-foreground">Existe um plano gratuito e um plano Pro, cobrado por assinatura mensal ou anual no cartão, processada pelo Stripe. A assinatura renova automaticamente até ser cancelada. Ao cancelar, o acesso ao Pro vai até o fim do período já pago e nenhum arquivo é apagado.</p>
+        <p className="leading-relaxed text-muted-foreground">Existe um plano gratuito e um plano Pro, cobrado por assinatura mensal ou anual, processada pela Abacate Pay. A assinatura renova automaticamente até ser cancelada. Ao cancelar, o acesso ao Pro vai até o fim do período já pago e nenhum arquivo é apagado.</p>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold tracking-tight">Arquivos e compartilhamento</h2>

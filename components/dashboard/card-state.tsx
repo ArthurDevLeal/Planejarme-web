@@ -39,6 +39,8 @@ export const cardRequests = {
   "statistics-table": "Comparativo por disciplina",
   "statistics-absences": "Distribuição do limite de faltas",
   "statistics-evolution": "Evolução das notas",
+  "statistics-averages": "Média por disciplina",
+  "statistics-deliveries": "Entregas das tarefas",
   "statistics-insights": "Insights do semestre",
 } as const;
 export type CardRequest = keyof typeof cardRequests;

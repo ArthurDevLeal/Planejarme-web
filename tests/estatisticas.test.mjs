@@ -17,6 +17,8 @@ const {
 const {
   buildStatisticsCsv,
   summarize,
+  averageBars,
+  deliverySlices,
 } = load("@/components/dashboard/estatisticas/calculations");
 
 test("RN01: calculateApprovalStatus no sistema aritmético", () => {
@@ -263,4 +265,24 @@ test("RN04: buildStatisticsPeriodFromDashboard transforma dados com integridade"
   assert.ok(csv.includes("RELATÓRIO DEMONSTRATIVO"));
   assert.ok(csv.includes('"Algoritmos"'));
   assert.ok(csv.includes('"8,5"'));
+});
+
+test("gráficos: sem dado não há barra nem fatia", () => {
+  const deliveries = { onTime: 0, late: 0, previousWeek: { onTime: 0, late: 0 }, currentWeek: { onTime: 0, late: 0 } };
+  const subject = (id, average) => ({ id, name: id, average, hours: 60, absenceHours: 0, absenceLimit: 15, approval: "Nota necessária", assessments: [] });
+  const period = { id: "p", label: "p", subjects: [subject("a", 6), subject("b", null), subject("c", 9.5)], deliveries };
+
+  // Os módulos rodam em outro contexto: comparar por JSON evita falso negativo de protótipo.
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  assert.deepEqual(plain(averageBars(period).map((bar) => [bar.id, bar.average])), [["c", 9.5], ["a", 6]]);
+  assert.deepEqual(plain(averageBars({ ...period, subjects: [subject("b", null)] })), []);
+
+  assert.deepEqual(plain(deliverySlices(period)), []);
+  assert.deepEqual(plain(deliverySlices({ ...period, deliveries: { ...deliveries, onTime: 3 } })), [{ key: "onTime", value: 3 }]);
+  assert.deepEqual(plain(deliverySlices({ ...period, deliveries: { ...deliveries, onTime: 3, late: 1 } })), [{ key: "onTime", value: 3 }, { key: "late", value: 1 }]);
+});
+
+test("período real leva a média para aprovação do aluno", () => {
+  const period = buildStatisticsPeriodFromDashboard({ user: { passingScore: 6, maxAbsencePct: 25 }, disciplines: [], tasks: [], today: "2026-11-10" });
+  assert.equal(period.passingScore, 6);
 });

@@ -19,6 +19,8 @@ export interface StatisticsSubject {
 export interface StatisticsPeriod {
   id: string;
   label: string;
+  /** Média para aprovação do aluno; ausente nos dados de demonstração (vale 7). */
+  passingScore?: number;
   subjects: StatisticsSubject[];
   deliveries: {
     onTime: number;

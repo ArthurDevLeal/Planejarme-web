@@ -5,9 +5,9 @@ import {
   IndicatorCards,
   PerformanceCard,
   AbsencesCard,
-  EvolutionCard,
   InsightsCard,
 } from "./cards";
+import { AveragesCard, DeliveriesCard, EvolutionCard } from "./charts";
 
 export const Estatisticas = {
   Root: StatisticsRoot,
@@ -17,5 +17,7 @@ export const Estatisticas = {
   Performance: PerformanceCard,
   Absences: AbsencesCard,
   Evolution: EvolutionCard,
+  Averages: AveragesCard,
+  Deliveries: DeliveriesCard,
   Insights: InsightsCard,
 };

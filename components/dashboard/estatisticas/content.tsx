@@ -6,9 +6,9 @@ import {
   IndicatorCards,
   PerformanceCard,
   AbsencesCard,
-  EvolutionCard,
   InsightsCard,
 } from "./cards";
+import { AveragesCard, DeliveriesCard, EvolutionCard } from "./charts";
 import { useStatistics } from "./root";
 
 export function StatisticsContent(state: AsyncCardProps = {}) {
@@ -33,12 +33,15 @@ export function StatisticsContent(state: AsyncCardProps = {}) {
       {data ? (
         <>
           <IndicatorCards data={data} {...effectiveState} />
-          <PerformanceCard data={data} {...effectiveState} />
-          <div className="grid grid-cols-1 items-start gap-5 @min-[56rem]/dashboard:grid-cols-2">
+          <EvolutionCard key={data.id} data={data} {...effectiveState} />
+          {/* auto-fit: um gráfico sem dado não aparece e os vizinhos ocupam o espaço. */}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(22rem,100%),1fr))] items-start gap-5">
+            <AveragesCard data={data} {...effectiveState} />
             <AbsencesCard data={data} {...effectiveState} />
-            <EvolutionCard key={data.id} data={data} {...effectiveState} />
+            <DeliveriesCard data={data} {...effectiveState} />
           </div>
           <InsightsCard data={data} {...effectiveState} />
+          <PerformanceCard data={data} {...effectiveState} />
         </>
       ) : (
         <SmoothBox radius={28} border={0} borderTop="transparent" borderBottom="transparent" fill="var(--card)" innerClassName="p-6">

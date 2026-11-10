@@ -73,7 +73,7 @@ export function insights(period: StatisticsPeriod) {
   if (approved.length)
     messages.push({
       kind: "success",
-      text: `Aprovação por nota garantida no cenário demonstrativo: ${approved.map((s) => s.name).join(", ")}. A frequência deve ser acompanhada separadamente.`,
+      text: `Aprovação por nota já garantida: ${approved.map((s) => s.name).join(", ")}. A frequência deve ser acompanhada separadamente.`,
     });
   const { previousWeek, currentWeek } = period.deliveries;
   const previous = ratio(
@@ -108,6 +108,21 @@ export function evolution(period: StatisticsPeriod) {
     ),
   }));
 }
+/** Só disciplinas com média: sem nota não há barra. Da maior para a menor. */
+export function averageBars(period: StatisticsPeriod) {
+  return period.subjects
+    .filter((s) => s.average !== null)
+    .map((s) => ({ id: s.id, name: s.name, average: s.average as number }))
+    .sort((a, b) => b.average - a.average);
+}
+/** Fatias do gráfico de entregas; vazio quando nenhuma tarefa foi avaliada pelo prazo. */
+export function deliverySlices(period: StatisticsPeriod) {
+  const { onTime, late } = period.deliveries;
+  return ([
+    { key: "onTime", value: onTime },
+    { key: "late", value: late },
+  ] as const).filter((slice) => slice.value > 0);
+}
 export function buildStatisticsCsv(period: StatisticsPeriod) {
   const summary = summarize(period);
   const rows: (string | number | null)[][] = [
@@ -131,7 +146,7 @@ export function buildStatisticsCsv(period: StatisticsPeriod) {
       "Disciplina",
       "Média",
       "Carga horária (h)",
-      "Aprovação (demonstrativa)",
+      "Aprovação",
       "Faltas (h)",
       "Limite (h)",
       "Uso do limite",

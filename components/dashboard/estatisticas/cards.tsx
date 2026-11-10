@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Card } from "../card";
 import type { AsyncCardProps, CardRequest } from "../card-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   SkeletonText,
   SkeletonHeader,
-  SkeletonIcon,
   SkeletonBadge,
 } from "../skeleton-parts";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +23,6 @@ import type { StatisticsPeriod } from "./data";
 import {
   absenceUse,
   absenceStatus,
-  evolution,
   insights,
   number,
   percent,
@@ -57,7 +55,7 @@ function Text({
     <p className={className}>{children}</p>
   );
 }
-function Heading({
+export function Heading({
   title,
   description,
   loading,
@@ -75,7 +73,7 @@ function Heading({
     </Card.Header>
   );
 }
-function StatisticsCard({
+export function StatisticsCard({
   requestKey,
   data,
   content,
@@ -272,7 +270,7 @@ export function PerformanceCard({ data, ...state }: DataProps) {
           <Heading
             loading={loading}
             title={title}
-            description="Médias na escala de 0 a 10. Os status de aprovação são demonstrativos."
+            description="Médias na escala de 0 a 10 e situação pelas notas já lançadas."
           />
           {loading ? (
             <div className="min-w-0 overflow-x-auto">
@@ -371,259 +369,6 @@ export function AbsencesCard({ data, ...state }: DataProps) {
     />
   );
 }
-const seriesColors = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-];
-export function EvolutionCard({ data, ...state }: DataProps) {
-  const [selected, setSelected] = useState(0);
-  const points = evolution(data);
-  const active = points[Math.min(selected, Math.max(0, points.length - 1))];
-  const x = (i: number) => 38 + i * (336 / Math.max(1, points.length - 1));
-  const y = (grade: number) => 202 - grade * 17;
-  return (
-    <StatisticsCard
-      data={data}
-      {...state}
-      requestKey="statistics-evolution"
-      content={(loading) => (
-        <>
-          <Heading
-            loading={loading}
-            title="Evolução das notas no semestre"
-            description="Avaliações em ordem cronológica. Lacunas indicam avaliações não realizadas."
-          />
-          <div
-            className="min-w-0 overflow-x-auto"
-            {...(!loading
-              ? {
-                  tabIndex: 0,
-                  role: "region",
-                  "aria-label": "Gráfico de notas com rolagem horizontal",
-                }
-              : {})}
-          >
-            {loading ? (
-              <svg
-                className="h-[260px] w-full min-w-[400px] animate-pulse motion-reduce:animate-none text-foreground/10"
-                viewBox="0 0 400 240"
-                aria-hidden="true"
-              >
-                {[32, 74, 117, 159, 202].map((y) => (
-                  <path
-                    key={y}
-                    d={`M38 ${y} H374`}
-                    stroke="currentColor"
-                    strokeWidth={3}
-                  />
-                ))}
-                {data.subjects.map((s, series) => {
-                  let previous = false;
-                  const path = points
-                    .flatMap((point, i) => {
-                      const grade = point.grades[series];
-                      if (grade === null) {
-                        previous = false;
-                        return [];
-                      }
-                      const segment = `${previous ? "L" : "M"}${x(i)},${y(grade)}`;
-                      previous = true;
-                      return [segment];
-                    })
-                    .join(" ");
-                  return (
-                    <g key={s.id}>
-                      <path
-                        d={path}
-                        stroke="currentColor"
-                        strokeWidth={7}
-                        fill="none"
-                      />
-                      {points.map((point, i) =>
-                        point.grades[series] === null ? null : (
-                          <circle
-                            key={point.date}
-                            cx={x(i)}
-                            cy={y(point.grades[series]!)}
-                            r={6}
-                            fill="currentColor"
-                          />
-                        ),
-                      )}
-                    </g>
-                  );
-                })}
-                {points.map((point, i) => (
-                  <rect
-                    key={point.date}
-                    x={x(i) - 16}
-                    y={216}
-                    width={32}
-                    height={12}
-                    rx={5}
-                    fill="currentColor"
-                  />
-                ))}
-              </svg>
-            ) : (
-              <svg
-                className="h-[260px] w-full min-w-[400px]"
-                viewBox="0 0 400 240"
-                role="img"
-                aria-label="Evolução das notas de 0 a 10. Consulte os valores pelas avaliações abaixo."
-              >
-                {[0, 2.5, 5, 7.5, 10].map((grade) => (
-                  <g key={grade}>
-                    <line
-                      x1={38}
-                      x2={374}
-                      y1={y(grade)}
-                      y2={y(grade)}
-                      stroke="var(--border)"
-                    />
-                    <text
-                      x={28}
-                      y={y(grade) + 4}
-                      textAnchor="end"
-                      fontSize={12}
-                      fill="var(--foreground)"
-                    >
-                      {number(grade)}
-                    </text>
-                  </g>
-                ))}
-                {data.subjects.map((subject, series) => {
-                  const paths: string[] = [];
-                  let previous = false;
-                  points.forEach((point, i) => {
-                    const grade = point.grades[series];
-                    if (grade === null) {
-                      previous = false;
-                      return;
-                    }
-                    paths.push(`${previous ? "L" : "M"}${x(i)},${y(grade)}`);
-                    previous = true;
-                  });
-                  return (
-                    <g key={subject.id} stroke={seriesColors[series % 4]}>
-                      <path
-                        d={paths.join(" ")}
-                        fill="none"
-                        strokeWidth={2.5}
-                        strokeDasharray={series >= 4 ? "5 4" : undefined}
-                      />
-                      {points.map((point, i) =>
-                        point.grades[series] === null ? null : (
-                          <circle
-                            key={point.date}
-                            cx={x(i)}
-                            cy={y(point.grades[series]!)}
-                            r={3.5}
-                            fill={seriesColors[series % 4]}
-                          />
-                        ),
-                      )}
-                    </g>
-                  );
-                })}
-                {points.map((point, i) => (
-                  <text
-                    key={point.date}
-                    x={x(i)}
-                    y={226}
-                    textAnchor="middle"
-                    fontSize={12}
-                    fill="var(--foreground)"
-                  >
-                    {point.label}
-                  </text>
-                ))}
-              </svg>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
-            {data.subjects.map((s, i) => (
-              <div
-                key={s.id}
-                className="flex min-w-0 items-center gap-2 text-xs"
-              >
-                {loading ? (
-                  <SkeletonIcon className="h-1 w-5" />
-                ) : (
-                  <span
-                    className={cn(
-                      "w-5 shrink-0 border-t-2",
-                      i >= 4 && "border-dashed",
-                    )}
-                    style={{ borderColor: seriesColors[i % 4] }}
-                  />
-                )}
-                <Text loading={loading}>{s.name}</Text>
-              </div>
-            ))}
-          </div>
-          <div
-            className="flex flex-wrap gap-2"
-            aria-label={loading ? undefined : "Consulte as notas por avaliação"}
-          >
-            {points.map((point, i) =>
-              loading ? (
-                <SkeletonText
-                  key={point.date}
-                  className="flex min-h-11 items-center rounded-full border border-transparent px-3 text-sm"
-                >
-                  {point.label} ·{" "}
-                  {point.date.slice(5).split("-").reverse().join("/")}
-                </SkeletonText>
-              ) : (
-                <button
-                  key={point.date}
-                  type="button"
-                  onClick={() => setSelected(i)}
-                  onFocus={() => setSelected(i)}
-                  onMouseEnter={() => setSelected(i)}
-                  aria-pressed={active?.date === point.date}
-                  aria-controls={`statistics-evolution-tooltip-${data.id}`}
-                  className={cn(
-                    "min-h-11 rounded-full border px-3 text-sm",
-                    active?.date === point.date &&
-                      "border-primary bg-primary/15",
-                  )}
-                >
-                  {point.label} ·{" "}
-                  {point.date.slice(5).split("-").reverse().join("/")}
-                </button>
-              ),
-            )}
-          </div>
-          <div
-            id={loading ? undefined : `statistics-evolution-tooltip-${data.id}`}
-            className="min-h-20 rounded-2xl bg-foreground/5 p-3 text-xs"
-            aria-live={loading ? undefined : "polite"}
-          >
-            <Text loading={loading} className="font-semibold">
-              {active
-                ? `${active.label} · ${active.date.split("-").reverse().join("/")}`
-                : "Sem avaliações disponíveis"}
-            </Text>
-            <div className="mt-2 grid gap-1 @sm/card:grid-cols-2">
-              {data.subjects.map((s, i) => (
-                <Text key={s.id} loading={loading}>
-                  {s.name}:{" "}
-                  {active?.grades[i] == null
-                    ? "Não realizada"
-                    : number(active.grades[i]!)}
-                </Text>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    />
-  );
-}
 export function InsightsCard({ data, ...state }: DataProps) {
   const messages = insights(data);
   return (
@@ -636,7 +381,7 @@ export function InsightsCard({ data, ...state }: DataProps) {
           <Heading
             loading={loading}
             title="Insights do semestre"
-            description="Diagnóstico local baseado nos dados demonstrativos do período selecionado."
+            description="O que as notas, as faltas e as entregas deste período indicam."
           />
           <div className="flex flex-col gap-5">
             {messages.length ? (

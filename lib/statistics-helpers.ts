@@ -151,6 +151,7 @@ export function buildStatisticsPeriodFromDashboard(
   return {
     id,
     label,
+    passingScore,
     subjects,
     deliveries,
   };

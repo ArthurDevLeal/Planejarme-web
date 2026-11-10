@@ -20,7 +20,7 @@ export function TaskForm({
   onBack?: () => void;
 }) {
   const integration = useRecordIntegration();
-  const form = useForm({ schema: TaskFormSchema, initialInput: { priority: "low" } });
+  const form = useForm({ schema: TaskFormSchema, initialInput: { priority: "low", disciplineId: disciplines.length === 1 ? disciplines[0].id : undefined } });
 
   const handleSubmit: SubmitHandler<typeof TaskFormSchema> = async (values) => {
     if (!integration) throw new Error("TaskForm precisa de RecordIntegrationContext");

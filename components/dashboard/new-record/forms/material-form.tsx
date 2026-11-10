@@ -24,7 +24,7 @@ export function MaterialForm({
   onClose: () => void;
   onBack?: () => void;
 }) {
-  const form = useForm({ schema: MaterialFormSchema });
+  const form = useForm({ schema: MaterialFormSchema, initialInput: { disciplineId: disciplines.length === 1 ? disciplines[0].id : undefined } });
   const { mutate } = useSWRConfig();
   const [isSubmitting, setIsSubmitting] = useState(false);
 

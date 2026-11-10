@@ -26,9 +26,10 @@ function scheduleLabel(discipline: Discipline) {
   return values.length ? values.join(" • ") : "Horário não informado";
 }
 
-export function useDisciplinesPage() {
+/** `semesterId` abre uma disciplina de outro semestre (página de detalhe); sem ele vale o semestre atual. */
+export function useDisciplinesPage(semesterId?: string) {
   const router = useRouter();
-  const { dashboard, error, refetch, isLoading } = useUserDashboard({ include: ["schedules", "attendances", "evaluations"], tasks: true });
+  const { dashboard, error, refetch, isLoading } = useUserDashboard({ include: ["schedules", "attendances", "evaluations"], tasks: true, semesterId });
   const base = dashboard ?? EMPTY;
   const [optimistic, setOptimistic] = useOptimistic(base, (state: Dashboard, action: { type: "add" | "attendance"; discipline?: Discipline; id?: string; date?: string; attended?: boolean }) => {
     if (action.type === "add" && action.discipline) return { ...state, disciplines: [...state.disciplines, action.discipline].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")) };
@@ -158,5 +159,5 @@ export function useDisciplinesPage() {
 
   const recordIntegration = { isSaving: isCreating, createTask: async () => false, createEvaluation: async () => false, createDiscipline };
   function openAbsence(discipline: Discipline) { setSelectedDiscipline(discipline); setAbsenceOpen(true); }
-  return { cards, disciplines, search, setSearch, selectedDiscipline, absenceOpen, setAbsenceOpen, openAbsence, performAttendance, recordIntegration, error: error?.message ?? null, loading: !base.user.id && isLoading, pendingKeys };
+  return { cards, disciplines, tasks: optimistic.tasks, user: optimistic.user, today, refetch, search, setSearch, selectedDiscipline, absenceOpen, setAbsenceOpen, openAbsence, performAttendance, recordIntegration, error: error?.message ?? null, loading: !base.user.id && isLoading, pendingKeys };
 }

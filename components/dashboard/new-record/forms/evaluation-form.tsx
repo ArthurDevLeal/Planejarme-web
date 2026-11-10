@@ -20,7 +20,7 @@ export function EvaluationForm({
   onBack?: () => void;
 }) {
   const integration = useRecordIntegration();
-  const form = useForm({ schema: EvaluationFormSchema });
+  const form = useForm({ schema: EvaluationFormSchema, initialInput: { disciplineId: disciplines.length === 1 ? disciplines[0].id : undefined } });
 
   const handleSubmit: SubmitHandler<typeof EvaluationFormSchema> = async (values) => {
     if (!integration) throw new Error("EvaluationForm precisa de RecordIntegrationContext");

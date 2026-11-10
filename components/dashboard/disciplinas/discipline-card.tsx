@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { AsyncCardProps } from "../card-state";
 import { DisciplineSkeleton } from "../skeletons/academic";
@@ -13,7 +14,6 @@ import {
 import {
   IconBrandWhatsappFilled,
   IconCalendarPlus,
-  IconDotsVertical,
   IconAlertTriangle,
   IconFoldersFilled,
   IconHomeLink,
@@ -35,6 +35,7 @@ export interface DisciplineCardProps extends AsyncCardProps {
   completedItemsCount: number;
   isLimitReached?: boolean;
   onRegisterAbsence?: () => void;
+  href?: string;
 }
 
 export function DisciplineCard(props: DisciplineCardProps) {
@@ -52,6 +53,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
     completedItemsCount,
     isLimitReached = false,
     onRegisterAbsence,
+    href,
     isLoading,
     error,
     isEmpty,
@@ -66,7 +68,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
 
   return (
     <Dashboard.Card
-      className="min-w-0 w-full"
+      className="relative min-w-0 w-full transition-colors has-[[data-card-link]:hover]:bg-foreground/[0.015]"
       isLoading={isLoading}
       error={error}
       isEmpty={isEmpty}
@@ -76,14 +78,13 @@ export function DisciplineCard(props: DisciplineCardProps) {
     >
       <Dashboard.Card.Header>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Dashboard.Card.Title>{name}</Dashboard.Card.Title>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={`Mais opções para ${name}`}
-          >
-            <IconDotsVertical />
-          </Button>
+          <Dashboard.Card.Title>
+            {href ? (
+              <Link href={href} data-card-link className="rounded-lg outline-none after:absolute after:inset-0 after:rounded-[28px] focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-primary">
+                {name}
+              </Link>
+            ) : name}
+          </Dashboard.Card.Title>
         </div>
         <Dashboard.Card.Description>
           {teacher} · Sala {room} · {schedule}
@@ -129,7 +130,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
         <div className="flex w-full flex-col items-stretch gap-2 @sm/card:flex-row @sm/card:items-center">
           <Button
             size="lg"
-            className="flex-1"
+            className="relative z-10 flex-1"
             onClick={onRegisterAbsence}
             disabled={isLimitReached}
             aria-label={`Registrar falta em ${name}`}
@@ -137,7 +138,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
             <IconCalendarPlus className="size-5" />
             Registrar falta
           </Button>
-          <Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap" disabled title="Em breve" aria-label="Todas as informações (em breve)">
+          <Button size="lg" variant="secondary" className="relative z-10 flex-1 whitespace-nowrap" disabled={!href} nativeButton={!href} render={href ? <Link href={href} tabIndex={-1} aria-hidden /> : undefined}>
             Todas as informações
             <IconHomeLink className="size-5" />
           </Button>

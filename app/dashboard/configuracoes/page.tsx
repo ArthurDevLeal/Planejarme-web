@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Dashboard } from "@/components/dashboard";
 
 export default function ConfiguracoesPage() {
@@ -7,7 +8,10 @@ export default function ConfiguracoesPage() {
         headerTitle="Configurações"
         message="Conta, regras acadêmicas e o semestre em exibição"
       />
-      <Dashboard.Configuracoes />
+      {/* useSearchParams precisa de Suspense para o build estático. */}
+      <Suspense>
+        <Dashboard.Configuracoes />
+      </Suspense>
     </div>
   );
 }

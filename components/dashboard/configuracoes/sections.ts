@@ -3,6 +3,7 @@ import {
   IconLock,
   IconUser,
   IconCalendarStats,
+  IconCloud,
 } from "@tabler/icons-react";
 import type { Icon } from "@tabler/icons-react";
 
@@ -24,6 +25,12 @@ export const settingsSections = [
     label: "Preferências acadêmicas",
     description: "Média, faltas e sistema de notas",
     Icon: IconAdjustmentsHorizontal,
+  },
+  {
+    id: "plano",
+    label: "Plano e armazenamento",
+    description: "Seu plano e o espaço usado",
+    Icon: IconCloud,
   },
   {
     id: "semestres",

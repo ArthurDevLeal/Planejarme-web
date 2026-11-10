@@ -14,7 +14,11 @@ import { ItemMenu } from "./drive/folder-tile";
 import { FileIcon } from "./file-icon";
 
 function ImageThumb({ material }: { material: Material }) {
-  const { data, error } = useMaterialImage(material.id);
+  // A URL assinada muda a cada resposta da API; guardar a primeira evita recarregar a imagem em toda revalidação.
+  const [thumbnailUrl] = useState(material.thumbnailUrl);
+  const { data, error } = useMaterialImage(thumbnailUrl ? null : material.id);
+  // eslint-disable-next-line @next/next/no-img-element -- URL assinada de outro host e com validade curta.
+  if (thumbnailUrl) return <img src={thumbnailUrl} alt="" loading="lazy" className="size-10 shrink-0 rounded-xl object-cover" />;
   if (error) return <FileIcon material={material} className="size-6 shrink-0 text-muted-foreground" />;
   if (!data) return <Skeleton className="size-10 shrink-0 rounded-xl" />;
   // eslint-disable-next-line @next/next/no-img-element -- URL assinada de outro host e com validade curta.

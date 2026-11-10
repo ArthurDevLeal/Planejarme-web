@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SettingsContext } from "./context";
 import { SettingsNav } from "./nav";
@@ -8,12 +9,16 @@ import { SecurityPanel } from "./security-panel";
 import { AccountDataCard } from "./account-data-card";
 import { PreferencesPanel } from "./preferences-panel";
 import { SemestersPanel } from "./semesters-panel";
-import type { SettingsSection } from "./sections";
+import { settingsSections, type SettingsSection } from "./sections";
+import { StorageUsage } from "@/components/dashboard/storage-usage";
 import { useSettingsPage } from "@/hooks/use-settings-page";
 
 export function SettingsRoot() {
   const screen = useSettingsPage();
-  const [section, setSection] = useState<SettingsSection>("perfil");
+  // ?secao=plano é o destino do botão "Fazer upgrade"; depois disso vale o que o usuário escolher no menu.
+  const wanted = useSearchParams().get("secao");
+  const [chosen, setSection] = useState<SettingsSection | null>(null);
+  const section = chosen ?? settingsSections.find((item) => item.id === wanted)?.id ?? "perfil";
 
   return (
     <SettingsContext.Provider value={screen}>
@@ -34,6 +39,7 @@ export function SettingsRoot() {
               </>
             )}
             {section === "preferencias" && <PreferencesPanel />}
+            {section === "plano" && <StorageUsage />}
             {section === "semestres" && <SemestersPanel />}
           </div>
         </div>

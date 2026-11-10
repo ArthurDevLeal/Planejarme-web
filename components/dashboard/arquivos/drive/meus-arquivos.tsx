@@ -1,6 +1,8 @@
 "use client";
 
 import { Dashboard } from "@/components/dashboard";
+import { StorageUsage } from "@/components/dashboard/storage-usage";
+import { UPGRADE_HREF } from "@/lib/api-errors";
 import { cn } from "@/lib/utils";
 import { parsePlace } from "@/lib/drive-helpers";
 import { useSearchParams } from "next/navigation";
@@ -33,6 +35,7 @@ export function MeusArquivos() {
         </div>
         <aside aria-label="Resumo dos arquivos" className={cn("flex w-full shrink-0 flex-col gap-5 @5xl/dashboard:w-80", place.kind !== "root" && "max-md:hidden")}>
           <div className="max-md:hidden"><Dashboard.Arquivos.Upload /></div>
+          <StorageUsage upgradeHref={UPGRADE_HREF} />
           <Dashboard.Arquivos.VisaoGeral.Inbox />
           <Dashboard.Arquivos.VisaoGeral.ResourceLinks />
         </aside>

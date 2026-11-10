@@ -16,6 +16,24 @@ export const routes = {
     tasks: (semesterId: string) => `/users/me/tasks?semesterId=${encodeURIComponent(semesterId)}`,
     collection: "/users",
   },
+  billing: {
+    collection: "/billing",
+    me: "/billing/me",
+    checkout: "/billing/checkout",
+    portal: "/billing/portal",
+  },
+  affiliates: {
+    collection: "/affiliates",
+    me: "/affiliates/me",
+    join: "/affiliates/join",
+  },
+  admin: {
+    collection: "/admin",
+    affiliates: "/admin/affiliates",
+    affiliate: (id: string, action: "block" | "unblock") => `/admin/affiliates/${encodeURIComponent(id)}/${action}`,
+    commissions: (status: string) => `/admin/commissions?status=${encodeURIComponent(status)}`,
+    commission: (id: string, action: "pay" | "cancel") => `/admin/commissions/${encodeURIComponent(id)}/${action}`,
+  },
   semesters: {
     collection: "/semesters",
     byId: (semesterId: string) => `/semesters/${encodeURIComponent(semesterId)}`,

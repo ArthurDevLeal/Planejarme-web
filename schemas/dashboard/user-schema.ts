@@ -8,6 +8,7 @@ export const createUserSchema = v.object({
   phone: v.optional(v.string()),
   course: v.optional(v.string()),
   institution: v.optional(v.string()),
+  ref: v.optional(v.string()),
 });
 export type CreateUserInput = v.InferOutput<typeof createUserSchema>;
 

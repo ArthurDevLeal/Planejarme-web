@@ -4,7 +4,24 @@ const PUBLIC_ROUTES = ["/auth", "/compartilhado", "/steps"];
 const PUBLIC_ONLY_ROUTES = ["/auth/login", "/auth/register"];
 const HOME_AUTENTICADO = "/dashboard/visao-hoje";
 
+// Link de afiliado (?ref=CODIGO) em qualquer página: guarda o código por 30 dias; o último clique vale.
+// O proxy não importa nada além de next/server; nome e formato do cookie se repetem em lib/referral.ts.
+const REF_COOKIE = "ref";
+const REF_PATTERN = /^[A-Za-z2-9]{8}$/;
+const REF_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+function withRef(request: NextRequest, response: NextResponse) {
+  const ref = request.nextUrl.searchParams.get("ref");
+  if (ref && REF_PATTERN.test(ref)) {
+    response.cookies.set(REF_COOKIE, ref.toUpperCase(), { maxAge: REF_MAX_AGE_SECONDS, path: "/", sameSite: "lax" });
+  }
+  return response;
+}
+
 export function proxy(request: NextRequest) {
+  return withRef(request, route(request));
+}
+
+function route(request: NextRequest) {
   const token = request.cookies.get("auth_token")?.value;
   const isAccountConfiguredCookie = request.cookies.get("account_configured")?.value === "true";
   const { pathname } = request.nextUrl;

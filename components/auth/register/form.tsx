@@ -1,3 +1,4 @@
+import { getRef } from "@/lib/referral";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ export function FormComp() {
         email: formData.email,
         password: formData.password,
         phone: formData.number,
+        ref: getRef(),
       });
     } catch (err) {
       if (err instanceof ApiException) {

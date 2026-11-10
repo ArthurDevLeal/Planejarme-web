@@ -3,7 +3,7 @@ import {
   IconLock,
   IconUser,
   IconCalendarStats,
-  IconCloud,
+  IconCreditCard,
 } from "@tabler/icons-react";
 import type { Icon } from "@tabler/icons-react";
 
@@ -28,9 +28,9 @@ export const settingsSections = [
   },
   {
     id: "plano",
-    label: "Plano e armazenamento",
-    description: "Seu plano e o espaço usado",
-    Icon: IconCloud,
+    label: "Plano e cobrança",
+    description: "Assinatura e espaço usado",
+    Icon: IconCreditCard,
   },
   {
     id: "semestres",

@@ -196,7 +196,7 @@ export function createClientException(
   return new ApiException(messages[code], status, code);
 }
 
-// shortcut: leva a Configurações > Plano e armazenamento; a Fase 5 troca pelo fluxo de upgrade.
+// O upgrade acontece em Configurações > Plano e cobrança (comparação dos planos e botão do checkout).
 export const UPGRADE_HREF = "/dashboard/configuracoes?secao=plano";
 
 /** Para espalhar em `toast.add`: erro de limite do plano ganha o botão "Fazer upgrade". */

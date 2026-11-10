@@ -1,5 +1,5 @@
 "use client";
-import { usersApi } from "@/api/resources";
+import { affiliatesApi, billingApi, usersApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { useApiQuery, useApiMutation } from "@/hooks/use-api";
 import type { ChangePasswordInput } from "@/schemas/dashboard/user-schema";
@@ -18,6 +18,16 @@ export function useUserContext() {
 export function useUsage() {
   const { data, ...state } = useApiQuery(routes.users.usage, usersApi.usage);
   return { usage: data, ...state };
+}
+
+export function useBilling() {
+  const { data, ...state } = useApiQuery(routes.billing.me, billingApi.me);
+  return { billing: data, ...state };
+}
+
+export function useAffiliate() {
+  const { data, ...state } = useApiQuery(routes.affiliates.me, affiliatesApi.me);
+  return { affiliate: data, ...state };
 }
 
 export function useCreateUser() {

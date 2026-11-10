@@ -2,6 +2,7 @@
 
 import { Sidebar } from "@/components/ui/sidebar";
 import { useSignOut } from "@/hooks/use-auth";
+import { useBilling } from "@/hooks/use-user";
 import {
   IconBooks,
   IconCalculator,
@@ -10,17 +11,20 @@ import {
   IconChartBar,
   IconChecklist,
   IconFolder,
+  IconGift,
   IconHome,
   IconInbox,
   IconLink,
   IconLogout,
   IconSettings,
+  IconShieldCheck,
   IconTrash,
   IconUsers,
 } from "@tabler/icons-react";
 
 export function DashboardSidebar() {
   const { signOut } = useSignOut();
+  const { billing } = useBilling();
 
   return (
     <Sidebar.Root>
@@ -54,6 +58,8 @@ export function DashboardSidebar() {
       <Sidebar.Footer>
         <Sidebar.Item href="/dashboard/configuracoes" icon={IconSettings}>Configurações</Sidebar.Item>
         <Sidebar.Item href="/dashboard/lixeira" icon={IconTrash}>Lixeira</Sidebar.Item>
+        <Sidebar.Item href="/dashboard/afiliados" icon={IconGift}>Afiliados</Sidebar.Item>
+        {billing?.isAdmin && <Sidebar.Item href="/dashboard/admin/afiliados" icon={IconShieldCheck}>Admin</Sidebar.Item>}
         <Sidebar.Action icon={IconLogout} onClick={() => void signOut()}>Sair</Sidebar.Action>
       </Sidebar.Footer>
     </Sidebar.Root>

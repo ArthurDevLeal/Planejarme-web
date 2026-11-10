@@ -10,6 +10,7 @@ import { AccountDataCard } from "./account-data-card";
 import { PreferencesPanel } from "./preferences-panel";
 import { SemestersPanel } from "./semesters-panel";
 import { settingsSections, type SettingsSection } from "./sections";
+import { PlanCard } from "@/components/dashboard/plan-card";
 import { StorageUsage } from "@/components/dashboard/storage-usage";
 import { useSettingsPage } from "@/hooks/use-settings-page";
 
@@ -39,7 +40,12 @@ export function SettingsRoot() {
               </>
             )}
             {section === "preferencias" && <PreferencesPanel />}
-            {section === "plano" && <StorageUsage />}
+            {section === "plano" && (
+              <>
+                <PlanCard />
+                <StorageUsage />
+              </>
+            )}
             {section === "semestres" && <SemestersPanel />}
           </div>
         </div>

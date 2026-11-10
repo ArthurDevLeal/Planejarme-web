@@ -5,6 +5,7 @@ import { Configuracoes } from "./configuracoes";
 import { Disciplina } from "./disciplinas";
 import { Estatisticas } from "./estatisticas";
 import { Faltas } from "./faltas";
+import { Afiliados } from "./afiliados";
 import { Lixeira } from "./lixeira";
 import { DashboardHeader } from "./header";
 import { DashboardSidebar } from "./sidebar";
@@ -24,4 +25,5 @@ export const Dashboard = {
   Tarefas,
   Configuracoes,
   Lixeira,
+  Afiliados,
 };

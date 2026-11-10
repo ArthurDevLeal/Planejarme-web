@@ -25,7 +25,7 @@ function loadProxyModule() {
       headers: { location: url.toString() },
       url: url.toString(),
     }),
-    next: () => ({ status: 200, headers: {}, ok: true }),
+    next: () => { const set = []; return { status: 200, headers: {}, ok: true, set, cookies: { set: (...args) => set.push(args) } }; },
   };
 
   vm.runInNewContext(
@@ -175,3 +175,15 @@ test("RN06: Concluir o wizard salva curso, disciplinas e atalhos na API", () => 
   assert.ok(step1.includes('router.push("/steps/2")'), "Step 1 deve avançar para /steps/2");
 });
 
+
+test("afiliados: ?ref=CODIGO vira cookie de 30 dias; código fora do formato é ignorado", () => {
+  const { proxy } = loadProxyModule();
+  const tagged = proxy(createMockRequest("/auth/register?ref=abcd2345"));
+  assert.equal(tagged.set.length, 1);
+  const [name, value, options] = tagged.set[0];
+  assert.deepEqual([name, value, options.maxAge, options.path], ["ref", "ABCD2345", 30 * 24 * 60 * 60, "/"]);
+
+  assert.equal(proxy(createMockRequest("/auth/register")).set.length, 0);
+  assert.equal(proxy(createMockRequest("/auth/register?ref=<script>")).set.length, 0);
+  assert.equal(proxy(createMockRequest("/auth/register?ref=curto")).set.length, 0);
+});

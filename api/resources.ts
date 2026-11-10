@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { request, parseInput } from "@/api/request";
 import { routes } from "@/api/routes";
+import { adminAffiliatesSchema, adminCommissionsSchema, affiliateSchema, billingSchema, redirectSchema, type BillingInterval } from "@/schemas/dashboard/billing-schema";
 import { createClientException } from "@/lib/api-errors";
 import { ApiException, ErrorCode } from "@/types/api";
 import { trashSchema, type TrashKind } from "@/schemas/dashboard/trash-schema";
@@ -310,4 +311,24 @@ export const trashApi = {
     request(routes.trash.restore(kind, validId(id)), v.null(), { method: "PATCH" }),
   deleteForever: (kind: TrashKind, id: string) =>
     request(routes.trash.item(kind, validId(id)), v.null(), { method: "DELETE" }),
+};
+
+const post = (body?: unknown) => ({ method: "POST", ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+
+export const billingApi = {
+  me: (path: string) => request(path, billingSchema),
+  checkout: (interval: BillingInterval) => request(routes.billing.checkout, redirectSchema, post({ interval })),
+  portal: () => request(routes.billing.portal, redirectSchema, post()),
+};
+export const affiliatesApi = {
+  me: (path: string) => request(path, affiliateSchema),
+  join: () => request(routes.affiliates.join, affiliateSchema, post()),
+};
+export const adminApi = {
+  affiliates: (path: string) => request(path, adminAffiliatesSchema),
+  commissions: (path: string) => request(path, adminCommissionsSchema),
+  block: (id: string, reason: string) => request(routes.admin.affiliate(validId(id), "block"), v.null(), post({ reason })),
+  unblock: (id: string) => request(routes.admin.affiliate(validId(id), "unblock"), v.null(), post()),
+  pay: (id: string) => request(routes.admin.commission(validId(id), "pay"), v.null(), post()),
+  cancel: (id: string) => request(routes.admin.commission(validId(id), "cancel"), v.null(), post()),
 };

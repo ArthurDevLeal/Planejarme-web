@@ -49,7 +49,7 @@ export function FormComp() {
 
     try {
       await signIn({ email: formData.email, password: formData.password });
-      router.push("/steps/1");
+      router.push("/planos");
     } catch {
       toast.add({ title: "Conta criada!", description: "Entre com seu e-mail e senha para continuar." });
       router.push("/auth/login");

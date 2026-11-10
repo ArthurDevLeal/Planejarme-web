@@ -26,9 +26,9 @@ function statusText({ subscriptionStatus, currentPeriodEnd }: Billing) {
 }
 
 const METHOD_TEXT: Record<string, string> = { PIX: "Pix", CARD: "cartão" };
-const methodsText = (methods: string[]) => methods.map((m) => METHOD_TEXT[m] ?? m).join(" ou ");
+export const methodsText = (methods: string[]) => methods.map((m) => METHOD_TEXT[m] ?? m).join(" ou ");
 
-function features(limits: Billing["limits"]["PRO"]) {
+export function features(limits: Billing["limits"]["PRO"]) {
   return [
     `${formatBytes(limits.storageBytes)} de armazenamento`,
     `Arquivos de até ${formatBytes(limits.maxFileBytes)}`,
@@ -36,7 +36,7 @@ function features(limits: Billing["limits"]["PRO"]) {
   ];
 }
 
-function FeatureList({ items }: { items: string[] }) {
+export function FeatureList({ items }: { items: string[] }) {
   return (
     <ul className="flex flex-col gap-1.5 text-sm">
       {items.map((item) => (

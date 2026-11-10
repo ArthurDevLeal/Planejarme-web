@@ -40,7 +40,7 @@ export function Status() {
     window.history.replaceState(null, "", window.location.pathname);
     setToken(token);
     void mutate(() => true, undefined, { revalidate: false }).then(() =>
-      router.replace(isNew ? "/steps/1" : "/dashboard/visao-hoje"),
+      router.replace(isNew ? "/planos" : "/dashboard/visao-hoje"),
     );
   }, [token, isNew, mutate, router]);
 

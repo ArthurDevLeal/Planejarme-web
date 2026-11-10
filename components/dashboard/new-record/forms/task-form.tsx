@@ -23,7 +23,6 @@ export function TaskForm({
   const form = useForm({ schema: TaskFormSchema, initialInput: { priority: "low" } });
 
   const handleSubmit: SubmitHandler<typeof TaskFormSchema> = async (values) => {
-    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
     if (!integration) throw new Error("TaskForm precisa de RecordIntegrationContext");
     if (await integration.createTask(values)) onClose();
   };

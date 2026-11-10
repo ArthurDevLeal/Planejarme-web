@@ -15,7 +15,6 @@ const backendRoot = fileURLToPath(
 const backendRequire = createRequire(path.join(backendRoot, "package.json"));
 const backendCache = new Map();
 
-/** Resolve o mesmo caminho que o Node faria: extensão explícita, `.ts` ou index. */
 function resolveBackendModule(fromFile, name) {
   const base = path.resolve(path.dirname(fromFile), name);
   const candidates = [base, `${base}.ts`, path.join(base, "index.ts")];

@@ -79,9 +79,6 @@ export function useSettingsPage() {
   );
   const activeSemesterId = currentSemester?.id ?? semesters[0]?.id ?? null;
 
-  // --- Perfil e preferências -------------------------------------------------
-  // O estado inicial vem da primeira resposta; depois disso o formulário é a
-  // fonte da verdade até o usuário salvar (não há sincronização em efeito).
   const [profile, setProfile] = useState<SettingsProfileForm>(() =>
     profileFromDashboard(dashboard),
   );
@@ -332,7 +329,6 @@ export function useSettingsPage() {
   const loadError = error?.message ?? null;
 
   return {
-    // dados
     base,
     isLoading,
     loadError,
@@ -340,26 +336,22 @@ export function useSettingsPage() {
     currentSemester,
     activeSemesterId,
     disciplines: base?.disciplines ?? [],
-    // perfil
     profile,
     profileDirty,
     updateProfileField,
     saveProfile,
     isSavingProfile,
     profileError,
-    // preferências
     preferences,
     preferencesDirty,
     updatePreferencesField,
     savePreferences,
     isSavingPreferences,
     preferencesError,
-    // senha
     submitPassword,
     isChangingPassword,
     passwordError,
     resetPasswordError: () => setPasswordError(null),
-    // semestres
     switchSemester,
     isSwitchingSemester,
     addSemester,
@@ -369,7 +361,6 @@ export function useSettingsPage() {
     openSemesterCopy,
     suggestDates,
     formatRange,
-    // estado geral
     pending,
   };
 }

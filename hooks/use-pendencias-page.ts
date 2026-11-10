@@ -42,7 +42,6 @@ type OptimisticTaskAction =
   | { type: "update"; task: Task }
   | { type: "delete"; id: string };
 
-/** Campos que o drawer e o quadro alteram. `dueDate` vem como AAAA-MM-DD. */
 export type TaskPatch = Pick<UpdateTaskInput, "title" | "disciplineId" | "dueDate" | "priority" | "status">;
 
 export function usePendenciasPage() {
@@ -78,7 +77,6 @@ export function usePendenciasPage() {
     },
   );
 
-  // Dialog states
   const [newRecordOpen, setNewRecordOpen] = useState(false);
   const [newRecordStatus, setNewRecordStatus] = useState<BoardStatus>("PENDING");
   const [openedTaskId, setOpenedTaskId] = useState<string | null>(null);
@@ -108,7 +106,6 @@ export function usePendenciasPage() {
       BOARD_COLUMNS.map((column) => [column.id, { ...column, tasks: [], lateCount: 0 } as BoardColumn]),
     ) as Record<BoardColumnId, BoardColumn>;
 
-    // A tarefa otimista entra no lugar certo e não pula quando a resposta da API chega.
     const sorted = [...optimistic.tasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     for (const task of sorted) {
       const column = columns[columnForStatus(task.status)];
@@ -136,7 +133,6 @@ export function usePendenciasPage() {
     return BOARD_COLUMNS.map((column) => columns[column.id]);
   }, [optimistic.tasks, today]);
 
-  /** A tela muda na hora; a API sincroniza por trás. Se falhar, o otimista se desfaz e o toast avisa. */
   function sync(
     action: OptimisticTaskAction,
     save: () => Promise<unknown>,
@@ -241,7 +237,6 @@ export function usePendenciasPage() {
   }
 
   function openDelete(task: Task) {
-    // O diálogo fica fora do drawer: com ele aberto, o clique na confirmação contaria como clique fora.
     setDrawerOpen(false);
     setDeletingTask(task);
     setDeleteOpen(true);
@@ -252,7 +247,6 @@ export function usePendenciasPage() {
     setNewRecordOpen(true);
   }
 
-  // O botão "Nova tarefa" do topo abre sem coluna: volta para "A fazer" ao fechar.
   function changeNewRecordOpen(open: boolean) {
     setNewRecordOpen(open);
     if (!open) setNewRecordStatus("PENDING");
@@ -261,7 +255,6 @@ export function usePendenciasPage() {
   const cardError = base.user.id ? null : (error?.message ?? null);
   const loading = !base.user.id && !cardError && isLoading;
 
-  // Objeto simples: createTask é recriada a cada render, então memoizar não traria ganho.
   const recordIntegration = {
     isSaving: false,
     createTask,

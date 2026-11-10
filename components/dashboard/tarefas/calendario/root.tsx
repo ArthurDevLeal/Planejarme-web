@@ -6,7 +6,6 @@ const CalendarContext = createContext<ReturnType<typeof useCalendarPage> | null>
 const subscribe = () => () => {};
 export function CalendarioRoot({ children }: { children: ReactNode }) {
   const value = useCalendarPage();
-  // A página é estática: renderizada no build, a grade nasceria com a data do build.
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   return <CalendarContext.Provider value={value}><RecordIntegrationContext.Provider value={value.recordIntegration}>{mounted && children}</RecordIntegrationContext.Provider></CalendarContext.Provider>;
 }

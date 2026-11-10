@@ -13,7 +13,6 @@ import {
 interface CardProps extends ComponentProps<"div">, AsyncCardProps {
   requestKey?: CardRequest;
   skeleton?: ReactNode;
-  /** Item inside another card: same tinted well as the other inner items, no edge or lift. */
   flat?: boolean;
 }
 
@@ -35,7 +34,6 @@ export function CardRoot({
       data-card-key={requestKey}
       radius={flat ? 22 : 28}
       border={flat ? 0 : undefined}
-      // The rim paints behind the fill even at 0px, which would darken the translucent well.
       borderTop={flat ? "transparent" : undefined}
       borderBottom={flat ? "transparent" : undefined}
       lift={!flat}

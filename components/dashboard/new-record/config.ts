@@ -18,7 +18,6 @@ export const records = [
 
 export type RecordType = (typeof records)[number]["id"];
 
-/** Tipos disponíveis nos diálogos de formulário único, sem adicioná-los ao seletor principal. */
 export const singleRecordDetails = {
   task: records[0],
   evaluation: records[1],
@@ -32,7 +31,6 @@ export const singleRecordDetails = {
 
 export type SingleRecordType = keyof typeof singleRecordDetails;
 
-/** Transição compartilhada pelas animações de layout (card -> painel). */
 export const spring = { type: "spring", bounce: 0.15, duration: 0.5 } as const;
 
 export const labelClass = "px-1 text-sm font-medium text-primary-foreground";

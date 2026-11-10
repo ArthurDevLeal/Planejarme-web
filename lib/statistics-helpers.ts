@@ -11,14 +11,6 @@ import type {
   StatisticsSubject,
 } from "@/components/dashboard/estatisticas/data";
 
-/**
- * RN01 — Cálculo do status de aprovação de uma disciplina:
- * - "Já aprovado": a média atual acumulada já garante pontuação final >= passingScore,
- *   mesmo obtendo 0 em todas as avaliações restantes.
- * - "Matematicamente reprovado": mesmo com nota máxima (10) em todas as avaliações restantes,
- *   a nota final não atinge passingScore.
- * - "Nota necessária": há avaliações pendentes e a aprovação continua matematicamente possível.
- */
 export function calculateApprovalStatus(
   discipline: Discipline,
   passingScore = 7.0,
@@ -43,7 +35,6 @@ export function calculateApprovalStatus(
     return "Nota necessária";
   }
 
-  // Média ponderada
   const totalWeight = evaluations.reduce((sum, e) => sum + Math.max(0, e.weight), 0);
   if (totalWeight <= 0) return "Nota necessária";
 
@@ -61,11 +52,6 @@ export function calculateApprovalStatus(
   return "Nota necessária";
 }
 
-/**
- * RN02 — Pontualidade de Tarefas:
- * - No prazo: concluída com completedAt <= dueDate, ou pendente com dueDate >= today.
- * - Atrasada: concluída com completedAt > dueDate, ou pendente com dueDate < today.
- */
 export function isTaskLate(task: Task, todayDateStr: string): boolean {
   const dueDay = task.dueDate.slice(0, 10);
   if (task.status === "COMPLETED") {
@@ -80,9 +66,6 @@ export function isTaskOnTime(task: Task, todayDateStr: string): boolean {
   return !isTaskLate(task, todayDateStr);
 }
 
-/**
- * RN03 — Consolidação de Entregas Semanais e Semestrais:
- */
 export function calculateDeliveries(tasks: Task[], todayDateStr: string) {
   const currentWeekStart = shiftDate(todayDateStr, -weekday(todayDateStr));
   const currentWeekEnd = shiftDate(currentWeekStart, 7);
@@ -124,9 +107,6 @@ export function calculateDeliveries(tasks: Task[], todayDateStr: string) {
   };
 }
 
-/**
- * Converte os dados do dashboard em StatisticsPeriod para alimentação dos componentes de análise.
- */
 export function buildStatisticsPeriodFromDashboard(
   dashboard: Dashboard,
   periodId?: string,

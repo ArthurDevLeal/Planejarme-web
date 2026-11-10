@@ -129,7 +129,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
         </Dashboard.Card.Header>
 
         <Dashboard.Card.Content className="flex flex-col gap-6">
-          {/* Sem nenhum atalho salvo */}
           {resourceLinks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-2xl border border-dashed border-border/80 bg-muted/20">
               <h3 className="text-base font-semibold text-foreground">
@@ -151,7 +150,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
             </div>
           ) : (
             <>
-              {/* Barra de pesquisa no topo */}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative flex-1 min-w-0 max-w-lg">
                   <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -193,7 +191,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
               </div>
 
               {filteredShortcuts.length === 0 ? (
-                /* Busca sem resultados */
                 <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-2xl border border-dashed border-border/80 bg-muted/20">
                   <h3 className="text-base font-semibold text-foreground">
                     Nenhum atalho encontrado
@@ -213,7 +210,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
                   </div>
                 </div>
               ) : (
-                /* Grid de Cards Interativos */
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {filteredShortcuts.map((shortcut) => {
                     const domain = formatDomain(shortcut.url);
@@ -223,7 +219,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
                     const subjectName = discipline?.name ?? "Geral";
 
                     return (
-                      // clip-path cuts box-shadow, so the shadow lives on this wrapper as a drop-shadow.
                       <div
                         key={shortcut.id}
                         className="group drop-shadow-xs transition-[filter] hover:drop-shadow-sm [--shortcut-border:color-mix(in_oklch,var(--border)_70%,transparent)] hover:[--shortcut-border:color-mix(in_oklch,var(--primary)_40%,transparent)]"
@@ -237,7 +232,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
                         className="h-full"
                         innerClassName="relative flex flex-col justify-between gap-4 p-5"
                       >
-                        {/* Linha superior: Tag da matéria e botão de exclusão */}
                         <div className="flex items-center justify-between gap-2">
                           {discipline?.name ? (
                             <Badge
@@ -269,7 +263,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
                           </Button>
                         </div>
 
-                        {/* Miolo do Card: Título e Domínio */}
                         <div className="flex flex-col gap-1 min-w-0">
                           <h4
                             className="text-base font-semibold text-foreground truncate"
@@ -287,7 +280,6 @@ export function ShortcutsCard(state: AsyncCardProps) {
                           </div>
                         </div>
 
-                        {/* Linha inferior de ações: Abrir link e Copiar link */}
                         <div className="flex items-center gap-2 pt-2 border-t border-border/50">
                           <Button
                             nativeButton={false}

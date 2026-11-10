@@ -28,7 +28,6 @@ const WizardContext = createContext<Wizard | null>(null);
 
 const wizardSpring = { type: "spring", stiffness: 300, damping: 30 } as const;
 
-// shortcut: até finalizar fica só em memória e some ao recarregar; salvar a cada etapa se isso incomodar.
 export function WizardProvider({ children }: { children: ReactNode }) {
   const [setup, setSetup] = useState<Setup>({});
   const [disciplines, setDisciplines] = useState<Discipline[]>([]);

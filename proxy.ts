@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-// /compartilhado é o link temporário: quem recebe não precisa de conta.
 const PUBLIC_ROUTES = ["/auth", "/compartilhado", "/steps"];
 const PUBLIC_ONLY_ROUTES = ["/auth/login", "/auth/register"];
 const HOME_AUTENTICADO = "/dashboard/visao-hoje";

@@ -4,7 +4,6 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { ReactNode } from "react";
 import { labelClass } from "./config";
 
-/** Label + controle + erros, no estilo do formulário. */
 export function NewRecordField({
   label,
   htmlFor,

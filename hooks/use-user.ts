@@ -46,7 +46,6 @@ export function useUpdateUser(id: string) {
   };
 }
 
-/** Exclui a própria conta (sempre "me"); a API exige a senha atual. */
 export function useDeleteUser() {
   const { trigger, isMutating, error, reset } = useApiMutation(
     routes.users.me,

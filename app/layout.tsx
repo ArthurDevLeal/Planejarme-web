@@ -9,7 +9,6 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
-// Runs before paint so the sky matches the student's time of day without a flash.
 const skyClock = `(function(){var h=new Date().getHours();document.documentElement.dataset.sky=h>=5&&h<12?"manha":h>=18||h<5?"noite":"tarde"})()`;
 
 export const metadata: Metadata = {

@@ -20,7 +20,6 @@ const EMPTY: Dashboard = {
 };
 const DAY = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-
 function scheduleLabel(discipline: Discipline) {
   const values = (discipline.schedules ?? []).map((schedule) => `${DAY[schedule.dayOfWeek]} ${schedule.startTime ?? "00:00"}${schedule.endTime ? `–${schedule.endTime}` : ""}`);
   return values.length ? values.join(" • ") : "Horário não informado";

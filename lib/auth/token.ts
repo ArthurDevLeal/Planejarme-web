@@ -3,7 +3,6 @@ import Cookies from 'js-cookie';
 const TOKEN_KEY = 'auth_token';
 
 export function setToken(token: string) {
-  // secure: true em produção (https), sameSite evita CSRF básico
   Cookies.set(TOKEN_KEY, token, {
     expires: 7,
     sameSite: 'strict',

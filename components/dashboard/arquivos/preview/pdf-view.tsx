@@ -6,8 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 
-// Sem `suspense={false}` cada página suspende a árvore, volta a rolagem ao topo e erros viram tela de falha.
-// A documentação pede o worker no mesmo módulo que usa <Document> e <Page>.
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2];
@@ -18,7 +16,6 @@ function LazyPage({ number, width, root, onVisible }: { number: number; width: n
   const ref = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(number === 1);
 
-  // Apostilas têm centenas de páginas: só desenha o que está perto da tela.
   useEffect(() => {
     const element = ref.current;
     if (!element || !root) return;

@@ -43,7 +43,6 @@ interface EventDetailsDialogProps {
   onToggleTask: (id: string) => void;
   onRegisterAbsence: (event: CalendarEvent) => void;
   onEditSchedule?: (event: CalendarEvent) => void;
-  /** Ações ainda sem tela própria (editar prova, lançar nota, ver materiais...). */
   onAction?: (action: "edit-evaluation" | "add-grade" | "materials" | "open-attachment", event: CalendarEvent) => void;
 }
 

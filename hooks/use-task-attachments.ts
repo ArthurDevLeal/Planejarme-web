@@ -7,12 +7,10 @@ import useSWR, { useSWRConfig } from "swr";
 
 const imageKey = (materialId: string) => ["material-image", materialId] as const;
 
-/** O bucket é privado: a imagem do anexo sai de uma URL assinada, pedida a cada abertura. */
 export function useMaterialImage(materialId: string | null) {
   return useSWR(materialId ? imageKey(materialId) : null, () => materialsApi.downloadUrl(materialId!));
 }
 
-/** RF13: arquivos e links anexados a uma tarefa. */
 export function useTaskAttachments(taskId: string | null) {
   const key = taskId ? routes.materials.byTask(taskId) : null;
   const { data, refetch, ...state } = useApiQuery(key, materialsApi.byTask);
@@ -36,7 +34,6 @@ export function useTaskAttachments(taskId: string | null) {
     formData.append("file", file);
     formData.append("taskId", taskId);
     const material = await materialsApi.upload(formData);
-    // Já temos o arquivo aqui: o preview aparece sem esperar a URL assinada.
     if (file.type.startsWith("image/")) {
       await mutate(imageKey(material.id), { downloadUrl: URL.createObjectURL(file) }, { revalidate: false });
     }
@@ -54,7 +51,6 @@ export function useTaskAttachments(taskId: string | null) {
       window.open(attachment.url, "_blank", "noopener,noreferrer");
       return;
     }
-    // A aba abre já no clique (senão o navegador bloqueia como pop-up) e recebe a URL assinada depois.
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
     try {

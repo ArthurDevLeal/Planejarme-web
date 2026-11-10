@@ -120,7 +120,6 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
       await onSave(description);
       if (unsaved.current === undefined) setSaveState("saved");
     } catch {
-      // Mantém o texto na fila: um erro de rede não pode apagar o que foi escrito.
       if (unsaved.current === undefined) unsaved.current = description;
       setSaveState("error");
     }
@@ -151,7 +150,6 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
     },
   });
 
-  // Fechar o drawer não pode perder o que ainda estava na espera do autosave.
   useEffect(() => () => void flush(), [flush]);
 
   function attachImages(files: FileList | null | undefined) {

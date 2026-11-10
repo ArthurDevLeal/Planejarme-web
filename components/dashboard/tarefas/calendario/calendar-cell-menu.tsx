@@ -13,17 +13,11 @@ const OPTIONS: { kind: EventKind; label: string; Icon: typeof IconChecklist }[] 
 ];
 
 type CellMenuProps = Omit<ComponentProps<typeof ContextMenuTrigger>, "onCreate"> & {
-  /** YYYY-MM-DD */
   date: string;
-  /** HH:mm */
   time: string;
   onCreate: (kind: EventKind, date: string, time: string) => void;
 };
 
-/**
- * Envolve uma célula do calendário: clique com o botão direito abre um menu
- * para adicionar algo naquela data/hora. Repassa className e handlers (drag, click) para a célula.
- */
 export function CalendarCellMenu({ date, time, onCreate, children, ...cell }: CellMenuProps) {
   return (
     <ContextMenu>

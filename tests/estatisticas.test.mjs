@@ -20,8 +20,6 @@ const {
 } = load("@/components/dashboard/estatisticas/calculations");
 
 test("RN01: calculateApprovalStatus no sistema aritmético", () => {
-  // Já aprovado: mesmo tirando 0 na restante, média >= 7
-  // Ex: 3 provas, P1=8, P2=8, P3=null -> pior cenário: (8 + 8 + 0)/3 = 5.33 -> Nota necessária
   const discNeedMore = {
     id: "1",
     name: "Cálculo",
@@ -36,7 +34,6 @@ test("RN01: calculateApprovalStatus no sistema aritmético", () => {
   };
   assert.equal(calculateApprovalStatus(discNeedMore, 7.0), "Nota necessária");
 
-  // Já aprovado: 2 provas, P1=9, P2=8 -> média 8.5 >= 7
   const discApproved = {
     id: "2",
     name: "Álgebra",
@@ -50,7 +47,6 @@ test("RN01: calculateApprovalStatus no sistema aritmético", () => {
   };
   assert.equal(calculateApprovalStatus(discApproved, 7.0), "Já aprovado");
 
-  // Matematicamente reprovado: 2 provas de peso 1, P1=2, P2=null -> melhor cenário: (2 + 10)/2 = 6.0 < 7
   const discReproved = {
     id: "3",
     name: "Física",
@@ -66,9 +62,6 @@ test("RN01: calculateApprovalStatus no sistema aritmético", () => {
 });
 
 test("RN01: calculateApprovalStatus no sistema ponderado", () => {
-  // P1 (peso 0.4) = 8.0, P2 (peso 0.6) = null
-  // Pior cenário: (8 * 0.4 + 0 * 0.6) / 1.0 = 3.2
-  // Melhor cenário: (8 * 0.4 + 10 * 0.6) / 1.0 = 9.2
   const discWeightedPending = {
     id: "4",
     name: "Sistemas",
@@ -82,8 +75,6 @@ test("RN01: calculateApprovalStatus no sistema ponderado", () => {
   };
   assert.equal(calculateApprovalStatus(discWeightedPending, 7.0), "Nota necessária");
 
-  // P1 (peso 0.8) = 9.0, P2 (peso 0.2) = null
-  // Pior cenário: (9 * 0.8 + 0 * 0.2) / 1.0 = 7.2 >= 7.0 -> Já aprovado!
   const discWeightedAlready = {
     id: "5",
     name: "Redes",
@@ -97,8 +88,6 @@ test("RN01: calculateApprovalStatus no sistema ponderado", () => {
   };
   assert.equal(calculateApprovalStatus(discWeightedAlready, 7.0), "Já aprovado");
 
-  // P1 (peso 0.7) = 2.0, P2 (peso 0.3) = null
-  // Melhor cenário: (2 * 0.7 + 10 * 0.3) / 1.0 = 4.4 < 7.0 -> Matematicamente reprovado!
   const discWeightedFailed = {
     id: "6",
     name: "Compiladores",
@@ -116,7 +105,6 @@ test("RN01: calculateApprovalStatus no sistema ponderado", () => {
 test("RN02: pontualidade de tarefas concluídas e pendentes", () => {
   const today = "2026-10-15";
 
-  // Concluída antes do prazo
   const taskOnTimeCompleted = {
     id: "t1",
     title: "Tarefa 1",
@@ -129,7 +117,6 @@ test("RN02: pontualidade de tarefas concluídas e pendentes", () => {
   assert.equal(isTaskLate(taskOnTimeCompleted, today), false);
   assert.equal(isTaskOnTime(taskOnTimeCompleted, today), true);
 
-  // Concluída com atraso
   const taskLateCompleted = {
     id: "t2",
     title: "Tarefa 2",
@@ -142,7 +129,6 @@ test("RN02: pontualidade de tarefas concluídas e pendentes", () => {
   assert.equal(isTaskLate(taskLateCompleted, today), true);
   assert.equal(isTaskOnTime(taskLateCompleted, today), false);
 
-  // Pendente dentro do prazo futuro
   const taskPendingFuture = {
     id: "t3",
     title: "Tarefa 3",
@@ -155,7 +141,6 @@ test("RN02: pontualidade de tarefas concluídas e pendentes", () => {
   assert.equal(isTaskLate(taskPendingFuture, today), false);
   assert.equal(isTaskOnTime(taskPendingFuture, today), true);
 
-  // Pendente com prazo vencido
   const taskPendingOverdue = {
     id: "t4",
     title: "Tarefa 4",
@@ -170,11 +155,8 @@ test("RN02: pontualidade de tarefas concluídas e pendentes", () => {
 });
 
 test("RN03: consolidação de entregas semanais e semestrais", () => {
-  const today = "2026-10-15"; // Quinta-feira
-  // Semana atual: 2026-10-11 a 2026-10-17
-  // Semana anterior: 2026-10-04 a 2026-10-10
+  const today = "2026-10-15";
   const tasks = [
-    // Atual - no prazo
     {
       id: "t1",
       title: "Tarefa 1",
@@ -184,7 +166,6 @@ test("RN03: consolidação de entregas semanais e semestrais", () => {
       priority: "HIGH",
       userId: "u1",
     },
-    // Atual - atrasada (venceu ontem)
     {
       id: "t2",
       title: "Tarefa 2",
@@ -194,7 +175,6 @@ test("RN03: consolidação de entregas semanais e semestrais", () => {
       priority: "HIGH",
       userId: "u1",
     },
-    // Anterior - concluída no prazo
     {
       id: "t3",
       title: "Tarefa 3",
@@ -268,7 +248,7 @@ test("RN04: buildStatisticsPeriodFromDashboard transforma dados com integridade"
   assert.equal(period.label, "Semestre Atual (2026.2)");
   assert.equal(period.subjects.length, 1);
   assert.equal(period.subjects[0].name, "Algoritmos");
-  assert.equal(period.subjects[0].absenceLimit, 15); // 60 * 25%
+  assert.equal(period.subjects[0].absenceLimit, 15);
   assert.equal(period.subjects[0].average, 8.5);
   assert.equal(period.subjects[0].assessments.length, 1);
   assert.equal(period.subjects[0].assessments[0].grade, 8.5);

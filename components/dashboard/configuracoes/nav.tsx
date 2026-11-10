@@ -10,7 +10,6 @@ interface SettingsNavProps {
   onSelect: (section: SettingsSection) => void;
 }
 
-/** Menu interno de seções, no padrão de duas colunas das configurações. */
 export function SettingsNav({ active, onSelect }: SettingsNavProps) {
   const { base, currentSemester, formatRange } = useSettings();
   const userName = base?.user?.name ?? "";

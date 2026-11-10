@@ -10,7 +10,6 @@ import { UploadCard } from "../upload-card";
 import { SearchDialog } from "./search-dialog";
 import { useArquivosContext } from "./context";
 
-/** As ações do cabeçalho, no celular: um "+" dentro da busca. */
 export function ArquivosAddMenu({ place }: { place: DrivePlace }) {
   const { disciplines, drive } = useArquivosContext();
   const [addingMaterial, setAddingMaterial] = useState(false);

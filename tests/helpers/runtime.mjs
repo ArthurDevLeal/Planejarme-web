@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 const nativeRequire = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Executa os módulos reais, isolando somente fetch, cookies e configuração.
 export function setup(fetch, mocks = {}) {
   const cache = new Map();
   const tokens = { removed: 0 };

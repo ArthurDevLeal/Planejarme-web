@@ -69,8 +69,6 @@ export function SemestersPanel() {
           <ul className="flex min-w-0 flex-col gap-3">
             {semesters.map((semester) => {
               const isActive = semester.id === activeSemesterId;
-              // A contagem de disciplinas vem do `_count` do backend e não faz
-              // parte do schema validado da lista.
               const counts = (semester as { _count?: { disciplines?: number } })._count;
               const disciplineCount =
                 counts?.disciplines ?? (isActive ? disciplines.length : 0);

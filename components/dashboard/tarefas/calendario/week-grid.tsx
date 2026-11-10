@@ -14,7 +14,6 @@ const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => i + F
 const MAX_UNTIMED = 2;
 const COLUMNS = "grid grid-cols-[3rem_minmax(0,1fr)] @2xl/card:grid-cols-[3.25rem_repeat(7,minmax(0,1fr))]";
 
-/** Minutos desde 00:00; null até montar, para o servidor e o cliente renderizarem igual. */
 function useNowMinutes() {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -35,7 +34,6 @@ interface WeekGridProps {
   eventsByDay: Map<string, CalendarEvent[]>;
   selectedId: string | null;
   selectedDay: string;
-  /** -1, 0 ou 1: de que lado a semana entra. */
   direction: number;
   onSelectEvent: (id: string) => void;
   onSelectDay: (key: string) => void;
@@ -65,12 +63,10 @@ export function WeekGrid({
   const [dragOver, setDragOver] = useState<{ key: string; hour: number } | null>(null);
   const hasUntimed = keys.some((key) => eventsByDay.get(key)?.some((event) => event.time === null));
 
-  // Abre a grade no primeiro compromisso da semana, em vez de sempre às 06:00.
   useEffect(() => {
     const times = keys.flatMap((key) => (eventsByDay.get(key) ?? []).flatMap((event) => (event.time ? [Number(event.time.slice(0, 2))] : [])));
     const first = times.length ? Math.min(...times) : 8;
     scroller.current?.scrollTo({ top: Math.max(0, first - FIRST_HOUR - 0.5) * HOUR_HEIGHT });
-    // Só ao trocar de semana: não deve pular enquanto o aluno edita eventos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keys[0]]);
 

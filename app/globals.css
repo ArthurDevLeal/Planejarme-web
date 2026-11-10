@@ -36,7 +36,6 @@
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
-  /* Surfaces and secondary type for the onboarding steps flow. */
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-foreground-muted: var(--foreground-muted);
@@ -49,7 +48,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* Motion: fast-out curve for entrances, quicker ease-in for exits. */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
   --animate-page-enter: page-enter 200ms var(--ease-out-expo) backwards;
@@ -67,12 +65,10 @@
   }
 }
 
-/* Async card content fades in when it replaces the skeleton. */
 [data-card-key] > [data-smooth-inner] > :not([data-card-skeleton], [role="status"]) {
   animation: var(--animate-content-enter);
 }
 
-/* Skeletons sweep a soft highlight instead of blinking. */
 [data-slot="skeleton"] {
   background-image: linear-gradient(
     100deg,
@@ -92,12 +88,6 @@
   }
 }
 
-/*
- * Sky glass: white glass panels over a blue sky field. Light theme only.
- * `--primary` is the blue the sky card (SkyShader) actually shows at each hour.
- * `--muted-foreground` is the secondary ink everywhere, so it is kept at
- * 5.9:1 on glass; the old pale grey failed AA.
- */
 :root {
   --background: #E4EDFF;
   --foreground: #0B1530;
@@ -136,12 +126,10 @@
   --sidebar-border: #D9E2F4;
   --sidebar-ring: var(--primary);
 
-  /* Glass edge and lift, shared by SmoothBox panels. */
   --glass-edge-top: rgb(20 40 100 / 0.05);
   --glass-edge-bottom: rgb(20 40 100 / 0.05);
   --glass-lift: drop-shadow(0 1px 1px rgb(20 40 100 / 0.03)) drop-shadow(0 8px 20px rgb(20 40 100 / 0.05));
 
-  /* Sky field; the inline clock script in app/layout.tsx picks the time of day. */
   --sky-top: #7FB0FF;
   --sky-mid: #B9D3FF;
   --sky-bottom: #DCE8FF;
@@ -149,9 +137,8 @@
   --sky-bloom-2: rgb(120 170 255 / 0.55);
 }
 
-/* Manhã: pale cyan dawn with a white sun bloom (a warm bloom over blue mixes to grey). */
 :root[data-sky="manha"] {
-  --primary: #326AC2; /* o tom médio do card clareia demais para texto branco */
+  --primary: #326AC2;
   --sky-top: #A6DCFF;
   --sky-mid: #D2ECFF;
   --sky-bottom: #EAF4FF;
@@ -159,7 +146,6 @@
   --sky-bloom-2: rgb(150 214 255 / 0.5);
 }
 
-/* Tarde: the deepest, clearest blue of the day. */
 :root[data-sky="tarde"] {
   --primary: #2E5ED5;
   --sky-top: #6FA4FF;
@@ -169,7 +155,6 @@
   --sky-bloom-2: rgb(100 150 255 / 0.55);
 }
 
-/* Noite: lavender dusk, still a light theme. */
 :root[data-sky="noite"] {
   --primary: #3F52C0;
   --sky-top: #AEB3F2;
@@ -205,7 +190,6 @@
   }
 }
 
-/* Texto do drawer da tarefa. O Tailwind zera listas e títulos; aqui eles voltam. */
 .task-editor {
   min-height: 9rem;
   padding: 0.25rem 0.875rem 0.875rem;
@@ -247,7 +231,6 @@
   }
 }
 
-/* Compact controls remain comfortable on touch devices, including tablets. */
 @media (pointer: coarse), (max-width: 767px) {
   [data-slot="button"], [data-slot="select-trigger"],
   [data-slot="select-item"], [data-slot="context-menu-item"],
@@ -262,7 +245,6 @@
   }
 }
 
-/* Scrollable areas that should not show a track (sidebar, panels). */
 @utility scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;

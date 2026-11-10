@@ -19,7 +19,6 @@ const { createTaskSchema } = load("@/schemas/dashboard/task-schema");
 const { updateMaterialSchema } = load("@/schemas/dashboard/material-schema");
 
 test("RN01: InboxClassifyFormSchema valida seleção de disciplina e módulos permitidos", () => {
-  // 1. Material
   const validMaterial = v.parse(InboxClassifyFormSchema, {
     discipline: "disc-calc-1",
     module: "material",
@@ -27,7 +26,6 @@ test("RN01: InboxClassifyFormSchema valida seleção de disciplina e módulos pe
   assert.equal(validMaterial.discipline, "disc-calc-1");
   assert.equal(validMaterial.module, "material");
 
-  // 2. Atalho
   const validShortcut = v.parse(InboxClassifyFormSchema, {
     discipline: "disc-alg-2",
     module: "shortcut",
@@ -35,7 +33,6 @@ test("RN01: InboxClassifyFormSchema valida seleção de disciplina e módulos pe
   assert.equal(validShortcut.discipline, "disc-alg-2");
   assert.equal(validShortcut.module, "shortcut");
 
-  // 3. Tarefa
   const validTask = v.parse(InboxClassifyFormSchema, {
     discipline: "disc-fis-3",
     module: "task",
@@ -43,24 +40,20 @@ test("RN01: InboxClassifyFormSchema valida seleção de disciplina e módulos pe
   assert.equal(validTask.discipline, "disc-fis-3");
   assert.equal(validTask.module, "task");
 
-  // Rejeita disciplina vazia
   assert.throws(() => {
     v.parse(InboxClassifyFormSchema, { discipline: "", module: "material" });
   });
 
-  // Rejeita módulo inválido
   assert.throws(() => {
     v.parse(InboxClassifyFormSchema, { discipline: "disc-1", module: "invalido" });
   });
 
-  // Rejeita objeto incompleto sem módulo
   assert.throws(() => {
     v.parse(InboxClassifyFormSchema, { discipline: "disc-1" });
   });
 });
 
 test("RN02: formatInboxDescription formata data, tamanho e tipo de arquivo de forma amigável", () => {
-  // Com data e tamanho
   const withSize = formatInboxDescription({
     createdAt: "2026-10-14T03:00:00.000Z",
     type: "PDF",
@@ -69,7 +62,6 @@ test("RN02: formatInboxDescription formata data, tamanho e tipo de arquivo de fo
   assert.ok(withSize.includes("Recebido em"));
   assert.ok(withSize.includes("2.4 MB"));
 
-  // Com data e sem tamanho em MB (usa a extensão do tipo)
   const withType = formatInboxDescription({
     createdAt: "2026-10-14T03:00:00.000Z",
     type: "DOCX",
@@ -78,7 +70,6 @@ test("RN02: formatInboxDescription formata data, tamanho e tipo de arquivo de fo
   assert.ok(withType.includes("Recebido em"));
   assert.ok(withType.includes("DOCX"));
 
-  // Sem data definida
   const noDate = formatInboxDescription({
     type: "PDF",
     fileSizeMb: 1.0,
@@ -138,7 +129,6 @@ test("RN04: buildTaskPayloadFromMaterial gera payload válido de criação de ta
   assert.equal(payload.status, "PENDING");
   assert.equal(payload.priority, "MEDIUM");
 
-  // Deve passar estritamente pela validação do schema da API de tarefas
   const parsed = v.parse(createTaskSchema, payload);
   assert.equal(parsed.title, material.title);
   assert.equal(parsed.disciplineId, "disc-algebra");
@@ -151,7 +141,6 @@ test("RN05: buildShortcutPayloadFromMaterial gera payload para atualizar tipo pa
   assert.equal(payload.type, "SHORTCUT");
   assert.equal(payload.disciplineId, "disc-algoritmos");
 
-  // Deve passar pela validação do schema de atualização de material
   const parsed = v.parse(updateMaterialSchema, payload);
   assert.equal(parsed.type, "SHORTCUT");
   assert.equal(parsed.disciplineId, "disc-algoritmos");
@@ -162,7 +151,6 @@ test("RN06: buildMaterialPayloadFromMaterial gera payload para vincular discipli
 
   assert.equal(payload.disciplineId, "disc-calculo");
 
-  // Deve passar pela validação do schema de atualização de material
   const parsed = v.parse(updateMaterialSchema, payload);
   assert.equal(parsed.disciplineId, "disc-calculo");
 });
@@ -190,14 +178,12 @@ test("RN07: mutação de classificação para Material e Atalho chama materialsA
 
   const { materialsApi } = testRuntime.load("@/api/resources");
 
-  // Atualiza para Material
   await materialsApi.update("mat-100", buildMaterialPayloadFromMaterial("disc-1"));
   assert.equal(calls.length, 1);
   assert.equal(calls[0].method, "PUT");
   assert.ok(calls[0].url.includes("/materials/mat-100"));
   assert.equal(calls[0].body.disciplineId, "disc-1");
 
-  // Atualiza para Atalho
   await materialsApi.update("mat-100", buildShortcutPayloadFromMaterial("disc-2"));
   assert.equal(calls.length, 2);
   assert.equal(calls[1].method, "PUT");
@@ -276,7 +262,6 @@ test("RN10: rollback de tarefa criada ocorre quando a atualização de vínculo 
     const body = init.body ? JSON.parse(init.body) : null;
     calls.push({ url: urlStr, method, body });
 
-    // 1. Criação de tarefa: sucesso
     if (urlStr.includes("/tasks") && method === "POST") {
       return new Response(
         JSON.stringify({
@@ -298,7 +283,6 @@ test("RN10: rollback de tarefa criada ocorre quando a atualização de vínculo 
       );
     }
 
-    // 2. Atualização de vínculo do material: erro de rede/servidor simulado
     if (urlStr.includes("/materials/mat-fail-1") && method === "PUT") {
       return new Response(
         JSON.stringify({
@@ -310,7 +294,6 @@ test("RN10: rollback de tarefa criada ocorre quando a atualização de vínculo 
       );
     }
 
-    // 3. Rollback da tarefa: DELETE /tasks/:id
     if (urlStr.includes("/tasks/task-to-rollback-123") && method === "DELETE") {
       return new Response(
         JSON.stringify({ success: true, data: null }),
@@ -326,7 +309,6 @@ test("RN10: rollback de tarefa criada ocorre quando a atualização de vínculo 
   const disciplineId = "disc-calc";
   const userId = "user-123";
 
-  // Simula o fluxo executado em classifyInboxItem
   const taskPayload = buildTaskPayloadFromMaterial(material, disciplineId, userId);
   const createdTask = await tasksApi.create(taskPayload);
   assert.equal(createdTask.id, "task-to-rollback-123");

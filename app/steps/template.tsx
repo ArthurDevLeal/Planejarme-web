@@ -4,7 +4,6 @@ import { useCurrentStep } from "@/components/steps/wizard-context";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
-// O template remonta a cada rota; aqui fica a etapa anterior para saber de que lado a nova entra.
 let lastStep = 0;
 
 export default function StepsTemplate({ children }: { children: React.ReactNode }) {

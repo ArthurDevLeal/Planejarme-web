@@ -22,20 +22,17 @@ const {
 } = load("@/schemas/dashboard/discipline-schema");
 
 test("RN01: limite de faltas é calculado com base na carga horária e maxAbsencePct", () => {
-  // Padrão 25%
   assert.equal(calculateAbsenceLimit(60), 15);
   assert.equal(calculateAbsenceLimit(80), 20);
   assert.equal(calculateAbsenceLimit(40), 10);
-  assert.equal(calculateAbsenceLimit(75), 18); // floor(18.75) = 18
-  assert.equal(calculateAbsenceLimit(30), 7); // floor(7.5) = 7
+  assert.equal(calculateAbsenceLimit(75), 18);
+  assert.equal(calculateAbsenceLimit(30), 7);
 
-  // Percentual customizado do perfil
   assert.equal(calculateAbsenceLimit(60, 20), 12);
   assert.equal(calculateAbsenceLimit(60, 30), 18);
   assert.equal(calculateAbsenceLimit(45, 20), 9);
   assert.equal(calculateAbsenceLimit(100, 25), 25);
 
-  // Casos limites
   assert.equal(calculateAbsenceLimit(0), 0);
   assert.equal(calculateAbsenceLimit(-50), 0);
   assert.equal(calculateAbsenceLimit(60, 0), 0);
@@ -44,7 +41,6 @@ test("RN01: limite de faltas é calculado com base na carga horária e maxAbsenc
 test("RN02: status de risco categoriza visualmente em Verde (<60%), Amarelo (60%-89%) e Vermelho (>=90%)", () => {
   const limit = 10;
 
-  // Verde (Normal): < 60% (< 6 faltas para limite 10)
   for (const abs of [0, 1, 2, 3, 4, 5]) {
     const risk = calculateAbsenceRisk(abs, limit);
     assert.equal(risk.status, "normal");
@@ -52,7 +48,6 @@ test("RN02: status de risco categoriza visualmente em Verde (<60%), Amarelo (60%
     assert.equal(risk.indicatorClass, "bg-affirmative");
   }
 
-  // Amarelo (Atenção): 60% a 89% (6 a 8 faltas para limite 10)
   for (const abs of [6, 7, 8]) {
     const risk = calculateAbsenceRisk(abs, limit);
     assert.equal(risk.status, "attention");
@@ -60,7 +55,6 @@ test("RN02: status de risco categoriza visualmente em Verde (<60%), Amarelo (60%
     assert.equal(risk.indicatorClass, "bg-orange-400");
   }
 
-  // Vermelho (Crítico): >= 90% (9 a 10 faltas para limite 10)
   for (const abs of [9, 10]) {
     const risk = calculateAbsenceRisk(abs, limit);
     assert.equal(risk.status, "critical");
@@ -68,7 +62,6 @@ test("RN02: status de risco categoriza visualmente em Verde (<60%), Amarelo (60%
     assert.equal(risk.indicatorClass, "bg-destructive");
   }
 
-  // Reprovado por falta (> limite)
   const failed = calculateAbsenceRisk(11, limit);
   assert.equal(failed.status, "critical");
   assert.equal(failed.label, "Reprovado por falta");
@@ -76,11 +69,11 @@ test("RN02: status de risco categoriza visualmente em Verde (<60%), Amarelo (60%
 
 test("RN02: resumo agrega contagens corretamente por nível de risco", () => {
   const disciplines = [
-    { name: "Segura 1", workloadHours: 60, absences: 2 }, // limite 15, 2/15 = 13.3% -> Verde
-    { name: "Segura 2", workloadHours: 80, absences: 8 }, // limite 20, 8/20 = 40% -> Verde
-    { name: "Atenção", workloadHours: 60, absences: 10 }, // limite 15, 10/15 = 66.7% -> Amarelo
-    { name: "Crítica", workloadHours: 60, absences: 14 }, // limite 15, 14/15 = 93.3% -> Vermelho
-    { name: "Reprovada", workloadHours: 40, absences: 12 }, // limite 10, 12/10 = 120% -> Vermelho
+    { name: "Segura 1", workloadHours: 60, absences: 2 },
+    { name: "Segura 2", workloadHours: 80, absences: 8 },
+    { name: "Atenção", workloadHours: 60, absences: 10 },
+    { name: "Crítica", workloadHours: 60, absences: 14 },
+    { name: "Reprovada", workloadHours: 40, absences: 12 },
   ];
 
   const summary = calculateFaltasSummary(disciplines, 25);
@@ -92,7 +85,6 @@ test("RN02: resumo agrega contagens corretamente por nível de risco", () => {
 test("RN03: registro e reversão de faltas são idempotentes e respeitam limites", () => {
   let state = { absences: 5, workloadHours: 60 };
 
-  // Registrar falta
   function register(current) {
     return {
       ...current,
@@ -100,7 +92,6 @@ test("RN03: registro e reversão de faltas são idempotentes e respeitam limites
     };
   }
 
-  // Desfazer falta
   function undo(current) {
     return {
       ...current,
@@ -108,15 +99,12 @@ test("RN03: registro e reversão de faltas são idempotentes e respeitam limites
     };
   }
 
-  // Incremento
   state = register(state);
   assert.equal(state.absences, 6);
 
-  // Decremento (reversão)
   state = undo(state);
   assert.equal(state.absences, 5);
 
-  // Reversão não permite valores negativos
   let zeroState = { absences: 0, workloadHours: 60 };
   zeroState = undo(zeroState);
   assert.equal(zeroState.absences, 0);
@@ -128,7 +116,6 @@ test("RN04: trava impede que faltas excedam a carga horária total", () => {
   assert.equal(validateAbsenceWorkloadCeiling(61, 60), false);
   assert.equal(validateAbsenceWorkloadCeiling(-1, 60), false);
 
-  // Validação em createDisciplineSchema
   const valid = {
     name: "Banco de Dados",
     workloadHours: 60,
@@ -153,7 +140,6 @@ test("RN04: trava impede que faltas excedam a carga horária total", () => {
   };
   assert.equal(v.safeParse(createDisciplineSchema, exceeding).success, false);
 
-  // Validação em updateDisciplineSchema
   assert.equal(
     v.safeParse(updateDisciplineSchema, { workloadHours: 60, absences: 60 }).success,
     true,
@@ -165,12 +151,11 @@ test("RN04: trava impede que faltas excedam a carga horária total", () => {
 });
 
 test("RN03: cálculo de faltas manuais isola faltas de horários e evita duplicação exponencial", () => {
-  // Simula disciplina com 2 faltas manuais no banco e 3 faltas acumuladas por horário
   const discipline = {
     id: "disc-1",
     name: "Redes",
     workloadHours: 60,
-    absences: 5, // total retornado pelo dashboard
+    absences: 5,
     manualAbsences: 2,
     scheduleAbsences: 3,
   };
@@ -180,23 +165,19 @@ test("RN03: cálculo de faltas manuais isola faltas de horários e evita duplica
     return Math.max(0, d.absences - (d.scheduleAbsences ?? 0));
   }
 
-  // 1. Ao registrar falta avulsa (sem horário):
   const manualBefore = getManual(discipline);
   assert.equal(manualBefore, 2);
 
-  // O valor enviado para a API de disciplinas deve ser manual + 1, e NÃO total + 1 (5 + 1 = 6 seria erro grave)
   const payloadToUpdate = { absences: manualBefore + 1 };
   assert.equal(payloadToUpdate.absences, 3);
 
-  // Após refetch, novo total será manual (3) + schedule (3) = 6
   const refetchedTotal = payloadToUpdate.absences + discipline.scheduleAbsences;
   assert.equal(refetchedTotal, 6);
 
-  // 2. Ao desfazer falta avulsa:
   const manualUndo = Math.max(0, payloadToUpdate.absences - 1);
   assert.equal(manualUndo, 2);
   const undoneTotal = manualUndo + discipline.scheduleAbsences;
-  assert.equal(undoneTotal, 5); // Retorna exatamente para 5
+  assert.equal(undoneTotal, 5);
 });
 
 test("calendario getRiskLevel: verde quando limite zero e faltas zero", () => {

@@ -106,7 +106,6 @@ function ClassRow({ item, renderAttendance }: { item: ClassItem; renderAttendanc
 
 export function ScheduleCard({ classes, week, verdict, onRecord, renderAttendance, ...state }: ScheduleCardProps) {
   const [picked, setPicked] = useState<string | null>(null);
-  // Abre no primeiro dia com aula: em dia livre, a pessoa já vê o que vem depois.
   const day = week.find((item) => item.date === picked) ?? week.find((item) => item.classes.length) ?? week[0];
   const isToday = day?.date === week[0]?.date;
   const rows = isToday ? classes : day?.classes ?? [];

@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import type { RecordType } from "../new-record/config";
 
 export interface Verdict {
-  /** ok: está tudo bem. todo: falta atualizar ou fazer algo. alert: nota ou falta em risco. */
   tone: "ok" | "todo" | "alert";
   title: string;
   description: string;

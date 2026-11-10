@@ -30,7 +30,6 @@ import type { ReactNode } from "react";
 import { BOARD_COLUMNS, columnForStatus } from "./board-data";
 import { TaskAttachments } from "./task-attachments";
 
-// O editor pesa e só serve aqui: entra junto com o primeiro drawer aberto.
 const TaskDescriptionEditor = dynamic(
   () => import("./task-description-editor").then((mod) => mod.TaskDescriptionEditor),
   { ssr: false, loading: () => <Skeleton className="h-40" /> },
@@ -43,7 +42,6 @@ const PRIORITY_OPTIONS = [
   { value: "LOW", label: "Baixa" },
 ];
 
-// Sem caixa em repouso: o valor parece texto e só vira controle ao passar o mouse ou focar.
 const propertyControl = "h-9 w-fit max-w-full rounded-xl bg-transparent px-2.5 font-medium shadow-none ring-0 hover:bg-muted";
 
 function Property({ icon: Icon, label, htmlFor, children }: { icon: Icon; label: string; htmlFor: string; children: ReactNode }) {

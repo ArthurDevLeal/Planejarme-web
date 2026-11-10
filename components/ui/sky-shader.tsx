@@ -7,12 +7,10 @@ import { createPortal } from "react-dom";
 import { Logo } from "./logo";
 import { SmoothBox } from "./smooth-box";
 
-// WebGL não roda no servidor; o fill do SmoothBox cobre a carga e navegadores sem WebGL.
 const GrainGradient = dynamic(() => import("@paper-design/shaders-react").then((mod) => mod.GrainGradient), {
   ssr: false,
 });
 
-// Mesmo relógio do céu da página (data-sky em app/layout.tsx), sempre escuro o bastante para texto branco.
 const SKIES: Record<string, { back: string; colors: string[] }> = {
   manha: { back: "#123A9E", colors: ["#2F6BFF", "#3FA8FF", "#8FD0FF"] },
   tarde: { back: "#10308F", colors: ["#245CF0", "#2F6BFF", "#6FA4FF"] },
@@ -29,8 +27,6 @@ function useSkyName() {
   );
 }
 
-// O canvas é um só e muda de pai entre as telas: um contexto WebGL novo por navegação custaria um
-// frame longo e reiniciaria o céu. Por isso só pode haver um SkyShader animado por tela.
 let canvasHost: HTMLDivElement | null = null;
 
 function getCanvasHost() {
@@ -41,7 +37,6 @@ function getCanvasHost() {
   return canvasHost;
 }
 
-/** Fica no layout raiz para sobreviver às navegações. */
 export function SkyCanvas() {
   const skyName = useSkyName();
   const reduceMotion = useReducedMotion();
@@ -70,7 +65,6 @@ export function SkyCanvas() {
 interface SkyShaderProps {
   className?: string;
   innerClassName?: string;
-  /** Sem WebGL: para quando já há um céu animado na tela, como colunas e gavetas. */
   still?: boolean;
   children?: ReactNode;
 }
@@ -114,7 +108,6 @@ export function SkyShader({ className, innerClassName, still, children }: SkySha
 
 const GREETING: Record<string, string> = { manha: "Bom dia", tarde: "Boa tarde", noite: "Boa noite" };
 
-/** Título das telas do dashboard. */
 export function SkyText({ title, message, large }: { title: string; message?: string; large?: boolean }) {
   return (
     <>
@@ -126,7 +119,6 @@ export function SkyText({ title, message, large }: { title: string; message?: st
   );
 }
 
-/** Saudação da Visão hoje, pelo mesmo relógio do céu. */
 export function useSkyGreeting(name?: string) {
   const greeting = GREETING[useSkyName()] ?? GREETING.tarde;
   const firstName = name?.trim().split(/\s+/)[0];
@@ -139,15 +131,10 @@ const DEFAULT_SUBTITLE = "Prazos, notas, faltas e arquivos.";
 interface SkySplitProps {
   title?: string;
   subtitle?: string;
-  /** Prende a tela à altura da janela para o conteúdo rolar por dentro. */
   fitViewport?: boolean;
   children: ReactNode;
 }
 
-/**
- * Padrão das telas fora do painel: conteúdo no branco e o céu com uma frase grande.
- * No celular o céu vai para o topo e leva o logo em branco.
- */
 export function SkySplit({ title = DEFAULT_TITLE, subtitle = DEFAULT_SUBTITLE, fitViewport, children }: SkySplitProps) {
   return (
     <div className={`flex min-h-dvh w-full p-2 sm:p-3 lg:p-4 ${fitViewport ? "lg:h-dvh" : ""}`}>

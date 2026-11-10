@@ -56,7 +56,6 @@ export function CalendarioContent() {
       <div className="@container/cal min-h-0">
         <div className="flex flex-col gap-5 @5xl/cal:flex-row @5xl/cal:items-start">
           <div className="w-full min-w-0 flex-1">
-          {/* A grade vazia é o estado vazio: é nela que o aluno cria o primeiro evento. */}
           <Dashboard.Card
             {...calendarState}
             isEmpty={false}

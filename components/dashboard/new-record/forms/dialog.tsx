@@ -30,7 +30,6 @@ type NewRecordFormProps = {
   disciplines: DisciplineOption[];
   onClose: () => void;
   onBack?: () => void;
-  /** Usado apenas pelo formulário `calendar`. */
   calendar?: CalendarFormExtras;
   schedule?: ScheduleFormExtras;
 };

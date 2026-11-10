@@ -8,7 +8,6 @@ interface AgendaListProps {
   days: { date: string; events: CalendarEvent[] }[];
   selectedId: string | null;
   emptyMessage?: string;
-  /** Oculta o título do dia quando quem renderiza já mostra a data. */
   hideDate?: boolean;
   onSelectEvent: (id: string) => void;
   onToggleTask: (id: string) => void;

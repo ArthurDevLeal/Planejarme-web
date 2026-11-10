@@ -45,7 +45,6 @@ export async function apiClient<T>(
       headers,
     });
   } catch (error) {
-    // Cancelamentos intencionais continuam sendo identificados como tal.
     if (
       init.signal?.aborted ||
       (error instanceof Error && error.name === "AbortError")

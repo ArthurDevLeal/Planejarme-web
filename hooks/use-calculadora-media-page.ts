@@ -18,7 +18,6 @@ import {
 } from "@/lib/calculadora-helpers";
 
 export interface CalculadoraMediaPageProps {
-  /** Matéria já selecionada ao chegar por link (ex.: Visão Hoje), para ver a nota necessária num clique. */
   initialDisciplineId?: string;
 }
 
@@ -52,7 +51,6 @@ export function useCalculadoraMediaPage({
 
   const [, startTransition] = useTransition();
 
-  // Quando o usuário seleciona ou altera a disciplina (sincronizado durante o render, sem efeito)
   const [syncedDiscipline, setSyncedDiscipline] = useState<typeof selectedDiscipline | undefined>(undefined);
   if (selectedDiscipline !== syncedDiscipline) {
     setSyncedDiscipline(selectedDiscipline);
@@ -63,12 +61,10 @@ export function useCalculadoraMediaPage({
       const isWeighted = selectedDiscipline.gradingSystem === "WEIGHTED";
       setTipo(isWeighted ? "ponderado" : "simples");
 
-      // Percentual absoluto (peso 10 = 100%), o mesmo usado ao editar, para o aviso da RN06 refletir o plano real.
       setEvaluations((selectedDiscipline.evaluations ?? []).map((ev) => fromEvaluationToSimulada(ev)));
     }
   }
 
-  // Alternar entre simples e ponderado
   async function handleTipoChange(newTipo: string) {
     const isPonderado = newTipo === "ponderado";
     const newSystem = isPonderado ? "WEIGHTED" : "ARITHMETIC";
@@ -86,7 +82,6 @@ export function useCalculadoraMediaPage({
     }
   }
 
-  // Editar nota de uma avaliação
   function handleEditarNota(id: string, nota: number) {
     const clampedNota = Math.max(0, Math.min(10, Number.isNaN(nota) ? 0 : nota));
     setEvaluations((prev) =>
@@ -106,7 +101,6 @@ export function useCalculadoraMediaPage({
     }
   }
 
-  // Editar peso de uma avaliação
   function handleEditarPeso(id: string, pesoPercent: number) {
     const clampedPercent = Math.min(100, Math.max(0, Number.isNaN(pesoPercent) ? 0 : pesoPercent));
     const newPeso = Number(((clampedPercent / 100) * 10).toFixed(1));
@@ -130,7 +124,6 @@ export function useCalculadoraMediaPage({
     }
   }
 
-  // Remover avaliação
   function handleRemover(id: string) {
     const item = evaluations.find((a) => a.id === id);
     setEvaluations((prev) => prev.filter((a) => a.id !== id));
@@ -147,7 +140,6 @@ export function useCalculadoraMediaPage({
     }
   }
 
-  // Adicionar prova na simulação (e persiste no banco se houver disciplina selecionada)
   async function handleAdicionarProva() {
     if (!selectedDisciplineId) return;
 
@@ -179,7 +171,6 @@ export function useCalculadoraMediaPage({
       setEvaluations((prev) => [...prev, newItem]);
       await refetch();
     } catch {
-      // Fallback local caso falhe a conexão
       const fallbackItem: AvaliacaoSimulada = {
         id: crypto.randomUUID(),
         nome: title,
@@ -194,7 +185,6 @@ export function useCalculadoraMediaPage({
     }
   }
 
-  // Métricas
   const currentGradingSystem = tipo === "ponderado" ? "WEIGHTED" : "ARITHMETIC";
   const currentAverage = useMemo(
     () => calculateCurrentAverage(evaluations, currentGradingSystem),
@@ -217,7 +207,6 @@ export function useCalculadoraMediaPage({
   );
   const weightPlanStatus = getWeightPlanStatus(totalWeightPercent);
 
-  // Calcular Nota Final Simulada
   function handleCalculateFinal() {
     const grade = parseFloat(finalExamInput.replace(",", "."));
     if (Number.isNaN(grade) || grade < 0 || grade > 10) return;

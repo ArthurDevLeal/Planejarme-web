@@ -6,7 +6,6 @@ import { useApiQuery } from "@/hooks/use-api";
 import type { TrashKind } from "@/schemas/dashboard/trash-schema";
 import { useSWRConfig } from "swr";
 
-/** RN16/UC13: itens excluídos nos últimos 30 dias. */
 export function useTrash() {
   const { data, ...state } = useApiQuery(routes.trash.collection, trashApi.list);
   const { mutate } = useSWRConfig();

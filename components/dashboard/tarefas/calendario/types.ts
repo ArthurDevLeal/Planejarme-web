@@ -8,24 +8,18 @@ export interface CalendarEvent {
   kind: EventKind;
   title: string;
   subject: string;
-  /** YYYY-MM-DD */
   date: string;
-  /** HH:mm */
   time: string | null;
-  /** HH:mm, só aulas têm fim definido. */
   endTime?: string | null;
-  /** Posição da disciplina na lista, define a cor. -1 = sem disciplina. */
   tone: number;
   scheduleId?: string;
   disciplineId?: string;
   room?: string;
   professor?: string;
-  // Evaluation
   content?: string;
   weight?: number;
   grade?: number | null;
   targetAverage?: number;
-  // Task
   status?: TaskStatus;
   priority?: "Alta" | "Média" | "Baixa";
   attachment?: { label: string; href: string };

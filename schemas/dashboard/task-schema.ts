@@ -12,7 +12,6 @@ export const createTaskSchema = v.object({
 });
 export type CreateTaskInput = v.InferOutput<typeof createTaskSchema>;
 
-/** Documento do editor (Tiptap). A API só traz no detalhe da tarefa, não nas listas. */
 export const taskDescriptionSchema = v.looseObject({ type: v.literal("doc") });
 export type TaskDescription = v.InferOutput<typeof taskDescriptionSchema>;
 

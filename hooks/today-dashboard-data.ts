@@ -75,7 +75,6 @@ function scheduleVerdict(data: Dashboard, today: string, week: WeekDay[]): Verdi
     return {
       tone: unmarked || pending.length ? "todo" : "ok",
       title: plural(todayClasses.length, "aula hoje", "aulas hoje"),
-      // Aula sem presença marcada já conta como falta (ver `presence` e `putDiscipline`).
       description: describe(unmarked ? "Marque a presença para não contar falta." : "Presença em dia."),
       action,
     };
@@ -164,7 +163,6 @@ export function todayView(data: Dashboard, today: string) {
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   const weekStart = shiftDate(today, -weekday(today));
   const weekEnd = shiftDate(weekStart, 7);
-  // De hoje até sábado: o que já venceu entra em "atrasadas", não aqui.
   const isRestOfWeek = (value: string) => {
     const date = academicDate(new Date(value));
     return date >= today && date < weekEnd;
@@ -252,7 +250,6 @@ export function todayView(data: Dashboard, today: string) {
     subjectVerdict: subjectVerdict(data, today, subjects),
     groups,
     taskVerdict,
-    // Só cita o que existe; zeros já aparecem no card "Hoje".
     message: summary.length
       ? `Você tem ${new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(summary)}.`
       : "Tudo em dia por aqui.",

@@ -45,7 +45,6 @@ export function SubjectsCard({ subjects, verdict, onRecord, ...state }: Subjects
               <div className="min-w-0">
                 <dt className="text-xs font-medium text-muted-foreground">Média atual</dt>
                 <dd>
-                  {/* RNF07: da Visão Hoje à nota necessária em um clique. */}
                   <Link
                     href={`/dashboard/calculadora-media?disciplineId=${encodeURIComponent(s.id)}`}
                     aria-label={`Média atual de ${s.name}. Ver quanto precisa na calculadora`}

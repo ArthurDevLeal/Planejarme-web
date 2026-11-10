@@ -31,15 +31,12 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
   const [step, setStep] = useState<1 | 2>(1);
   const [step1Data, setStep1Data] = useState<DisciplineFormValues | null>(null);
 
-  // Estados dos horários por dia no Passo 2
   const [daySchedules, setDaySchedules] = useState<DayScheduleItem[]>([]);
   const [scheduleErrors, setScheduleErrors] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Avança para o Passo 2 ao validar os dados iniciais
   const handleStep1Submit: SubmitHandler<typeof DisciplineFormSchema> = (values) => {
     setStep1Data(values);
-    // Inicializa horários para cada dia selecionado
     setDaySchedules(
       values.days.map((dayOfWeek) => ({
         dayOfWeek,
@@ -77,10 +74,8 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
     });
   }
 
-  // Salva a disciplina com ou sem horários definidos
   async function handleFinalSave(withSchedule: boolean) {
     if (!step1Data) return;
-    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
     if (!integration) throw new Error("DisciplineForm precisa de RecordIntegrationContext");
 
     if (withSchedule) {
@@ -228,7 +223,6 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                   </Button>
                 }
               >
-                {/* Nome da disciplina definido no Passo 1 */}
                 <NewRecordField label="Disciplina" htmlFor="schedule-discipline">
                   <Input
                     id="schedule-discipline"
@@ -238,7 +232,6 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                   />
                 </NewRecordField>
 
-                {/* Lista de dias para configurar horário individualmente */}
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-primary-foreground">

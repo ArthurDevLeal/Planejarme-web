@@ -133,9 +133,7 @@ export const usersApi = {
       method: "PATCH",
       body: JSON.stringify(parseInput(changePasswordSchema, input)),
     }),
-  /** RN23: o JSON completo vira o arquivo baixado; o formato é da API. */
   exportData: () => request(routes.users.export, v.record(v.string(), v.unknown())),
-  /** Exclusão definitiva da própria conta, confirmada pela senha. */
   deleteAccount: (password: string) =>
     request(routes.users.me, v.null(), {
       method: "DELETE",
@@ -153,7 +151,6 @@ export const semestersApi = {
     createSemesterSchema,
     updateSemesterSchema,
   ),
-  /** A criação precisa do `userId` da sessão, que não faz parte do formulário. */
   createFor: (input: v.InferInput<typeof createSemesterSchema> & { userId: string }) =>
     request(routes.semesters.collection, semesterItemSchema, {
       method: "POST",

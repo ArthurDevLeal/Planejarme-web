@@ -24,7 +24,6 @@ export function Step1Form() {
     router.push("/steps/2");
   };
 
-  // Os ids dos campos são as chaves de Setup; a prévia acompanha cada tecla.
   function mirrorInput(event: FormEvent<HTMLFormElement>) {
     const { id, value } = event.target as HTMLInputElement;
     setSetup((current) => ({ ...current, [id]: value }));

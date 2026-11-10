@@ -8,9 +8,7 @@ import { cn } from "@/lib/utils";
 import { useArquivosContext } from "./visao-geral/context";
 
 interface UploadCardProps {
-  /** Botão de adicionar em vez da área de soltar. */
   compact?: boolean;
-  /** Outras formas de adicionar, no mesmo menu do envio. */
   children?: ReactNode;
 }
 
@@ -63,7 +61,6 @@ export function UploadCard({ compact, children }: UploadCardProps) {
     />
   );
 
-  // No celular não há o que arrastar: tudo que entra na pasta sai de um botão só.
   if (compact) {
     return (
       <>

@@ -22,7 +22,6 @@ export default async function Page() {
         disciplinesCount: data?.disciplineCount,
       });
     } catch {
-      // Se a chamada falhar, segue para o onboarding.
     }
   }
 

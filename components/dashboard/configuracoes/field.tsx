@@ -3,7 +3,6 @@
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import type { ReactNode } from "react";
 
-/** Label + controle + erro, no padrão dos formulários do projeto. */
 export function SettingsField({
   label,
   htmlFor,

@@ -31,9 +31,7 @@ export function TaskCheckbox({ event, onToggle }: { event: CalendarEvent; onTogg
 interface EventPillProps {
   event: CalendarEvent;
   selected?: boolean;
-  /** `full` vira uma linha com mais respiro (lista e agenda do dia). */
   full?: boolean;
-  /** Habilita arrastar para mudar a data. Aulas são fixas e nunca arrastam. */
   draggable?: boolean;
   onSelect: (id: string) => void;
   onToggleTask: (id: string) => void;

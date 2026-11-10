@@ -36,7 +36,6 @@ export function filesIn<T extends DriveFile>(files: T[], place: DrivePlace): T[]
   return files.filter((file) => !file.folderId && file.disciplineId === disciplineId);
 }
 
-/** Da pasta mais externa até a pasta aberta. */
 export function folderTrail<T extends DriveFolder>(folders: T[], id: string): T[] {
   const byId = new Map(folders.map((folder) => [folder.id, folder]));
   const trail: T[] = [];
@@ -68,7 +67,6 @@ export const isExpired = (expiresAt: string) => Date.parse(expiresAt) <= Date.no
 
 export type MoveOption = { key: string; label: string; depth: number; folderId: string | null; disciplineId: string | null };
 
-/** Destinos em árvore: disciplinas com suas pastas, depois as pastas livres. */
 export function buildMoveOptions(disciplines: { id: string; name: string }[], folders: DriveFolder[], excluded: Set<string> = new Set()): MoveOption[] {
   const options: MoveOption[] = [];
   const addChildren = (parentId: string | null, disciplineId: string | null, depth: number) => {
@@ -87,7 +85,6 @@ export function buildMoveOptions(disciplines: { id: string; name: string }[], fo
   return options;
 }
 
-/** Classificar aceita disciplina ou pasta: pastas vêm com o prefixo `folder:`. */
 export function classifyPayload(value: string) {
   return value.startsWith("folder:") ? { folderId: value.slice("folder:".length) } : { disciplineId: value };
 }

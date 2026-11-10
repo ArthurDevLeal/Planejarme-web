@@ -116,7 +116,6 @@ test("RN03: Usuário já autenticado: redireciona para /steps/1 se conta NÃO co
   const { proxy } = loadProxyModule();
   const token = "mock-valid-jwt-token";
 
-  // Conta NÃO configurada
   const resLoginUnconfigured = proxy(createMockRequest("/auth/login", token, false));
   assert.equal(resLoginUnconfigured.status, 307);
   assert.equal(resLoginUnconfigured.url, "https://planejarme.app/steps/1");
@@ -125,7 +124,6 @@ test("RN03: Usuário já autenticado: redireciona para /steps/1 se conta NÃO co
   assert.equal(resRegisterUnconfigured.status, 307);
   assert.equal(resRegisterUnconfigured.url, "https://planejarme.app/steps/1");
 
-  // Conta CONFIGURADA
   const resLoginConfigured = proxy(createMockRequest("/auth/login", token, true));
   assert.equal(resLoginConfigured.status, 307);
   assert.equal(resLoginConfigured.url, "https://planejarme.app/dashboard/visao-hoje");
@@ -138,19 +136,15 @@ test("RN03: Usuário já autenticado: redireciona para /steps/1 se conta NÃO co
 test("RN04: isAccountConfigured detecta corretamente contas configuradas e não configuradas", () => {
   const { isAccountConfigured } = loadAccountConfigModule();
 
-  // Conta vazia/recém-criada
   assert.equal(isAccountConfigured(undefined), false);
   assert.equal(isAccountConfigured({ course: null, institution: null, disciplinesCount: 0 }), false);
   assert.equal(isAccountConfigured({ course: "   ", institution: "", disciplinesCount: 0 }), false);
 
-  // Conta com curso ou instituição
   assert.equal(isAccountConfigured({ course: "Engenharia de Software" }), true);
   assert.equal(isAccountConfigured({ institution: "USP" }), true);
 
-  // Conta com disciplinas cadastradas
   assert.equal(isAccountConfigured({ disciplinesCount: 3 }), true);
 
-  // Conta com cookie ativo
   assert.equal(isAccountConfigured(undefined, "true"), true);
 });
 

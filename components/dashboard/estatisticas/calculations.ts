@@ -174,7 +174,6 @@ export function buildStatisticsCsv(period: StatisticsPeriod) {
     ["Insights"],
     ...insights(period).map((i) => [i.text]),
   ];
-  // Quoting and formula neutralization also protect future text supplied through props.
   return (
     "\uFEFF" +
     rows

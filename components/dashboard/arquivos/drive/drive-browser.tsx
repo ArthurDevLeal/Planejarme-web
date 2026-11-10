@@ -59,7 +59,6 @@ export function DriveBrowser({ place }: { place: DrivePlace }) {
   const searching = Boolean(searchQuery.trim()) || selectedFilter !== "Todos";
 
   const currentIds = useMemo(() => new Set(disciplines.map((item) => item.id)), [disciplines]);
-  // Mesma ordem do calendário, que numera só as disciplinas do semestre atual.
   const toneIndex = (id: string) => {
     const current = disciplines.findIndex((item) => item.id === id);
     return current >= 0 ? current : allDisciplines.findIndex((item) => item.id === id);

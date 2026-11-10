@@ -5,7 +5,6 @@ import { isAccountConfigured } from "@/lib/auth/account-config";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** As telas do painel são estáticas para abrir na hora, então sessão e cadastro são conferidos aqui. */
 export function DashboardSessionGuard() {
   const router = useRouter();
   const { context, error } = useUserContext();

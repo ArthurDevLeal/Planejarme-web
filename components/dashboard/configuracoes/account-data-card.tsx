@@ -20,7 +20,6 @@ import { IconDownload, IconTrash } from "@tabler/icons-react";
 import { SettingsField } from "./field";
 import { settingsPillClass } from "./config";
 
-/** RN23/RNF04: baixar todos os dados e excluir a conta de vez. */
 export function AccountDataCard() {
   const { exportData, isExporting } = useExportUserData();
   const { deleteUser, isDeleting } = useDeleteUser();

@@ -165,7 +165,6 @@ export function createApiException(
   if (serverCode && Object.hasOwn(messages, serverCode)) {
     displayCode = serverCode as ErrorCode;
   }
-  // A API também usa INVALID_DATA para registros inexistentes.
   if (status === 404 && serverCode === ErrorCode.INVALID_DATA) {
     displayCode = ErrorCode.NOT_FOUND;
   }

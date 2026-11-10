@@ -3,7 +3,6 @@ import { IconBrandGithubFilled, IconBrandGoogleFilled } from "@tabler/icons-reac
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-// Navegação completa para a API, que redireciona ao provedor e volta em /auth/oauth/callback.
 export function oAuth() {
   return (
     <div className="grid w-full grid-cols-2 gap-3">

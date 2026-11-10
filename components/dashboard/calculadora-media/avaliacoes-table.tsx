@@ -35,7 +35,6 @@ const statusMap: Record<
 export function AvaliacoesTable() {
   const calc = useCalculadoraMedia();
 
-  // Fallback local se usado fora do contexto
   const [localAvaliacoes, setLocalAvaliacoes] =
     React.useState<Avaliacao[]>(dadosIniciais);
 

@@ -13,10 +13,8 @@ const subscribe = () => () => {};
 export function MeusArquivos() {
   const place = parsePlace(useSearchParams());
   const { setUploadPlace } = useArquivosContext();
-  // O servidor pode não ter os dados que o navegador já tem em cache: o conteúdo só aparece depois de montar.
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
-  // O envio cai na pasta aberta, seja pelo card ou arrastando.
   useEffect(() => setUploadPlace(place), [place.kind, "id" in place ? place.id : null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -33,7 +31,6 @@ export function MeusArquivos() {
           <div className="max-md:hidden"><Dashboard.Arquivos.VisaoGeral.Search /></div>
           <DriveBrowser place={place} />
         </div>
-        {/* No celular o resumo fica só na raiz: dentro de uma pasta ele empurraria os arquivos para baixo. */}
         <aside aria-label="Resumo dos arquivos" className={cn("flex w-full shrink-0 flex-col gap-5 @5xl/dashboard:w-80", place.kind !== "root" && "max-md:hidden")}>
           <div className="max-md:hidden"><Dashboard.Arquivos.Upload /></div>
           <Dashboard.Arquivos.VisaoGeral.Inbox />

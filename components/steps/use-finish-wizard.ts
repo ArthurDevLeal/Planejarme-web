@@ -20,14 +20,11 @@ export function useFinishWizard() {
   async function finish() {
     setIsSaving(true);
     try {
-      // O contexto devolve o id da sessão e garante o semestre atual.
       const { user } = await usersApi.context(routes.users.context);
 
       const changes = setupToUserUpdate(setup);
       if (Object.keys(changes).length > 0) await usersApi.update(user.id, changes);
 
-      // savedIds evita duplicar o que já foi salvo quando uma tentativa falha no meio.
-      // shortcut: editar ou remover um item já salvo e tentar de novo não reflete na API; o aluno ajusta no painel.
       for (const discipline of disciplines) {
         if (savedIds.has(discipline.id)) continue;
         await disciplinesApi.create(disciplineToCreate(discipline, user.id, setup));

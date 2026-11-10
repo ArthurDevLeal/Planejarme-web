@@ -30,7 +30,6 @@ export function FormComp() {
     }
   };
 
-  // A resposta é a mesma exista ou não a conta, então o texto também não confirma o cadastro.
   if (sentTo) {
     return (
       <div role="status" className="flex w-full flex-col gap-4">

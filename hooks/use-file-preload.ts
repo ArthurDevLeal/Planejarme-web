@@ -14,10 +14,6 @@ async function toBlobUrl(signedUrl: string) {
   return URL.createObjectURL(await response.blob());
 }
 
-/**
- * Baixa os arquivos assim que a lista aparece, para a prévia abrir sem espera.
- * Só a prévia usa a cópia local: baixar e abrir em nova aba continuam na URL assinada.
- */
 export function useFilePreload(files: Material[], sign: Sign) {
   const downloads = useRef(new Map<string, Promise<string | null>>());
 
@@ -45,12 +41,10 @@ export function useFilePreload(files: Material[], sign: Sign) {
   const fileIds = files.map((file) => file.id).join();
 
   useEffect(() => {
-    // Quem ativou a economia de dados no celular só baixa o que abrir.
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
 
     const queue = pickPreloadable(files);
-    // Os visualizadores também pesam: carregar antes evita outra espera no clique.
     if (queue.some((file) => getFileKind(file) === "pdf")) void import("@/components/dashboard/arquivos/preview/pdf-view");
     if (queue.some((file) => getFileKind(file) === "word")) void import("mammoth");
     if (queue.some((file) => getFileKind(file) === "sheet")) void import("read-excel-file/browser");
@@ -63,10 +57,8 @@ export function useFilePreload(files: Material[], sign: Sign) {
     return () => {
       cancelled = true;
     };
-    // A lista muda de referência a cada render; o que importa são os arquivos.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileIds, download]);
 
-  /** Cópia local quando já baixou; se o download falhar, a prévia usa a URL assinada. */
   return useCallback(async (file: Material) => (await download(file)) ?? sign(file), [download, sign]);
 }

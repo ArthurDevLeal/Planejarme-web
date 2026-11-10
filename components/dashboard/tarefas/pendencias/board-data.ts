@@ -11,7 +11,6 @@ export interface BoardTask {
   dueState?: "late" | "today";
   attachments: number;
   completed: boolean;
-  /** Ainda sem id do servidor: aparece na hora, mas só abre depois de sincronizar. */
   syncing: boolean;
 }
 
@@ -30,7 +29,6 @@ export const BOARD_COLUMNS: Pick<BoardColumn, "id" | "title" | "status">[] = [
   { id: "done", title: "Concluídas", status: "COMPLETED" },
 ];
 
-/** "OVERDUE" vem da API para tarefa pendente vencida, que segue em "A fazer". */
 export function columnForStatus(status: string): BoardColumnId {
   if (status === "COMPLETED") return "done";
   return status === "IN_PROGRESS" ? "doing" : "todo";

@@ -45,7 +45,6 @@ export function FormComp() {
       return;
     }
 
-    // A conta já existe aqui: se a entrada falhar, o login manual ainda resolve.
     try {
       await signIn({ email: formData.email, password: formData.password });
       router.push("/steps/1");

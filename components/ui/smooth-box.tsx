@@ -3,7 +3,6 @@
 import { cn } from '@/lib/utils';
 import { useLayoutEffect, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
-// Mesma curva do SmoothShape do Kotlin: arco começa em 1.28×r, alças em 0.22×a.
 function smoothPath(w: number, h: number, radius: number) {
   const a = Math.min(radius * 1.28, w / 2, h / 2);
   const c = a * 0.22;
@@ -17,11 +16,8 @@ type Props = Omit<ComponentProps<'div'>, 'ref'> & {
   borderBottom?: string;
   fill?: string;
   className?: string;
-  /** Layout do conteúdo (flex, gap, padding): os filhos ficam no elemento interno. */
   innerClassName?: string;
-  /** Sombra de vidro. clip-path corta box-shadow, então a sombra vem de um wrapper com drop-shadow. */
   lift?: boolean;
-  /** Com `lift`, `className` vai para o wrapper; esta classe fica no elemento recortado. */
   boxClassName?: string;
   style?: CSSProperties;
   children?: ReactNode;
@@ -45,7 +41,6 @@ export function SmoothBox({
   const innerRef = useRef<HTMLDivElement>(null);
   const innerRadius = Math.max(0, radius - border);
 
-  // Direto no DOM: com estado, cada card renderizaria de novo ao montar e o recorte chegaria um frame depois.
   useLayoutEffect(() => {
     const outer = ref.current;
     const inner = innerRef.current;
@@ -76,7 +71,6 @@ export function SmoothBox({
       <div
         ref={innerRef}
         data-smooth-inner
-        // Fill as a class so a consumer `bg-*` in innerClassName replaces it via tailwind-merge.
         className={cn('bg-(--smooth-fill)', innerClassName)}
         style={{
           height: '100%',

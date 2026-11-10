@@ -16,7 +16,6 @@ function errorMessage(err: unknown, fallback: string) {
   return err instanceof ApiException ? err.message : fallback;
 }
 
-/** Imagem ainda subindo, mostrada do próprio arquivo enquanto a API responde. */
 export function UploadPreview({ url, name }: { url: string; name: string }) {
   return (
     <div role="status" className="relative overflow-hidden rounded-2xl bg-muted">
@@ -38,7 +37,6 @@ function AttachmentThumbnail({ materialId, alt }: { materialId: string; alt: str
   return <img src={data.downloadUrl} alt={alt} className="h-16 w-24 shrink-0 rounded-xl object-cover" />;
 }
 
-/** RF13: arquivos e links da tarefa. Fica fora do formulário da tarefa: salva na hora, sem "Salvar alterações". */
 export function TaskAttachments({ taskId }: { taskId: string }) {
   const { attachments, isLoading, addLink, uploadFile, remove, open } = useTaskAttachments(taskId);
   const [link, setLink] = useState("");
@@ -49,7 +47,6 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
 
   async function handleAddLink(event: React.FormEvent) {
     event.preventDefault();
-    // RN14: só links completos com http(s).
     if (!/^https?:\/\/\S+\.\S+/.test(link.trim())) {
       setLinkError("Cole um link completo, começando com http:// ou https://.");
       return;

@@ -1,15 +1,11 @@
 import type { AbsenceCount, CalendarEvent, CalendarView, RiskLevel } from "./types";
 
-/** Índice de Date.getDay(): 0 = domingo. */
 export const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-/** Ordem das colunas: a semana acadêmica começa na segunda. */
 export const WEEK_ORDER = [...WEEKDAYS_SHORT.slice(1), WEEKDAYS_SHORT[0]];
 
-/** Janela da grade semanal: 06:00 até 23:59. */
 export const FIRST_HOUR = 6;
 export const LAST_HOUR = 23;
 const DEFAULT_DURATION = 60;
-/** Altura mínima para o card caber título e horário; também conta na detecção de colisão. */
 const MIN_BLOCK = 50;
 
 export const timeToMinutes = (time: string) => {
@@ -83,7 +79,6 @@ export function groupByDay(events: CalendarEvent[]) {
   return map;
 }
 
-/** RN02: verde < 60% do limite, amarelo 60–89%, vermelho >= 90%. */
 export function getRiskLevel({ used, max }: AbsenceCount): RiskLevel {
   if (max === 0) return used > 0 ? "critical" : "ok";
   const ratio = used / max;
@@ -104,7 +99,6 @@ export const RISK_DOT: Record<RiskLevel, string> = {
   critical: "bg-destructive",
 };
 
-/** Tons pastel por disciplina; a tinta mantém AA sobre o fundo e serve de fundo forte para provas. */
 const SUBJECT_TONES = [
   { bg: "#DCE9FF", ink: "#1C3FA8" },
   { bg: "#FFE0E6", ink: "#A8264A" },
@@ -117,7 +111,6 @@ const NEUTRAL_TONE = { bg: "#EAF0FC", ink: "#0B1530" };
 
 export const toneAt = (index: number) => (index < 0 ? NEUTRAL_TONE : SUBJECT_TONES[index % SUBJECT_TONES.length]);
 
-/** Prova é o único evento de fundo forte: precisa saltar aos olhos na semana. */
 export function eventColors(event: CalendarEvent) {
   const tone = toneAt(event.tone);
   return event.kind === "evaluation"
@@ -133,7 +126,6 @@ export interface PlacedEvent {
   lanes: number;
 }
 
-/** Posiciona os eventos com horário do dia; os que se sobrepõem dividem a largura em raias. */
 export function layoutDayEvents(events: CalendarEvent[]): PlacedEvent[] {
   const dayStart = FIRST_HOUR * 60;
   const dayEnd = (LAST_HOUR + 1) * 60;

@@ -16,7 +16,6 @@ export interface EstatisticasPageInitialData {
 export function useEstatisticasPage({
   periods: staticPeriods,
 }: EstatisticasPageInitialData = {}) {
-  // Sem escolha, usa a mesma chave do resto do painel: o semestre atual já vem no cache.
   const [selectedPeriodId, setPeriodId] = useState<string>();
   const [exportError, setExportError] = useState<string | null>(null);
 

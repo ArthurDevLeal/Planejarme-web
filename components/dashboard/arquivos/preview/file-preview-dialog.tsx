@@ -11,7 +11,6 @@ import { useCallback, useState } from "react";
 import { FileIcon } from "../file-icon";
 import { ImageView, PreviewLoading, SheetView, TextView, WordView } from "./viewers";
 
-// pdf.js usa APIs do navegador e pesa, então só carrega ao abrir o primeiro PDF.
 const PdfView = dynamic(() => import("./pdf-view"), { ssr: false, loading: () => <PreviewLoading /> });
 
 function NoPreview({ material, url, reason }: { material: Material; url: string | null; reason: string }) {
@@ -99,7 +98,6 @@ function PreviewPanel({ material, resolveUrl, resolveViewUrl, position, onStep }
         {failed ? (
           <NoPreview material={material} url={null} reason="Não foi possível abrir este arquivo agora. Tente de novo em instantes." />
         ) : viewUrl ? (
-          // Não espera a URL assinada: ela só serve aos botões, que aparecem quando chegar.
           <PreviewBody material={material} url={viewUrl} downloadUrl={url} />
         ) : (
           <PreviewLoading />
@@ -111,11 +109,8 @@ function PreviewPanel({ material, resolveUrl, resolveViewUrl, position, onStep }
 
 interface FilePreviewDialogProps {
   material: Material | null;
-  /** Lista que o usuário via ao abrir: as setas percorrem esses arquivos. */
   list: Material[];
-  /** Quem recebeu um compartilhamento pede a URL por outra rota. */
   resolveUrl?: (material: Material) => Promise<string | null>;
-  /** Endereço só para mostrar na tela, como a cópia já baixada. */
   resolveViewUrl?: (material: Material) => Promise<string | null>;
   onSelect: (material: Material) => void;
   onClose: () => void;

@@ -19,7 +19,6 @@ function timeAgo(iso: string) {
   return relative.format(Math.round(hours / 24), "day");
 }
 
-/** RF17: avisos de prazos e provas gerados pelo cron diário. */
 export function NotificationsBell({ className }: { className?: string }) {
   const { notifications = [] } = useNotifications("me");
   const { markAllAsRead, isMarkingAllAsRead } = useMarkAllNotificationsAsRead("me");

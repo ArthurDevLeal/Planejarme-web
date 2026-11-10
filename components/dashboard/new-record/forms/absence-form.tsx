@@ -21,7 +21,6 @@ export function AbsenceForm({
   const integration = useRecordIntegration();
 
   const handleSubmit: SubmitHandler<typeof AbsenceFormSchema> = async (values) => {
-    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
     if (!integration?.createAbsence) throw new Error("AbsenceForm precisa de createAbsence no RecordIntegrationContext");
     const success = await integration.createAbsence(values);
     if (success) onClose();

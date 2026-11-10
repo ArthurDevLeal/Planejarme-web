@@ -119,7 +119,6 @@ export function MonthGrid({
                 <IconPlus className="size-3.5" />
               </button>
 
-              {/* Desktop/tablet: pills */}
               <div className="hidden flex-col gap-1 @2xl/card:flex">
                 {events.slice(0, MAX_VISIBLE).map((event) => (
                   <EventPill
@@ -138,7 +137,6 @@ export function MonthGrid({
                 )}
               </div>
 
-              {/* Mobile: pontos coloridos */}
               <div className="flex flex-wrap gap-0.5 @2xl/card:hidden" aria-hidden>
                 {events.slice(0, 6).map((event) => (
                   <span key={event.id} className="size-1.5 rounded-full" style={{ backgroundColor: event.kind === "evaluation" ? eventColors(event).backgroundColor : toneAt(event.tone).ink }} />

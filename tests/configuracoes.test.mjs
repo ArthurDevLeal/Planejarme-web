@@ -191,7 +191,6 @@ test("RN19: rotas de semestre e senha seguem o contrato do backend", () => {
 test("RN20: sugestão de datas cobre o semestre e o helper formata em pt-BR", () => {
   const start = "2026-02-28";
   assert.equal(addMonthsISO(start, 6), "2026-08-28");
-  // Mês mais curto: 31/01 + 1 mês vira 28/02
   assert.equal(addMonthsISO("2026-01-31", 1), "2026-02-28");
   assert.equal(formatISODate("2026-08-01T00:00:00.000Z"), "01/08/2026");
   assert.equal(formatISODate(null), "");

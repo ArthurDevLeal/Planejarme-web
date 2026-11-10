@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setup } from "./helpers/runtime.mjs";
 
-// Os módulos dos hooks são reais; SWR é isolado para conferir keys, callbacks
-// e invalidação sem adicionar um ambiente DOM à suíte de contratos.
 function hookRuntime(fetch) {
   const queries = [];
   const mutations = [];

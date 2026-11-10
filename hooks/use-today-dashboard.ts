@@ -88,7 +88,6 @@ export function useTodayDashboard() {
     { revalidateOnFocus: false },
   );
 
-  // Mesma fonte da Central de arquivos e da página da caixa de entrada (para onde o card leva).
   const inboxFiles: InboxFile[] = useMemo(
     () =>
       getPendingInboxMaterials(rawMaterials ?? []).map((m) => ({
@@ -138,7 +137,6 @@ export function useTodayDashboard() {
           if (failure instanceof ApiException && failure.status === 401)
             router.replace("/auth/session-expired");
         } finally {
-          // Retira apenas esta operação da projeção otimista, mesmo com outras ações em andamento.
           setSettledOperations((current) => current.has(id) ? current : new Set(current).add(id));
           pending.current.delete(key);
           setPendingKeys(new Set(pending.current));

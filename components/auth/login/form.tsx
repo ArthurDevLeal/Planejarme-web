@@ -51,7 +51,6 @@ export function FormComp() {
         router.push("/steps/1");
       } else {
         markAccountConfigured();
-        // Só caminhos internos: o parâmetro vem da URL.
         const redirect = searchParams.get("redirect");
         router.push(redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/dashboard/visao-hoje");
       }

@@ -38,7 +38,6 @@ export function calculateWeightSum(evaluations: AvaliacaoSimulada[]): number {
 
 export type WeightPlanStatus = "complete" | "incomplete" | "exceeded";
 
-/** RN06: na média ponderada os pesos precisam fechar 100% (peso 10). Tolera o arredondamento de 0,1%. */
 export function getWeightPlanStatus(totalPercent: number): WeightPlanStatus {
   if (Math.abs(totalPercent - 100) < 0.05) return "complete";
   return totalPercent < 100 ? "incomplete" : "exceeded";
@@ -68,10 +67,8 @@ export function calculateCurrentAverage(
 
 export type RoundingMode = "NEAREST" | "UP" | "DOWN";
 
-/** RN09: notas calculadas com 2 casas, arredondando conforme a preferência do usuário. */
 export function roundGrade(value: number, mode: RoundingMode = "NEAREST"): number {
   const round = mode === "UP" ? Math.ceil : mode === "DOWN" ? Math.floor : Math.round;
-  // toFixed(6) evita erro de ponto flutuante (ex.: 6.33 * 100 = 632.9999…).
   return round(Number((value * 100).toFixed(6))) / 100;
 }
 
@@ -148,7 +145,6 @@ export function calculateNeededOnNext(
       };
     }
 
-    // Múltiplas pendentes: média necessária nas restantes
     const neededPerPending = Math.max(0, remainingNeeded / pending.length);
     if (neededPerPending <= 0) {
       return {
@@ -171,7 +167,6 @@ export function calculateNeededOnNext(
     };
   }
 
-  // Sistema Ponderado
   const totalWeight = evaluations.reduce((acc, item) => acc + Math.max(0, item.peso), 0);
   if (totalWeight <= 0) {
     return { needed: null, description: "Defina os pesos das avaliações." };
@@ -239,7 +234,6 @@ export function calculateNeededOnFinal(
     };
   }
 
-  // Nota final necessária: (Média Semestral + Nota Final) / 2 = passingScore => Nota Final = 2 * passingScore - Média Semestral
   const needed = 2 * passingScore - currentAverage;
 
   if (needed > 10) {

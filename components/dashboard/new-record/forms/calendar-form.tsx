@@ -10,7 +10,6 @@ import { pillClass } from "../config";
 import { DateInput, DifficultyPicker, SubjectSelect } from "../controls";
 import type { DisciplineOption } from "../types";
 import { useRecordIntegration } from "../integration";
-/** Extras opcionais: valores iniciais (ex.: célula clicada). */
 export type CalendarFormExtras = {
   defaults?: { kind?: "task" | "evaluation"; date?: string; time?: string };
 };
@@ -46,7 +45,6 @@ export function CalendarForm({
   const kind = useField(form, { path: ["kind"] }).input;
 
   const handleSubmit: SubmitHandler<typeof CalendarEventFormSchema> = async (values) => {
-    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
     if (!integration?.createCalendarEvent) throw new Error("CalendarForm precisa de createCalendarEvent no RecordIntegrationContext");
     const saved = await integration.createCalendarEvent(values);
     if (saved) onClose();

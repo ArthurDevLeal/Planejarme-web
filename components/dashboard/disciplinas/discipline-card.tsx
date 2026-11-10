@@ -57,7 +57,6 @@ export function DisciplineCard(props: DisciplineCardProps) {
     isEmpty,
     emptyMessage,
   } = props;
-  // Values come from use-disciplines-page: "Aprovado" | "Reprovado" | "Sem notas".
   const resultTone =
     result === "Aprovado"
       ? { text: "text-affirmative", badge: "bg-affirmative/12 text-affirmative" }

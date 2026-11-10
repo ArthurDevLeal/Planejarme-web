@@ -19,7 +19,6 @@ interface SwitchSemesterDialogProps {
   isSwitching?: boolean;
 }
 
-/** Confirmação antes de trocar o semestre em exibição. */
 export function SwitchSemesterDialog({
   semester,
   rangeLabel,

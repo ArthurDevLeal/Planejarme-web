@@ -31,7 +31,6 @@ export function PublicShare({ token }: { token: string }) {
   const cacheKey = `publico:${token}`;
   const load = useCallback((folderId?: string) => publicSharesApi.read(token, folderId), [token]);
   const sign = useCallback((fileId: string) => publicSharesApi.fileUrl(token, fileId), [token]);
-  // Mesma chave da raiz no SharedBrowser: o SWR faz uma requisição só.
   const { data } = useSWR([cacheKey, ""], () => load(), { revalidateOnFocus: false, shouldRetryOnError: false });
 
   return (

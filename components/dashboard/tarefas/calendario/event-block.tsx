@@ -16,7 +16,6 @@ interface EventBlockProps {
   onToggleTask: (id: string) => void;
 }
 
-/** Card da grade semanal: a altura mostra a duração e a posição mostra o horário. */
 export function EventBlock({ placed, selected, onSelect, onToggleTask }: EventBlockProps) {
   const { event, start, end, lane } = placed;
   const [dragging, setDragging] = useState(false);
@@ -38,7 +37,6 @@ export function EventBlock({ placed, selected, onSelect, onToggleTask }: EventBl
         ...eventColors(event),
         top: ((start - FIRST_HOUR * 60) / 60) * HOUR_HEIGHT + 1,
         height,
-        // Em coluna estreita, dividir a largura deixa o texto ilegível: os cards se sobrepõem em cascata.
         left: `calc(${lane * CASCADE}% + 2px)`,
         width: `calc(${100 - lane * CASCADE}% - 4px)`,
         zIndex: 10 + lane,

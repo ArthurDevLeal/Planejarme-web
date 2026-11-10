@@ -17,7 +17,6 @@ const ERRORS: Record<string, string> = {
   failed: "Não conseguimos concluir o login agora. Tente de novo em instantes.",
 };
 
-// Na hidratação o React usa o snapshot do servidor (""); o setTimeout força reler o # logo após montar.
 function subscribeToHash(onChange: () => void) {
   const timer = setTimeout(onChange);
   window.addEventListener("hashchange", onChange);
@@ -27,7 +26,6 @@ function subscribeToHash(onChange: () => void) {
   };
 }
 
-/** Recebe `#token=` ou `#error=` da API (fragmento: o token não vai para logs nem Referer). */
 export function Status() {
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => "");
   const params = new URLSearchParams(hash.slice(1));

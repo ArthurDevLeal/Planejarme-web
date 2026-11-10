@@ -38,11 +38,9 @@ export function useArquivosPage() {
   }, [dashboard?.disciplines, activeSemesterId]);
 
   const userId = dashboard?.user?.id ?? "me";
-  // O dashboard só traz o semestre atual; as pastas precisam dos anteriores também.
   const { data: everyDiscipline } = useSWR(dashboard ? routes.disciplines.byUser(userId) : null, disciplinesApi.list, { revalidateOnFocus: false });
   const allDisciplines = useMemo(() => everyDiscipline ?? disciplines, [everyDiscipline, disciplines]);
 
-  // Sem filtro de semestre: as pastas dos semestres anteriores continuam acessíveis.
   const materialsKey = dashboard ? routes.materials.byUser(userId) : null;
   const { mutate } = useSWRConfig();
 
@@ -82,13 +80,11 @@ export function useArquivosPage() {
   const [selectedDiscipline, setSelectedDiscipline] = useState("all");
   const [isUploading, setIsUploading] = useState(false);
 
-  // Itens da Caixa de Entrada (documentos/arquivos avulsos sem disciplina vinculada)
   const inboxMaterials = useMemo(
     () => getPendingInboxMaterials(materials),
     [materials],
   );
 
-  // Links Rápidos (materiais de tipo LINK ou SHORTCUT)
   const resourceLinks = useMemo(
     () =>
       materials.filter((m) => {
@@ -98,7 +94,6 @@ export function useArquivosPage() {
     [materials],
   );
 
-  // Documentos da tabela (materiais em geral, exceto links puros)
   const documentMaterials = useMemo(
     () =>
       materials.filter((m) => {
@@ -108,7 +103,6 @@ export function useArquivosPage() {
     [materials],
   );
 
-  // Filtragem em tempo real por busca, tag e seletor de disciplina
   const filteredDocuments = useMemo(
     () => filterMaterials(documentMaterials, searchQuery, selectedFilter, selectedDiscipline, disciplines),
     [documentMaterials, searchQuery, selectedFilter, selectedDiscipline, disciplines],
@@ -140,7 +134,6 @@ export function useArquivosPage() {
     );
   }, [resourceLinks, searchQuery, selectedFilter, selectedDiscipline, disciplines]);
 
-  // Upload direto via multipart para o Supabase Storage
   const uploadFile = useCallback(
     async (file: File, options?: { title?: string }) => {
       if (file.size > 10 * 1024 * 1024) {
@@ -187,7 +180,6 @@ export function useArquivosPage() {
     [mutate, mutateMaterials],
   );
 
-  // Abre em nova aba com signed URL temporária; `download` força baixar o arquivo.
   const openUrl = useCallback(async (material: Material, download: boolean) => {
     try {
       const targetUrl = await resolveMaterialUrl(material);
@@ -218,7 +210,6 @@ export function useArquivosPage() {
   const openMaterial = useCallback((material: Material) => openUrl(material, false), [openUrl]);
   const downloadMaterial = useCallback((material: Material) => openUrl(material, true), [openUrl]);
 
-  // Exclusão de material
   const deleteMaterial = useCallback(
     async (id: string) => {
       try {
@@ -242,7 +233,6 @@ export function useArquivosPage() {
     [mutate, mutateMaterials],
   );
 
-  // Vincular disciplina a material pendente
   const classifyMaterial = useCallback(
     async (materialId: string, disciplineId: string) => {
       try {
@@ -268,7 +258,6 @@ export function useArquivosPage() {
 
   const dashboardUserId = dashboard?.user?.id;
 
-  // Classificar item da caixa de entrada para Material, Atalho ou Tarefa
   const classifyInboxItem = useCallback(
     async (
       material: Material,
@@ -354,7 +343,6 @@ export function useArquivosPage() {
     [dashboardUserId, disciplines, mutate, mutateMaterials, userId],
   );
 
-  // Descartar item avulso da caixa de entrada
   const discardInboxItem = useCallback(
     async (id: string) => {
       try {

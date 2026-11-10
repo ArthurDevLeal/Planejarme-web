@@ -56,7 +56,6 @@ const KIND_BY_EXTENSION: Record<string, FileKind> = {
   ppt: "slides",
 };
 
-/** O título pode ter sido renomeado sem extensão; `type` guarda a extensão do upload. */
 export function getFileKind(material: { title: string; type?: string | null; mimeType?: string | null }): FileKind {
   const fromType = KIND_BY_EXTENSION[(material.type ?? "").toLowerCase()];
   if (fromType) return fromType;
@@ -70,7 +69,6 @@ const PRELOAD_MAX_FILES = 12;
 const PRELOAD_MAX_TOTAL_MB = 40;
 const NO_PREVIEW: FileKind[] = ["slides", "word-legacy", "other"];
 
-/** Arquivos que vale baixar antes do clique. O limite protege o plano de dados de quem abre uma pasta grande. */
 export function pickPreloadable<T extends { title: string; type?: string | null; mimeType?: string | null; storagePath?: string | null; fileSizeMb?: number | null }>(files: T[]): T[] {
   const picked: T[] = [];
   let totalMb = 0;
@@ -89,7 +87,6 @@ export function normalizeMaterialUrl(url: string | null | undefined): string | n
   return /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/") || trimmed.startsWith("blob:") ? trimmed : `https://${trimmed}`;
 }
 
-/** No Supabase, `download` na URL assinada troca "abrir no navegador" por "baixar" com esse nome. */
 export function toDownloadUrl(url: string, material: { title: string; type: string; storagePath?: string | null }): string {
   if (!material.storagePath) return url;
   const name = /\.[a-z0-9]{1,5}$/i.test(material.title) ? material.title : `${material.title}.${material.type.toLowerCase()}`;
@@ -120,7 +117,6 @@ export function filterMaterials<
     const title = (material.title || "").toLowerCase();
     const materialType = (material.type || "").toUpperCase();
 
-    // Resolve discipline from relation or from disciplines array lookup
     const resolvedDiscipline =
       material.discipline ??
       (material.disciplineId && disciplines
@@ -132,7 +128,6 @@ export function filterMaterials<
     const url = (material.url || "").toLowerCase();
     const isGeneral = !discId && !discName;
 
-    // 1. Text Query (filtro por nome do arquivo, disciplina, 'Geral' ou URL/domínio)
     if (normalizedQuery) {
       const matchTitle = title.includes(normalizedQuery);
       const matchDiscipline =
@@ -145,7 +140,6 @@ export function filterMaterials<
       if (!matchTitle && !matchDiscipline && !matchUrl) return false;
     }
 
-    // 2. Dropdown / Seletor de disciplina
     if (
       normalizedDiscipline &&
       normalizedDiscipline !== "all" &&
@@ -179,7 +173,6 @@ export function filterMaterials<
       }
     }
 
-    // 3. Filtro por tag (tipo de arquivo ou tag de disciplina)
     if (
       normalizedTag &&
       normalizedTag !== "todos" &&
@@ -223,7 +216,6 @@ export function filterMaterials<
       ) {
         if (!isGeneral) return false;
       } else {
-        // Se for uma tag com o nome ou ID de uma matéria
         const targetDisc = disciplines?.find(
           (d) =>
             d.id.toLowerCase() === normalizedTag ||

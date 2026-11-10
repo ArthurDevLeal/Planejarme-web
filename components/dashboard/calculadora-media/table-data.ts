@@ -3,8 +3,8 @@ export type StatusAvaliacao = "confirmada" | "pendente" | "simulada";
 export interface Avaliacao {
   id: string;
   nome: string;
-  peso: number; // em pontos, ex: 4.0
-  pesoPercent: number; // em %, ex: 40
+  peso: number;
+  pesoPercent: number;
   nota: number;
   status: StatusAvaliacao;
 }

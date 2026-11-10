@@ -11,10 +11,8 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 type DisciplineInclude = "schedules" | "attendances" | "evaluations";
 const NO_TASKS: Task[] = [];
 const NOTHING: DisciplineInclude[] = [];
-// Sem isto, trocar de semestre esvazia a tela até a resposta chegar.
 const KEEP_DATA = { keepPreviousData: true };
 
-/** Cada tela pede só o que usa; as buscas ficam em cache e são reaproveitadas entre telas. */
 export function useUserDashboard({ include = NOTHING, tasks: withTasks = false, semesterId }: {
   include?: DisciplineInclude[];
   tasks?: boolean;

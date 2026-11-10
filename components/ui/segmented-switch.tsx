@@ -17,25 +17,6 @@ interface SegmentedSwitchProps<Value extends string>
   options: SegmentedSwitchOption<Value>[]
 }
 
-/**
- * SegmentedSwitch
- *
- * Toggle de duas (ou mais) opções em formato "pill", no padrão visual do
- * shadcn/ui (bg-muted, bg-background, text-muted-foreground, ring, shadow-sm).
- * Substitui um <Switch> booleano quando você tem opções nomeadas em vez de
- * on/off.
- *
- * Uso:
- * const [tipo, setTipo] = React.useState("simples")
- * <SegmentedSwitch
- *   value={tipo}
- *   onValueChange={setTipo}
- *   options={[
- *     { value: "simples", label: "Simples" },
- *     { value: "ponderado", label: "Ponderado" },
- *   ]}
- * />
- */
 export function SegmentedSwitch<Value extends string>({
   value,
   onValueChange,

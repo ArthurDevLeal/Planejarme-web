@@ -141,27 +141,22 @@ test("RN03: filterMaterials filtra por título e por nome da matéria", () => {
     },
   ];
 
-  // Busca por nome do arquivo
   const searchFile = filterMaterials(materials, "Roteiro", "Todos");
   assert.equal(searchFile.length, 1);
   assert.equal(searchFile[0].title, "Roteiro de Física.docx");
 
-  // Busca por nome da disciplina
   const searchDiscipline = filterMaterials(materials, "Cálculo", "Todos");
   assert.equal(searchDiscipline.length, 1);
   assert.equal(searchDiscipline[0].title, "Slides de Cálculo.pdf");
 
-  // Tag "PDFs"
   const onlyPdfs = filterMaterials(materials, "", "PDFs");
   assert.equal(onlyPdfs.length, 2);
   assert.ok(onlyPdfs.every((m) => m.type === "PDF"));
 
-  // Tag "Documentos"
   const onlyDocs = filterMaterials(materials, "", "Documentos");
   assert.equal(onlyDocs.length, 1);
   assert.equal(onlyDocs[0].title, "Roteiro de Física.docx");
 
-  // Tag "Links"
   const onlyLinks = filterMaterials(materials, "", "Links");
   assert.equal(onlyLinks.length, 1);
   assert.equal(onlyLinks[0].title, "Grupo WhatsApp");
@@ -212,7 +207,6 @@ test("RN06: materialSchema valida material avulso com storagePath e sem discipli
   assert.equal(parsed.discipline, null);
   assert.equal(parsed.storagePath, "materials/user-1/doc-avulso.pdf");
 
-  // Rejeita objeto com tipos inválidos
   assert.throws(() => {
     v.parse(materialSchema, { ...validAvulso, fileSizeMb: "invalido" });
   });
@@ -246,24 +240,20 @@ test("RN07: filterMaterials filtra por seletor/dropdown de disciplina (Todas as 
     },
   ];
 
-  // Opção "Todas as matérias" ou "all" retorna todos os materiais
   const allMaterials = filterMaterials(materials, "", "Todos", "all");
   assert.equal(allMaterials.length, 3);
 
   const allWithLabel = filterMaterials(materials, "", "Todos", "Todas as matérias");
   assert.equal(allWithLabel.length, 3);
 
-  // Filtrando por ID da disciplina
   const byDiscId = filterMaterials(materials, "", "Todos", "disc-alg");
   assert.equal(byDiscId.length, 1);
   assert.equal(byDiscId[0].title, "Lista de Algoritmos.pdf");
 
-  // Filtrando por nome da disciplina
   const byDiscName = filterMaterials(materials, "", "Todos", "Cálculo I");
   assert.equal(byDiscName.length, 1);
   assert.equal(byDiscName[0].title, "Slides de Cálculo.pdf");
 
-  // Itens avulsos não são incluídos quando uma matéria específica é selecionada
   assert.ok(!byDiscId.some((m) => m.id === "3"));
 });
 
@@ -287,12 +277,10 @@ test("RN08: filterMaterials filtra por tag de disciplina com um clique no buscad
     },
   ];
 
-  // Clicando na tag "Algoritmos"
   const tagAlgoritmos = filterMaterials(materials, "", "Algoritmos");
   assert.equal(tagAlgoritmos.length, 1);
   assert.equal(tagAlgoritmos[0].title, "Lista 1.pdf");
 
-  // Clicando na tag "Cálculo I"
   const tagCalculo = filterMaterials(materials, "", "Cálculo I");
   assert.equal(tagCalculo.length, 1);
   assert.equal(tagCalculo[0].title, "Lista 2.pdf");
@@ -326,17 +314,14 @@ test("RN09: filterMaterials combina filtro de tipo de arquivo com filtro de disc
     },
   ];
 
-  // Matéria "Algoritmos" + tag de tipo "PDFs"
   const algPdfs = filterMaterials(materials, "", "PDFs", "disc-alg");
   assert.equal(algPdfs.length, 1);
   assert.equal(algPdfs[0].title, "Algoritmos - Slides.pdf");
 
-  // Matéria "Algoritmos" + tag de tipo "Links"
   const algLinks = filterMaterials(materials, "", "Links", "disc-alg");
   assert.equal(algLinks.length, 1);
   assert.equal(algLinks[0].title, "Algoritmos - Grupo WhatsApp");
 
-  // Matéria "Cálculo I" + tag de tipo "Links" (não possui links)
   const calcLinks = filterMaterials(materials, "", "Links", "disc-calc");
   assert.equal(calcLinks.length, 0);
 });
@@ -366,7 +351,6 @@ test("RN10: filterMaterials busca por texto refinando dentro da matéria selecio
     },
   ];
 
-  // Buscar "Capítulo 1" dentro da matéria "Algoritmos"
   const result = filterMaterials(materials, "Capítulo 1", "Todos", "Algoritmos");
   assert.equal(result.length, 1);
   assert.equal(result[0].title, "Capítulo 1 Introdução");
@@ -416,7 +400,7 @@ test("RN13: filterMaterials lida com query nula/indefinida e resolve id via list
       title: "Exercícios 1.pdf",
       type: "PDF",
       disciplineId: "disc-alg",
-      discipline: null, // disciplina não populada no objeto do material
+      discipline: null,
     },
     {
       id: "2",
@@ -432,18 +416,15 @@ test("RN13: filterMaterials lida com query nula/indefinida e resolve id via list
     { id: "disc-calc", name: "Cálculo I" },
   ];
 
-  // Não deve lançar erro quando query é undefined
   const noError = filterMaterials(materials, undefined, "Todos", "all", disciplines);
   assert.equal(noError.length, 2);
 
-  // Filtra por nome da disciplina mesmo quando o material só possui disciplineId
   const filteredByName = filterMaterials(materials, "", "Todos", "Algoritmos", disciplines);
   assert.equal(filteredByName.length, 1);
   assert.equal(filteredByName[0].id, "1");
 });
 
 test("RN14: ShortcutFormSchema valida atalhos com disciplineId opcional e rejeita dados inválidos", () => {
-  // Atalho válido geral (sem disciplineId)
   const validGeneral = {
     name: "GitHub da Turma",
     link: "https://github.com/planejar-me",
@@ -453,7 +434,6 @@ test("RN14: ShortcutFormSchema valida atalhos com disciplineId opcional e rejeit
   assert.equal(parsedGeneral.link, "https://github.com/planejar-me");
   assert.equal(parsedGeneral.disciplineId, undefined);
 
-  // Atalho válido com disciplineId
   const validWithDiscipline = {
     name: "Notion de Algoritmos",
     link: "https://notion.so/algoritmos",
@@ -463,7 +443,6 @@ test("RN14: ShortcutFormSchema valida atalhos com disciplineId opcional e rejeit
   assert.equal(parsedDisc.name, "Notion de Algoritmos");
   assert.equal(parsedDisc.disciplineId, "disc-alg-1");
 
-  // Atalho válido com disciplineId nulo
   const validWithNullDiscipline = {
     name: "Portal do Aluno",
     link: "https://portal.universidade.edu.br",
@@ -472,17 +451,14 @@ test("RN14: ShortcutFormSchema valida atalhos com disciplineId opcional e rejeit
   const parsedNull = v.parse(ShortcutFormSchema, validWithNullDiscipline);
   assert.equal(parsedNull.disciplineId, null);
 
-  // Rejeita nome vazio
   assert.throws(() => {
     v.parse(ShortcutFormSchema, { name: "", link: "https://example.com" });
   });
 
-  // Rejeita link vazio
   assert.throws(() => {
     v.parse(ShortcutFormSchema, { name: "Teste", link: "" });
   });
 
-  // Rejeita link completamente inválido
   assert.throws(() => {
     v.parse(ShortcutFormSchema, { name: "Teste", link: "not a valid url ://" });
   });
@@ -513,22 +489,18 @@ test("RN15: filterMaterials busca por domínio/URL e título para links e atalho
     },
   ];
 
-  // Busca por domínio "github"
   const searchGithub = filterMaterials(materials, "github", "Todos");
   assert.equal(searchGithub.length, 1);
   assert.equal(searchGithub[0].id, "sh-1");
 
-  // Busca por parte da URL "whatsapp"
   const searchWhatsapp = filterMaterials(materials, "whatsapp", "Todos");
   assert.equal(searchWhatsapp.length, 1);
   assert.equal(searchWhatsapp[0].id, "sh-3");
 
-  // Busca por domínio "notion.so"
   const searchNotion = filterMaterials(materials, "notion.so", "Todos");
   assert.equal(searchNotion.length, 1);
   assert.equal(searchNotion[0].id, "sh-2");
 
-  // Tag "Links" inclui materiais do tipo "SHORTCUT" e "LINK"
   const allLinks = filterMaterials(materials, "", "Links");
   assert.equal(allLinks.length, 3);
   assert.ok(allLinks.some((m) => m.type === "SHORTCUT"));
@@ -536,7 +508,6 @@ test("RN15: filterMaterials busca por domínio/URL e título para links e atalho
 });
 
 test("RN16: formatDomain extrai host limpo e filterMaterials filtra atalhos por disciplina", () => {
-  // formatDomain extrai domínios corretamente
   assert.equal(formatDomain("https://github.com/facebook/react"), "github.com");
   assert.equal(formatDomain("https://www.notion.so/workspace"), "notion.so");
   assert.equal(formatDomain("http://localhost:3000/dashboard"), "localhost");
@@ -544,7 +515,6 @@ test("RN16: formatDomain extrai host limpo e filterMaterials filtra atalhos por 
   assert.equal(formatDomain(null), "");
   assert.equal(formatDomain(undefined), "");
 
-  // Filtragem de atalhos com disciplina vs Geral
   const shortcuts = [
     {
       id: "1",
@@ -588,23 +558,20 @@ test("RN17: filterMaterials busca por 'Geral' / 'sem matéria' e por matéria me
       type: "SHORTCUT",
       url: "https://drive.google.com/redes",
       disciplineId: "disc-redes",
-      discipline: null, // sem objeto discipline embutido
+      discipline: null,
     },
   ];
 
   const disciplines = [{ id: "disc-redes", name: "Redes de Computadores" }];
 
-  // Busca por "geral" deve retornar o atalho sem disciplina
   const searchGeral = filterMaterials(materials, "geral", "Todos", "all", disciplines);
   assert.equal(searchGeral.length, 1);
   assert.equal(searchGeral[0].id, "sh-geral");
 
-  // Busca por "sem matéria" deve retornar o atalho sem disciplina
   const searchSemMateria = filterMaterials(materials, "sem matéria", "Todos", "all", disciplines);
   assert.equal(searchSemMateria.length, 1);
   assert.equal(searchSemMateria[0].id, "sh-geral");
 
-  // Busca pelo nome da disciplina deve encontrar mesmo sem relation no objeto do material
   const searchRedes = filterMaterials(materials, "redes", "Todos", "all", disciplines);
   assert.equal(searchRedes.length, 1);
   assert.equal(searchRedes[0].id, "sh-disc");
@@ -632,17 +599,14 @@ test("RN18: filterMaterials suporta dropdown/filtro por 'general' e 'geral' isol
 
   const disciplines = [{ id: "disc-calc", name: "Cálculo" }];
 
-  // Filtrando por "general"
   const filterGeneral = filterMaterials(materials, "", "Todos", "general", disciplines);
   assert.equal(filterGeneral.length, 1);
   assert.equal(filterGeneral[0].id, "sh-geral");
 
-  // Filtrando por "geral"
   const filterGeral = filterMaterials(materials, "", "Todos", "geral", disciplines);
   assert.equal(filterGeral.length, 1);
   assert.equal(filterGeral[0].id, "sh-geral");
 
-  // Filtrando pela disciplina específica
   const filterCalc = filterMaterials(materials, "", "Todos", "disc-calc", disciplines);
   assert.equal(filterCalc.length, 1);
   assert.equal(filterCalc[0].id, "sh-calculo");

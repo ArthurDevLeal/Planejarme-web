@@ -21,13 +21,11 @@ function columnUnder(x: number, y: number) {
   return (column?.dataset.columnStatus as BoardStatus | undefined) ?? null;
 }
 
-/** Arraste por ponteiro: funciona com mouse e, segurando o dedo, no toque. Esc cancela. */
 export function useBoardDrag(onDrop: (id: string, status: BoardStatus) => void) {
   const [drag, setDrag] = useState<BoardDragState | null>(null);
   const ghost = useRef<HTMLDivElement | null>(null);
   const place = useRef<() => void>(() => {});
 
-  // A posição vai direto no estilo: seguir o cursor não pode re-renderizar o quadro.
   const ghostRef = useCallback((element: HTMLDivElement | null) => {
     ghost.current = element;
     place.current();
@@ -60,7 +58,7 @@ export function useBoardDrag(onDrop: (id: string, status: BoardStatus) => void) 
       if (!active) {
         const distance = Math.hypot(position.x - origin.x, position.y - origin.y);
         if (distance <= DRAG_DISTANCE) return;
-        if (isTouch) finish(false); // Moveu antes de segurar: é rolagem da página.
+        if (isTouch) finish(false);
         else begin();
         return;
       }
@@ -89,7 +87,6 @@ export function useBoardDrag(onDrop: (id: string, status: BoardStatus) => void) 
       window.removeEventListener("keydown", onKeyDown);
       if (!active) return;
       setDrag(null);
-      // O clique que encerra o arraste não pode abrir o drawer.
       const swallow = (clickEvent: MouseEvent) => clickEvent.stopPropagation();
       window.addEventListener("click", swallow, { capture: true, once: true });
       setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
@@ -106,7 +103,6 @@ export function useBoardDrag(onDrop: (id: string, status: BoardStatus) => void) 
   return { drag, ghostRef, startDrag };
 }
 
-/** O card descolado do quadro, seguindo o cursor. */
 export function BoardDragGhost({ drag, ghostRef }: { drag: BoardDragState; ghostRef: (element: HTMLDivElement | null) => void }) {
   const reduceMotion = useReducedMotion();
 
@@ -131,7 +127,6 @@ export function BoardDragGhost({ drag, ghostRef }: { drag: BoardDragState; ghost
   );
 }
 
-/** Área de encaixe que aparece nas outras colunas enquanto um card está no ar. */
 export function BoardDropZone({ height, active }: { height: number; active: boolean }) {
   return (
     <div

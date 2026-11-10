@@ -10,7 +10,6 @@ interface Discipline {
 
 interface InboxCardProps extends AsyncCardProps {
   title: string;
-  /** Abre a prévia do arquivo antes de classificar. */
   onPreview?: () => void;
   description: string;
   disciplines: Discipline[];

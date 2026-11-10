@@ -32,7 +32,6 @@ interface CreateSemesterDialogProps {
   onOpenChange: (open: boolean) => void;
   onCreate: (input: NewSemesterInput) => Promise<boolean>;
   isCreating?: boolean;
-  /** Disciplinas do semestre atual, oferecidas para cópia. */
   disciplines: Discipline[];
   currentSemesterName?: string;
   suggestDates: () => { startDate: string; endDate: string };
@@ -47,7 +46,6 @@ export function CreateSemesterDialog({  open,
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         {open && (
-          // A chave remonta o formulário a cada abertura, limpando os campos.
           <CreateSemesterForm
             key="new-semester"
             disciplines={disciplines}

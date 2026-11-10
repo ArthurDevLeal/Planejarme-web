@@ -23,7 +23,6 @@ export function EvaluationForm({
   const form = useForm({ schema: EvaluationFormSchema });
 
   const handleSubmit: SubmitHandler<typeof EvaluationFormSchema> = async (values) => {
-    // Estes formulários só abrem dentro de um RecordIntegrationContext; sem ele é erro de quem montou a tela.
     if (!integration) throw new Error("EvaluationForm precisa de RecordIntegrationContext");
     if (await integration.createEvaluation(values)) onClose();
   };

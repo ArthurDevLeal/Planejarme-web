@@ -18,22 +18,17 @@ const { columnForStatus } = load("@/components/dashboard/tarefas/pendencias/boar
 test("formatTaskDueDate formata corretamente os estados de prazo", () => {
   const today = "2026-10-13";
 
-  // Concluída
   assert.equal(formatTaskDueDate("2026-10-10T15:00:00Z", today, true), "Concluída");
 
-  // Venceu ontem
   const yesterdayIso = `${shiftDate(today, -1)}T15:00:00Z`;
   assert.equal(formatTaskDueDate(yesterdayIso, today, false), "Venceu ontem");
 
-  // Venceu há mais dias
   const pastIso = "2026-10-05T15:00:00Z";
   assert.match(formatTaskDueDate(pastIso, today, false), /Venceu em 5 out/);
 
-  // Hoje
   const todayIso = `${today}T15:00:00Z`;
   assert.equal(formatTaskDueDate(todayIso, today, false), "Hoje · 23:59");
 
-  // Amanhã
   const tomorrowIso = `${shiftDate(today, 1)}T15:00:00Z`;
   assert.equal(formatTaskDueDate(tomorrowIso, today, false), "Amanhã · 23:59");
 });

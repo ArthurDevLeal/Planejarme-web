@@ -10,6 +10,5 @@ export interface Discipline {
   name: string;
   hours: string;
   days: number[];
-  /** Horário opcional de cada dia, pelo índice de weekDays. */
   times?: Record<number, DayTime>;
 }

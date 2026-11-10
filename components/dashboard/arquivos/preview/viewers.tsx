@@ -21,7 +21,6 @@ export function PreviewLoading() {
   );
 }
 
-/** Baixa e converte só depois de abrir: as bibliotecas de Office não entram no carregamento da página. */
 function useConverted<T>(url: string, onFail: () => void, convert: (response: Response) => Promise<T>) {
   const [value, setValue] = useState<T | null>(null);
 
@@ -37,7 +36,6 @@ function useConverted<T>(url: string, onFail: () => void, convert: (response: Re
     return () => {
       active = false;
     };
-    // `convert` é fixo em cada visualizador.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, onFail]);
 
@@ -49,7 +47,6 @@ export function ImageView({ url, title, onFail }: ViewerProps & { title: string 
 
   return (
     <div className={cn("h-full overflow-auto p-4", !zoomed && "flex items-center justify-center")}>
-      {/* A URL é assinada e temporária, então o otimizador do next/image não se aplica. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={url}
@@ -76,7 +73,6 @@ export function TextView({ url, onFail }: ViewerProps) {
   );
 }
 
-// O Mammoth não sanitiza o documento: o HTML roda em iframe com sandbox vazio, sem script nem acesso à página.
 const WORD_PAGE = (body: string) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <style>body{margin:0 auto;max-width:44rem;padding:2.5rem 1.5rem;font:15px/1.6 system-ui,sans-serif;color:#0B1530;overflow-wrap:anywhere}

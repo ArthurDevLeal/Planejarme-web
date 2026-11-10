@@ -3,7 +3,6 @@ import { buttonSizes } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-/** Text-shaped placeholders preserve wrapping without exposing readable data. */
 export function SkeletonText({
   children = "Conteúdo carregando",
   className,

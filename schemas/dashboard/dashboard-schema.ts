@@ -25,5 +25,4 @@ export const userContextSchema = v.object({
 });
 export type UserContext = v.InferOutput<typeof userContextSchema>;
 
-/** O que uma tela do painel recebe, montado a partir das buscas que ela pediu. */
 export type Dashboard = UserContext & { disciplines: Discipline[]; tasks: Task[] };

@@ -55,7 +55,6 @@ test("atrasadas: só tarefas abertas vencidas antes de hoje, mais antigas primei
   const { overdue } = todayView(data, date);
   assert.deepEqual(overdue.map((item) => item.id), ["a", "b"]);
   assert.equal(overdue[0].detail, "Algoritmos · Venceu em 12/09");
-  // Vence às 23h59 de Brasília: 02:59 UTC do dia seguinte ainda não é atraso.
   assert.equal(todayView({ ...dashboard, tasks: [{ ...task("late"), dueDate: endOfAcademicDay(date) }] }, date).overdue.length, 0);
 });
 test("sem aula hoje mostra a próxima com dia, horário, disciplina e sala", () => {

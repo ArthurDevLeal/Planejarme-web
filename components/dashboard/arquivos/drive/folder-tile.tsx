@@ -12,16 +12,13 @@ interface FolderTileProps {
   name: string;
   detail: string;
   shared?: boolean;
-  /** Cor da disciplina, a mesma do calendário. Pasta livre fica branca. */
   tone?: { bg: string; ink: string };
   menu?: ReactNode;
 }
 
-/** Pastas só mudam a URL: tudo já está no cache do navegador, então não há o que esperar do servidor. */
 export function DriveLink({ onClick, ...props }: ComponentProps<typeof Link> & { href: string }) {
   function open(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
-    // Ctrl+clique, botão do meio e afins continuam abrindo em outra aba.
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     window.history.pushState(null, "", props.href);

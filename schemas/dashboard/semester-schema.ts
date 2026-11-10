@@ -16,7 +16,6 @@ export const semesterItemSchema = v.object({
 
 export type SemesterItem = v.InferOutput<typeof semesterItemSchema>;
 
-/** Campos do formulário de criação, com validação de período. */
 export const createSemesterSchema = v.pipe(
   v.object({
     name: v.pipe(v.string(), v.minLength(1, "O nome do semestre é obrigatório.")),
@@ -33,7 +32,6 @@ export const createSemesterSchema = v.pipe(
   ),
 );
 
-/** Payload aceito pelo backend, que também exige o `userId` da sessão. */
 export const createSemesterRequestSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(50)),
   startDate: semesterDate,

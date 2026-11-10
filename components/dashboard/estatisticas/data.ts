@@ -27,7 +27,6 @@ export interface StatisticsPeriod {
     currentWeek: { onTime: number; late: number };
   };
 }
-// Status demonstrativos explícitos: o frontend atual não possui uma regra acadêmica consolidada.
 const evaluations = (
   grades: (number | null)[],
   dates = ["2026-08-14", "2026-09-18", "2026-11-20"],

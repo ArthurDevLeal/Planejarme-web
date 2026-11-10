@@ -20,23 +20,19 @@ const toMaterial = (file: SharedFile): Material => ({
   url: "",
   fileSizeMb: file.fileSizeMb,
   mimeType: file.mimeType,
-  // Só indica que o arquivo foi enviado, para o botão Baixar: o caminho real nunca sai da API.
   storagePath: file.isUpload ? "compartilhado" : null,
   disciplineId: null,
   createdAt: file.createdAt,
 });
 
 interface SharedBrowserProps {
-  /** Separa o cache do SWR entre links e convites. */
   cacheKey: string;
   load: (folderId?: string) => Promise<SharedContent>;
   sign: (fileId: string) => Promise<{ url: string }>;
-  /** Mostra acima da lista, com o nome e quem compartilhou. */
   header: (content: SharedContent) => React.ReactNode;
   unavailable: React.ReactNode;
 }
 
-/** A mesma navegação serve para quem abre pelo link, sem conta, e para quem recebeu um convite. */
 export function SharedBrowser({ cacheKey, load, sign, header, unavailable }: SharedBrowserProps) {
   const [folderId, setFolderId] = useState<string>();
   const [picked, setPicked] = useState<string | null>(null);
@@ -47,7 +43,6 @@ export function SharedBrowser({ cacheKey, load, sign, header, unavailable }: Sha
   const resolveUrl = useCallback(async (material: Material) => (await sign(material.id)).url, [sign]);
   const resolveViewUrl = useFilePreload(files, resolveUrl);
 
-  // Link de um arquivo só: já abre o arquivo, sem uma lista de um item no caminho.
   const single = data?.kind === "material" && !closedSingle ? files[0]?.id : undefined;
   const preview = picked ?? single;
 

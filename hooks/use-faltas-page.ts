@@ -118,7 +118,6 @@ export function useFaltasPage() {
       return false;
     }
 
-    // RN04 — Trava de Carga Horária Excedida
     if (discipline.absences >= discipline.workloadHours) {
       toast.add({
         type: "error",
@@ -163,7 +162,6 @@ export function useFaltasPage() {
                 (a) => a.date.slice(0, 10) === targetDate
               );
               if (existing && !existing.attended) {
-                // RN03 — Idempotente: se já está registrada a falta neste horário, não duplica
                 toast.add({
                   type: "info",
                   title: "Falta já registrada",
@@ -183,8 +181,6 @@ export function useFaltasPage() {
           }
 
           if (!registeredViaSchedule) {
-            // Se não houver horário vinculado a esse dia dentro do semestre,
-            // incrementa o contador manual da disciplina sem duplicar faltas de horários.
             const currentManual = getManualAbsences(discipline);
             await disciplinesApi.update(disciplineId, {
               absences: currentManual + 1,
@@ -242,7 +238,6 @@ export function useFaltasPage() {
       startTransition(async () => {
         setOptimistic({ type: "decrement", disciplineId });
         try {
-          // 1. Procura primeiro se há alguma falta explícita (attended = false) registrada em horários
           const explicitAbsences: { scheduleId: string; date: string }[] = [];
           for (const schedule of discipline.schedules ?? []) {
             for (const attendance of schedule.attendances ?? []) {
@@ -264,15 +259,12 @@ export function useFaltasPage() {
               attended: true,
             });
           } else {
-            // 2. Se não houver falta explícita em schedules, verifica faltas manuais
             const currentManual = getManualAbsences(discipline);
             if (currentManual > 0) {
               await disciplinesApi.update(disciplineId, {
                 absences: Math.max(0, currentManual - 1),
               });
             } else {
-              // 3. Se manual é 0, mas há aulas passadas que contaram como falta no cronograma,
-              // marca a mais recente como attended: true
               let revertedSchedule = false;
               const unvisitedClasses: { scheduleId: string; date: string }[] = [];
 

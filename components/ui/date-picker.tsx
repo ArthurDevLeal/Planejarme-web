@@ -14,7 +14,6 @@ const ISO_DATE = "yyyy-MM-dd"
 
 interface DatePickerProps {
   id?: string
-  /** Data no formato yyyy-MM-dd, ou string vazia quando não há data. */
   value: string
   onValueChange: (value: string) => void
   onBlur?: () => void

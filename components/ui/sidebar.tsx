@@ -20,7 +20,6 @@ function SidebarRoot({ className, children, ...props }: React.ComponentPropsWith
 
   return (
     <aside className={cn("flex h-full min-h-0 w-full shrink-0 flex-col", className)} {...props}>
-      {/* Scopes the active-item layoutId so the desktop and mobile sidebars don't share it. */}
       <LayoutGroup id={layoutId}>{children}</LayoutGroup>
     </aside>
   );
@@ -63,7 +62,6 @@ function SidebarBody({ className, children, ...props }: React.ComponentPropsWith
       aria-label="Principal"
       className={cn(
         "scrollbar-none flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain",
-        // Fades the overflow edge without painting a color, so it works over the sky.
         canScrollDown && "mask-b-from-[calc(100%-1.5rem)]",
         className,
       )}
@@ -109,8 +107,6 @@ function SidebarItem({ href, className, children, icon: Icon, ...props }: Sideba
         {...props}
       >
         {active && (
-          // Shared layoutId makes the highlight glide between items on navigation.
-          // White on the sky; in the white mobile drawer it needs a tint to show.
           <motion.span
             layoutId="sidebar-active-item"
             aria-hidden="true"

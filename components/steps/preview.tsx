@@ -35,7 +35,6 @@ function Stat({ label, value }: { label: string; value?: string }) {
   );
 }
 
-/** O semestre se montando enquanto o aluno preenche as etapas; vive no layout para não remontar entre rotas. */
 export function Preview() {
   const { setup, disciplines, shortcuts } = useWizard();
 

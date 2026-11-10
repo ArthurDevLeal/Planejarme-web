@@ -8,7 +8,6 @@ import { useArquivosContext } from "./visao-geral/context";
 
 interface DocumentsCardProps extends AsyncCardProps {
   place: DrivePlace;
-  /** Busca e filtros olham todos os arquivos, não só a pasta aberta. */
   searching: boolean;
 }
 

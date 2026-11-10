@@ -49,6 +49,5 @@ export async function invalidateResource(
   resource: ApiResource,
   mutate: ScopedMutator,
 ) {
-  // Uma falha de revalidação pertence à consulta; a gravação já foi concluída.
   await Promise.allSettled([mutate((key) => affectedCacheKey(resource, key))]);
 }

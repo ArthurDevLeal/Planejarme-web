@@ -28,12 +28,10 @@ const EMPTY: Dashboard = {
 const BRASILIA = "America/Sao_Paulo";
 const PRIORITY_LABEL: Record<string, "Alta" | "Média" | "Baixa"> = { HIGH: "Alta", MEDIUM: "Média", LOW: "Baixa", high: "Alta", medium: "Média", low: "Baixa" };
 
-
 function dateParts(value: string) {
   const dateValue = new Date(value);
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: BRASILIA, year: "numeric", month: "2-digit", day: "2-digit" }).format(dateValue);
   const time = new Intl.DateTimeFormat("pt-BR", { timeZone: BRASILIA, hour: "2-digit", minute: "2-digit", hour12: false }).format(dateValue);
-  // "Sem horário" é salvo como meia-noite, em UTC ou em Brasília: nunca é um horário de verdade.
   return { date, time: time === "00:00" || /T00:00/.test(value) ? null : time };
 }
 
@@ -156,7 +154,6 @@ export function useCalendarPage() {
   const fullListDays = useMemo(() => Array.from({ length: 30 }, (_, index) => toKey(addDays(cursor, index))).map((date) => ({ date, events: eventsByDay.get(date) ?? [] })).filter((item) => item.events.length > 0), [cursor, eventsByDay]);
   const listDays = useMemo(() => limitAgendaDays(fullListDays, listExpanded), [fullListDays, listExpanded]);
   const listHasMore = fullListDays.reduce((total, day) => total + day.events.length, 0) > 5;
-  // Próximas duas semanas de provas e tarefas em aberto; aulas já aparecem na grade.
   const upcoming = useMemo(() => {
     const limit = toKey(addDays(fromKey(todayKey), 14));
     return filteredEvents
@@ -170,7 +167,6 @@ export function useCalendarPage() {
   function shift(step: 1 | -1) {
     setDirection(step);
     setCursor((value) => view === "month" ? new Date(value.getFullYear(), value.getMonth() + step, 1) : addDays(value, step * (view === "week" ? 7 : 30)));
-    // No celular a semana mostra só o dia selecionado: ele acompanha a navegação.
     if (view === "week") setSelectedDay((value) => toKey(addDays(fromKey(value), step * 7)));
   }
   function goToDay(date: string) {

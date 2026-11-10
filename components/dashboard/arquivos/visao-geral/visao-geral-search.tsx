@@ -11,9 +11,7 @@ import { useArquivosContext } from "./context";
 const typeFilters = ["PDFs", "Documentos", "Imagens"];
 
 interface VisaoGeralSearchProps {
-  /** Dentro do céu do celular: filtros em branco e só depois de tocar na busca. */
   onSky?: boolean;
-  /** Ação no fim do campo. Dá lugar ao botão de limpar enquanto há busca. */
   trailing?: ReactNode;
 }
 

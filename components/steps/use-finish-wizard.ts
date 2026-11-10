@@ -1,6 +1,6 @@
 "use client";
 
-import { disciplinesApi, materialsApi, usersApi } from "@/api/resources";
+import { billingApi, disciplinesApi, materialsApi, usersApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { toast } from "@/components/ui/toast";
 import { markAccountConfigured } from "@/lib/auth/account-config";
@@ -30,7 +30,12 @@ export function useFinishWizard() {
         await disciplinesApi.create(disciplineToCreate(discipline, user.id, setup));
         savedIds.add(discipline.id);
       }
-      for (const shortcut of shortcuts) {
+      // Atalhos são da central de arquivos, que é do Pro.
+      const pro = shortcuts.length > 0 && (await billingApi.me(routes.billing.me)).plan === "PRO";
+      if (shortcuts.length > 0 && !pro) {
+        toast.add({ title: "Atalhos não foram salvos", description: "Atalhos fazem parte da central de arquivos, do plano Pro." });
+      }
+      for (const shortcut of pro ? shortcuts : []) {
         if (savedIds.has(shortcut.id)) continue;
         await materialsApi.create(shortcutToMaterial(shortcut));
         savedIds.add(shortcut.id);

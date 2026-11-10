@@ -24,9 +24,12 @@ export function usePublicPlans() {
 }
 
 function limits(plan: PublicPlans["limits"]["FREE"]) {
+  // Sem espaço = sem central de arquivos (é o caso do gratuito).
+  const files = plan.storageBytes > 0
+    ? ["Central de arquivos: envios, pastas, atalhos e compartilhamento", `${formatBytes(plan.storageBytes)} para seus arquivos`, `Arquivos de até ${formatBytes(plan.maxFileBytes)}`]
+    : [];
   return [
-    `${formatBytes(plan.storageBytes)} para seus arquivos`,
-    `Arquivos de até ${formatBytes(plan.maxFileBytes)}`,
+    ...files,
     plan.maxDisciplinesPerSemester === null ? "Disciplinas ilimitadas por semestre" : `Até ${plan.maxDisciplinesPerSemester} disciplinas por semestre`,
   ];
 }
@@ -44,7 +47,7 @@ function Features({ items }: { items: string[] }) {
   );
 }
 
-const EVERY_PLAN = ["Visão hoje, calendário e pendências", "Calculadora de média e registro de faltas", "Compartilhamento por link e lixeira de 30 dias"];
+const EVERY_PLAN = ["Visão hoje, calendário e pendências", "Calculadora de média e registro de faltas", "Lixeira de 30 dias"];
 
 export function LandingPricing() {
   const { data, error } = usePublicPlans();
@@ -53,7 +56,7 @@ export function LandingPricing() {
   return (
     <section id="precos" aria-labelledby="pricing-title" className="mx-auto flex w-full max-w-[1200px] scroll-mt-24 flex-col gap-10 px-5 sm:px-8 lg:px-10">
       <Reveal className="flex flex-wrap items-end justify-between gap-6">
-        <SectionTitle id="pricing-title" lead="Organizar o semestre é grátis. O Pro é para quem guarda muito arquivo ou cursa mais disciplinas.">Grátis para usar. Pro para ter mais espaço.</SectionTitle>
+        <SectionTitle id="pricing-title" lead="Organizar o semestre é grátis. O Pro libera a central de arquivos e tira o limite de disciplinas.">Grátis para organizar. Pro para guardar os arquivos.</SectionTitle>
         <SegmentedSwitch aria-label="Período de cobrança" value={interval} onValueChange={setInterval} options={[{ value: "monthly", label: "Mensal" }, { value: "yearly", label: "Anual" }]} />
       </Reveal>
 
@@ -164,12 +167,12 @@ export function LandingFaq() {
   const { data } = usePublicPlans();
   const free = data?.limits.FREE;
   const items: [string, string][] = [
-    ["É grátis mesmo?", free ? `Sim. O plano gratuito tem ${formatBytes(free.storageBytes)} para arquivos e até ${free.maxDisciplinesPerSemester} disciplinas por semestre, sem prazo para acabar. Calendário, faltas, calculadora e tarefas não têm limite.` : "Sim. O plano gratuito não tem prazo para acabar."],
+    ["É grátis mesmo?", free ? `Sim. O plano gratuito tem até ${free.maxDisciplinesPerSemester} disciplinas por semestre, sem prazo para acabar. Calendário, faltas, calculadora e tarefas não têm limite. A central de arquivos é do Pro.` : "Sim. O plano gratuito não tem prazo para acabar."],
     ["Preciso instalar alguma coisa?", "Não. O Planejar.me abre no navegador do celular e do computador, com a mesma conta."],
     ["Como a calculadora sabe quanto eu preciso tirar?", "Você informa a média de aprovação da sua faculdade (o padrão é 7) e se a média é simples ou ponderada. A partir das notas já lançadas, o app calcula o que falta na próxima avaliação, e também na prova final."],
     ["Posso pagar o Pro com Pix?", "O pagamento é pela página da Abacate Pay, uma empresa brasileira de pagamentos. As formas aceitas aparecem lá na hora de assinar."],
-    ["O que acontece com meus arquivos se eu cancelar o Pro?", "Nada é apagado. Você volta para os limites do plano gratuito e, se já estiver acima deles, só não consegue enviar arquivos novos até liberar espaço."],
-    ["Dá para compartilhar materiais com a turma?", "Dá. Você gera um link com prazo para um arquivo, uma pasta ou uma disciplina inteira, e quem recebe abre sem criar conta. Também dá para convidar alguém pelo e-mail."],
+    ["O que acontece com meus arquivos se eu cancelar o Pro?", "Nada é apagado. Você continua vendo, baixando e apagando o que guardou; só não envia arquivos novos nem cria pastas, atalhos ou compartilhamentos até assinar de novo."],
+    ["Dá para compartilhar materiais com a turma?", "Dá, no Pro. Você gera um link com prazo para um arquivo, uma pasta ou uma disciplina inteira, e quem recebe abre sem criar conta, mesmo sem assinar. Também dá para convidar alguém pelo e-mail."],
     ["Posso sair e levar meus dados?", "Pode. Em Configurações > Segurança você baixa tudo o que cadastrou em um arquivo e, se quiser, exclui a conta."],
     ["Como recebo as comissões de afiliado?", data ? `Por Pix. Cada comissão fica disponível ${data.affiliate.holdDays} dias depois do pagamento do indicado.` : "Por Pix, depois do período de carência de cada pagamento."],
   ];

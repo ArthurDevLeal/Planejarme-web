@@ -67,7 +67,7 @@ export function PlanChoice() {
         <header className="flex max-w-[34rem] flex-col items-center gap-3 text-center">
           <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">Sua conta está criada. Como quer começar?</h1>
           <p className="text-pretty text-muted-foreground">
-            O gratuito já organiza notas, faltas e prazos. O Pro dá mais espaço para arquivos e tira o limite de disciplinas.
+            O gratuito já organiza notas, faltas e prazos. O Pro libera a central de arquivos e tira o limite de disciplinas.
           </p>
         </header>
 
@@ -108,7 +108,7 @@ export function PlanChoice() {
               <section aria-labelledby="plan-pro" className="flex flex-col gap-6 rounded-[26px] bg-card p-5 shadow-[0_1px_2px_rgb(20_40_100/0.06),0_8px_24px_-12px_rgb(20_40_100/0.18)] sm:p-7">
                 <div className="flex flex-col gap-1">
                   <h2 id="plan-pro" className="text-lg font-semibold">Pro</h2>
-                  <p className="text-sm text-muted-foreground">Para quem guarda muito material</p>
+                  <p className="text-sm text-muted-foreground">Para guardar e compartilhar material</p>
                 </div>
                 <div className="flex flex-col gap-1">
                   <Price cents={interval === "monthly" ? prices.monthlyCents : prices.yearlyCents} per={interval === "monthly" ? "/mês" : "/ano"} />

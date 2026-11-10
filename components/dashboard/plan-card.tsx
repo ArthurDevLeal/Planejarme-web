@@ -29,9 +29,12 @@ const METHOD_TEXT: Record<string, string> = { PIX: "Pix", CARD: "cartão" };
 export const methodsText = (methods: string[]) => methods.map((m) => METHOD_TEXT[m] ?? m).join(" ou ");
 
 export function features(limits: Billing["limits"]["PRO"]) {
+  // Sem espaço = sem central de arquivos (é o caso do gratuito).
+  const files = limits.storageBytes > 0
+    ? ["Central de arquivos: envios, pastas, atalhos e compartilhamento", `${formatBytes(limits.storageBytes)} de armazenamento`, `Arquivos de até ${formatBytes(limits.maxFileBytes)}`]
+    : [];
   return [
-    `${formatBytes(limits.storageBytes)} de armazenamento`,
-    `Arquivos de até ${formatBytes(limits.maxFileBytes)}`,
+    ...files,
     limits.maxDisciplinesPerSemester === null ? "Disciplinas ilimitadas por semestre" : `Até ${limits.maxDisciplinesPerSemester} disciplinas por semestre`,
   ];
 }
@@ -112,7 +115,7 @@ export function PlanCard() {
         <Card.Description>
           {pro
             ? statusText(billing)
-            : "Tudo o que organiza o semestre é gratuito. O Pro aumenta o espaço e tira o limite de disciplinas."}
+            : "Notas, faltas, prazos e calendário são gratuitos. O Pro libera a central de arquivos e tira o limite de disciplinas."}
         </Card.Description>
       </Card.Header>
 

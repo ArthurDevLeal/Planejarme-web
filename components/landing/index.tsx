@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import { MotionConfig } from "motion/react";
 import { LandingCalculator } from "./calculator";
 import { LandingAffiliates, LandingFaq, LandingFinalCta, LandingFooter, LandingPricing } from "./closing";
@@ -15,6 +18,13 @@ const sheet = "relative bg-card flex flex-col";
  * As folhas brancas passam por cima dele; o céu aparece no hero, na seção da noite e no fim.
  */
 export function Landing() {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Rolagem suave só na landing. O recuo das âncoras vem do scroll-mt-24 das seções; o menu (dialog) rola nativo.
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, anchors: true, prevent: (node) => !!node.closest("[role=dialog]") });
+    return () => lenis.destroy();
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <LandingSky />

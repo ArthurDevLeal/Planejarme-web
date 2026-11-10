@@ -65,12 +65,13 @@ export function SkyCanvas() {
       colorBack={sky.back}
       shape="wave"
       softness={1}
-      intensity={0.35}
-      noise={0.3}
+      intensity={0.2}
+      noise={0.12}
       rotation={180}
-      speed={reduceMotion ? 0 : 0.35}
+      speed={reduceMotion ? 0 : 0.22}
       minPixelRatio={1}
-      maxPixelCount={1280 * 720}
+      // O grão é desenhado por pixel do canvas: com teto baixo ele é ampliado e vira pixel grosso. 1920×1200 deixa fino em tela cheia.
+      maxPixelCount={1920 * 1200}
       style={{ width: "100%", height: "100%" }}
     />,
     host,

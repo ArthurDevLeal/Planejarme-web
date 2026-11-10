@@ -12,7 +12,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
-import { AppShot, Fillet, MissingAsset, Reveal, SectionTitle, type Shot } from "./parts";
+import { AppShot, Fillet, Reveal, SectionTitle, type Shot } from "./parts";
 
 const LINES = ["O prazo estava no grupo da turma.", "A nota, no portal da faculdade.", "O PDF, em algum lugar do Drive."];
 
@@ -43,7 +43,8 @@ export function LandingProblem() {
 
       {/* Foto com o app por cima. A foto ainda não existe: o quadrado vermelho marca o lugar (ASSETS-NEEDED.md). */}
       <Reveal className="relative lg:col-span-5">
-        <MissingAsset file="public/landing/foto-estudo.jpg" className="aspect-[4/5] w-[78%] rounded-[32px]" />
+        {/* Enquanto a foto (public/landing/foto-estudo.jpg, ASSETS-NEEDED.md) não chega, um pedaço do céu da manhã segura a composição. */}
+        <div aria-hidden="true" className="aspect-[4/5] w-[78%] rounded-[32px] bg-[linear-gradient(160deg,#7FA8FF,#2F5BE0_55%,#10308F)]" />
         <AppShot
           name="disciplina"
           focus="62% 42%"

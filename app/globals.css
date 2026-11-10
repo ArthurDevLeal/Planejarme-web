@@ -58,6 +58,10 @@
   @keyframes landing-enter {
     from { opacity: 0; transform: translateY(16px); }
   }
+  --animate-landing-line: landing-line 900ms var(--ease-out-expo) backwards;
+  @keyframes landing-line {
+    from { transform: translateY(105%); }
+  }
   @keyframes page-enter {
     from { opacity: 0; transform: translateY(6px); }
   }

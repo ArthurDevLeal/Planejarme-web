@@ -1,5 +1,6 @@
 "use client";
 
+import { disciplineToneIndex } from "@/lib/discipline-appearance";
 import { useEffect, useMemo, useOptimistic, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { tasksApi, evaluationsApi, schedulesApi } from "@/api/resources";
@@ -69,9 +70,15 @@ function taskStatus(task: Task, today: string): "pending" | "done" | "late" {
   return date < today ? "late" : "pending";
 }
 
+function toneOf(disciplines: Dashboard["disciplines"], id: string | null | undefined) {
+  const position = disciplines.findIndex((discipline) => discipline.id === id);
+  return position < 0 ? -1 : disciplineToneIndex(disciplines[position], position);
+}
+
 function buildEvents(data: Dashboard, today: string): CalendarEvent[] {
   const events: CalendarEvent[] = [];
-  for (const [tone, discipline] of data.disciplines.entries()) {
+  for (const [position, discipline] of data.disciplines.entries()) {
+    const tone = disciplineToneIndex(discipline, position);
     for (const schedule of discipline.schedules ?? []) {
       const startKey = schedule.attendanceSince?.slice(0, 10) ?? today;
       const day = fromKey(startKey);
@@ -91,7 +98,7 @@ function buildEvents(data: Dashboard, today: string): CalendarEvent[] {
   }
   for (const task of data.tasks) {
     const parts = dateParts(task.dueDate);
-    events.push({ id: task.id, kind: "task", title: task.title, subject: task.discipline?.name ?? "Sem disciplina", disciplineId: task.disciplineId ?? undefined, date: parts.date, time: parts.time, tone: data.disciplines.findIndex((discipline) => discipline.id === task.disciplineId), status: taskStatus(task, today), priority: PRIORITY_LABEL[task.priority] ?? "Média" });
+    events.push({ id: task.id, kind: "task", title: task.title, subject: task.discipline?.name ?? "Sem disciplina", disciplineId: task.disciplineId ?? undefined, date: parts.date, time: parts.time, tone: toneOf(data.disciplines, task.disciplineId), status: taskStatus(task, today), priority: PRIORITY_LABEL[task.priority] ?? "Média" });
   }
   return events;
 }
@@ -145,7 +152,7 @@ export function useCalendarPage() {
   useEffect(() => { if (error?.status === 401) router.replace("/auth/session-expired"); }, [error, router]);
 
   const allEvents = useMemo(() => buildEvents(optimistic, todayKey), [optimistic, todayKey]);
-  const subjects = useMemo<SubjectMeta[]>(() => optimistic.disciplines.map((discipline) => ({ id: discipline.id, name: discipline.name })), [optimistic.disciplines]);
+  const subjects = useMemo<SubjectMeta[]>(() => optimistic.disciplines.map((discipline, position) => ({ id: discipline.id, name: discipline.name, tone: disciplineToneIndex(discipline, position) })), [optimistic.disciplines]);
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("pt-BR");
     return allEvents.filter((event) => (subject === "all" || event.subject === subject) && (!query || event.title.toLocaleLowerCase("pt-BR").includes(query) || event.subject.toLocaleLowerCase("pt-BR").includes(query)));

@@ -3,7 +3,7 @@
 import { AbsenceFormSchema } from "@/schemas/dashboard/forms/absence-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { DateInput, SubjectSelect } from "../controls";
-import { NewRecordField } from "../field";
+import { NewRecordField, NewRecordSection } from "../field";
 import { NewRecordShell } from "../shell";
 import { useRecordIntegration } from "../integration";
 import type { DisciplineOption } from "../types";
@@ -29,6 +29,7 @@ export function AbsenceForm({
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
       <NewRecordShell id="absence" onBack={onBack}>
+        <NewRecordSection title="Aula perdida">
         <FormischField of={form} path={["disciplineId"]}>
           {(field) => (
             <NewRecordField label="Disciplina" htmlFor="absence-discipline" errors={field.errors}>
@@ -55,6 +56,7 @@ export function AbsenceForm({
             </NewRecordField>
           )}
         </FormischField>
+      </NewRecordSection>
       </NewRecordShell>
     </Form>
   );

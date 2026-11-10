@@ -31,6 +31,8 @@ export interface AbsenceCount {
 }
 
 export interface SubjectMeta {
+  /** Índice na paleta de disciplinas (cor escolhida ou posição). */
+  tone?: number;
   id: string;
   name: string;
   whatsappHref?: string;

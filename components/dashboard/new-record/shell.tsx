@@ -1,10 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { IconArrowBackUp } from "@tabler/icons-react";
+import { IconArrowLeft, IconLoader2 } from "@tabler/icons-react";
 import { motion } from "motion/react";
 import type { ComponentType, ReactNode } from "react";
-import { singleRecordDetails, spring, type SingleRecordType } from "./config";
+import { sectionReveal, singleRecordDetails, spring, type SingleRecordType } from "./config";
+import { useRecordIntegration } from "./integration";
 
 export function NewRecordShell({
   id,
@@ -27,54 +28,41 @@ export function NewRecordShell({
 }) {
   const record = singleRecordDetails[id];
   const Icon = SubmitIcon ?? record.Icon;
+  const integration = useRecordIntegration();
+  const saving = isSubmitting || Boolean(integration?.isSaving);
 
   return (
     <>
       <motion.div
         layoutId={`card-${id}`}
         transition={spring}
-        style={{ borderRadius: 24 }}
-        className="flex flex-col gap-4 bg-primary p-6 text-primary-foreground"
+        initial="hidden"
+        animate="show"
+        variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.08 } } }}
+        className="flex flex-col gap-4"
       >
-        <div className="flex items-center justify-between">
-          <motion.p layoutId={`title-${id}`} layout="position" transition={spring} className="text-lg font-medium">
-            {title ?? record.label}
-          </motion.p>
-          {onBack && (
-            <button
-              type="button"
-              aria-label="Voltar"
-              onClick={onBack}
-              className="rounded-full p-1 opacity-80 transition-opacity hover:opacity-100"
-            >
-              <IconArrowBackUp className="size-6" />
-            </button>
-          )}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.25 }}
-          className="flex flex-col gap-4"
-        >
-          {children}
-        </motion.div>
+        {(onBack || title) && (
+          <motion.div variants={sectionReveal} className="flex items-center gap-2">
+            {onBack && (
+              <Button type="button" variant="ghost" size="sm" onClick={onBack} className="-ms-2 text-muted-foreground">
+                <IconArrowLeft /> Voltar
+              </Button>
+            )}
+            {title && <p className="text-sm font-semibold">{title}</p>}
+          </motion.div>
+        )}
+        {children}
       </motion.div>
 
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.25, duration: 0.25 }}
-        className="flex flex-col gap-2"
+        transition={{ delay: 0.22, duration: 0.25 }}
+        className="mt-3 flex flex-col gap-2"
       >
-        <Button
-          type="submit"
-          size="lg"
-          disabled={isSubmitting}
-          className="h-14 w-full rounded-full text-base"
-        >
-          <Icon className="size-5" /> {isSubmitting ? "Salvando..." : (submitLabel ?? record.submitLabel)}
+        <Button type="submit" size="lg" disabled={saving} aria-busy={saving} className="h-12 w-full">
+          {saving ? <IconLoader2 className="size-5 animate-spin motion-reduce:animate-none" /> : <Icon className="size-5" />}
+          {saving ? "Salvando…" : (submitLabel ?? record.submitLabel)}
         </Button>
         {secondaryAction}
       </motion.div>

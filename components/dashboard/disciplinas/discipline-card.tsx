@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { createElement } from "react";
+import { disciplineIcon } from "@/lib/discipline-appearance";
 import { cn } from "@/lib/utils";
 import type { AsyncCardProps } from "../card-state";
 import { DisciplineSkeleton } from "../skeletons/academic";
@@ -36,6 +38,11 @@ export interface DisciplineCardProps extends AsyncCardProps {
   isLimitReached?: boolean;
   onRegisterAbsence?: () => void;
   href?: string;
+  /** Cor e ícone escolhidos pelo aluno; sem eles o card fica como sempre foi. */
+  tone?: { bg: string; ink: string };
+  icon?: string | null;
+  /** Só cabeçalho, média e frequência: a prévia do formulário de disciplina. */
+  compact?: boolean;
 }
 
 export function DisciplineCard(props: DisciplineCardProps) {
@@ -54,6 +61,9 @@ export function DisciplineCard(props: DisciplineCardProps) {
     isLimitReached = false,
     onRegisterAbsence,
     href,
+    tone,
+    icon,
+    compact = false,
     isLoading,
     error,
     isEmpty,
@@ -78,7 +88,8 @@ export function DisciplineCard(props: DisciplineCardProps) {
     >
       <Dashboard.Card.Header>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Dashboard.Card.Title>
+          <Dashboard.Card.Title className="flex min-w-0 items-center gap-2">
+            {tone && createElement(disciplineIcon(icon), { className: "size-5 shrink-0", style: { color: tone.ink }, stroke: 1.8, "aria-hidden": true })}
             {href ? (
               <Link href={href} data-card-link className="rounded-lg outline-none after:absolute after:inset-0 after:rounded-[28px] focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-primary">
                 {name}
@@ -126,7 +137,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
         </Progress>
       </Dashboard.Card.Content>
 
-      <Dashboard.Card.Footer className="flex flex-col gap-4">
+      {!compact && <Dashboard.Card.Footer className="flex flex-col gap-4">
         <div className="flex w-full flex-col items-stretch gap-2 @sm/card:flex-row @sm/card:items-center">
           <Button
             size="lg"
@@ -163,7 +174,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
             </div>
           </div>
         </div>
-      </Dashboard.Card.Footer>
+      </Dashboard.Card.Footer>}
     </Dashboard.Card>
   );
 }

@@ -25,6 +25,9 @@ export const DisciplineFormSchema = v.object({
   durationHours: v.optional(v.number()),
   endTime: v.optional(v.string()),
   schedules: v.optional(v.array(DayScheduleSchema)),
+  // Aparência escolhida no formulário; sem escolha a API fica com o visual padrão.
+  color: v.optional(v.number()),
+  icon: v.optional(v.string()),
 });
 
 export type DisciplineFormValues = v.InferOutput<typeof DisciplineFormSchema>;

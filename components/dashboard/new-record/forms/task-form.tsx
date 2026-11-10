@@ -6,7 +6,7 @@ import { TaskFormSchema } from "@/schemas/dashboard/forms/task-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
 import { DateInput, DifficultyPicker, SubjectSelect } from "../controls";
-import { NewRecordField } from "../field";
+import { NewRecordField, NewRecordSection } from "../field";
 import { NewRecordShell } from "../shell";
 import type { DisciplineOption } from "../types";
 
@@ -31,6 +31,7 @@ export function TaskForm({
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
       <fieldset disabled={Boolean(integration?.isSaving)} className="contents">
       <NewRecordShell id="task" onBack={onBack}>
+        <NewRecordSection title="Tarefa">
         <FormischField of={form} path={["title"]}>
           {(field) => (
             <NewRecordField label="Nome da tarefa" htmlFor="task-title" errors={field.errors}>
@@ -75,6 +76,9 @@ export function TaskForm({
           </FormischField>
         </div>
 
+        </NewRecordSection>
+
+        <NewRecordSection title="Dificuldade">
         <FormischField of={form} path={["priority"]}>
           {(field) => (
             <NewRecordField label="Selecione a dificuldade" errors={field.errors}>
@@ -82,6 +86,7 @@ export function TaskForm({
             </NewRecordField>
           )}
         </FormischField>
+      </NewRecordSection>
       </NewRecordShell>
       </fieldset>
     </Form>

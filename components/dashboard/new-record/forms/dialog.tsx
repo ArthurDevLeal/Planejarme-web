@@ -4,16 +4,18 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { IconLibraryPlusFilled } from "@tabler/icons-react";
-import { AnimatePresence, motion } from "motion/react";
+import { SkyShader } from "@/components/ui/sky-shader";
+import { IconLibraryPlusFilled, IconX } from "@tabler/icons-react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useCallback, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { spring, type RecordType, type SingleRecordType } from "../config";
+import { singleRecordDetails, spring, type RecordType, type SingleRecordType } from "../config";
 import type { DisciplineOption } from "../types";
 
 import { NewRecordPicker } from "../picker";
@@ -124,15 +126,34 @@ export function NewRecordContent(props: NewRecordPickerContentProps | NewRecordS
     observerRef.current = observer;
   }, []);
 
-  return (
-    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
-      <DialogHeader>
-        <DialogTitle>{props.title ?? "Novo registro"}</DialogTitle>
-        <DialogDescription>
-          {props.description ?? "Selecione o que você deseja adicionar agora"}
-        </DialogDescription>
-      </DialogHeader>
+  const details = selected ? singleRecordDetails[selected] : null;
+  const HeaderIcon = details?.Icon ?? IconLibraryPlusFilled;
+  // Num formulário único vale o texto de quem abriu; no seletor, o do registro escolhido.
+  const title = (isSingleForm ? props.title : undefined) ?? details?.label ?? props.title ?? "Novo registro";
+  const description = (isSingleForm ? props.description : undefined) ?? details?.description ?? props.description ?? "Escolha o que você quer adicionar agora.";
 
+  return (
+    <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-2 sm:max-w-lg">
+      <MotionConfig reducedMotion="user">
+      <SkyShader still>
+        <div className="absolute inset-0 bg-[#10308F]/35" />
+        <div className="relative flex items-start gap-3 p-4 text-white sm:p-5">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={selected ?? "picker"} initial={{ opacity: 0, scale: 0.6, rotate: -12 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} exit={{ opacity: 0, scale: 0.6 }} transition={spring} className="mt-0.5 shrink-0">
+              <HeaderIcon className="size-7" aria-hidden />
+            </motion.span>
+          </AnimatePresence>
+          <DialogHeader className="flex-1 gap-1 pr-0">
+            <DialogTitle className="text-xl text-white">{title}</DialogTitle>
+            <DialogDescription className="text-white/85">{description}</DialogDescription>
+          </DialogHeader>
+          <DialogClose render={<Button variant="secondary" size="icon-sm" aria-label="Fechar" className="relative after:absolute after:-inset-1.5 after:content-['']" />}>
+            <IconX aria-hidden />
+          </DialogClose>
+        </div>
+      </SkyShader>
+
+      <div className="px-3 pt-5 pb-3 sm:px-4">
       <motion.div initial={false} animate={{ height }} transition={spring} className="overflow-hidden">
         <div ref={measureRef} className="relative">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -155,6 +176,8 @@ export function NewRecordContent(props: NewRecordPickerContentProps | NewRecordS
           </AnimatePresence>
         </div>
       </motion.div>
+      </div>
+      </MotionConfig>
     </DialogContent>
   );
 }

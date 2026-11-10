@@ -9,7 +9,7 @@ import { MaterialFormSchema } from "@/schemas/dashboard/forms/material-form-sche
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
 import { FileInput, SubjectSelect } from "../controls";
-import { NewRecordField } from "../field";
+import { NewRecordField, NewRecordSection } from "../field";
 import { NewRecordShell } from "../shell";
 import type { DisciplineOption } from "../types";
 import { materialsApi } from "@/api/resources";
@@ -67,6 +67,7 @@ export function MaterialForm({
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
       <NewRecordShell id="material" onBack={onBack}>
+        <NewRecordSection title="Material">
         <FormischField of={form} path={["title"]}>
           {(field) => (
             <NewRecordField label="Título do material" htmlFor="material-title" errors={field.errors}>
@@ -99,6 +100,9 @@ export function MaterialForm({
           )}
         </FormischField>
 
+        </NewRecordSection>
+
+        <NewRecordSection title="Disciplina e arquivo">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["disciplineId"]}>
             {(field) => (
@@ -121,6 +125,7 @@ export function MaterialForm({
             )}
           </FormischField>
         </div>
+      </NewRecordSection>
       </NewRecordShell>
     </Form>
   );

@@ -6,10 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { DisciplineFormSchema, type DisciplineFormValues, type DaySchedule } from "@/schemas/dashboard/forms/discipline-form-schema";
-import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
+import { Form, Field as FormischField, SubmitHandler, useField, useForm } from "@formisch/react";
 import { pillClass } from "../config";
-import { WeekdayPicker } from "../controls";
-import { NewRecordField } from "../field";
+import { IconPicker, TonePicker, WeekdayPicker } from "../controls";
+import { NewRecordField, NewRecordSection } from "../field";
+import { DisciplineCard } from "@/components/dashboard/disciplinas/discipline-card";
+import { toneAt } from "@/components/dashboard/tarefas/calendario/utils";
 import { NewRecordShell } from "../shell";
 import { addHoursToTime } from "../form-helpers";
 import { IconClock, IconSchoolFilled } from "@tabler/icons-react";
@@ -29,6 +31,9 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
   const form = useForm({ schema: DisciplineFormSchema, initialInput: { days: [] } });
 
   const [step, setStep] = useState<1 | 2>(1);
+  // Aparência: só visual, fora do formisch. Sem escolha nada é enviado e a disciplina fica com o visual padrão.
+  const [appearance, setAppearance] = useState<{ color?: number; icon?: string }>({});
+  const previewName = useField(form, { path: ["name"] }).input?.trim();
   const [step1Data, setStep1Data] = useState<DisciplineFormValues | null>(null);
 
   const [daySchedules, setDaySchedules] = useState<DayScheduleItem[]>([]);
@@ -108,6 +113,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
       workloadHours: step1Data.workloadHours,
       days: finalDays,
       schedules: schedulesPayload,
+      ...appearance,
     };
 
     setIsSubmitting(true);
@@ -144,6 +150,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                 submitLabel="Próximo: Definir horários"
                 submitIcon={IconClock}
               >
+                <NewRecordSection title="Disciplina">
                 <FormischField of={form} path={["name"]}>
                   {(field) => (
                     <NewRecordField label="Nome da disciplina" htmlFor="discipline-name" errors={field.errors}>
@@ -159,7 +166,6 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                   )}
                 </FormischField>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <FormischField of={form} path={["workloadHours"]}>
                     {(field) => (
                       <NewRecordField label="Carga horária total" htmlFor="discipline-workload" errors={field.errors}>
@@ -175,8 +181,9 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                       </NewRecordField>
                     )}
                   </FormischField>
-                </div>
+                </NewRecordSection>
 
+                <NewRecordSection title="Dias de aula">
                 <FormischField of={form} path={["days"]}>
                   {(field) => (
                     <NewRecordField label="Selecionar os dias" errors={field.errors}>
@@ -184,6 +191,34 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                     </NewRecordField>
                   )}
                 </FormischField>
+                </NewRecordSection>
+
+                <NewRecordSection title="Aparência (opcional)">
+                  <NewRecordField label="Cor">
+                    <TonePicker value={appearance.color ?? -1} onChange={(color) => setAppearance((current) => ({ ...current, color }))} />
+                  </NewRecordField>
+                  <NewRecordField label="Ícone">
+                    <IconPicker value={appearance.icon ?? ""} tone={appearance.color ?? 0} onChange={(icon) => setAppearance((current) => ({ ...current, icon }))} />
+                  </NewRecordField>
+                  {/* O card de verdade, sem os botões: o que muda aqui é o que aparece em Minhas disciplinas. */}
+                  <div inert aria-hidden className="pointer-events-none select-none pt-1">
+                    <p className="px-1 pb-2 text-xs font-medium text-muted-foreground">Prévia do card</p>
+                    <DisciplineCard
+                      compact
+                      name={previewName || "Nome da disciplina"}
+                      teacher="Professor não informado"
+                      room="não informada"
+                      schedule="Horário na próxima etapa"
+                      average="Sem notas"
+                      result="Sem notas"
+                      attendanceProgress={100}
+                      linksCount={0}
+                      completedItemsCount={0}
+                      tone={appearance.color !== undefined || appearance.icon !== undefined ? toneAt(appearance.color ?? 0) : undefined}
+                      icon={appearance.icon}
+                    />
+                  </div>
+                </NewRecordSection>
               </NewRecordShell>
             </fieldset>
           </Form>
@@ -223,6 +258,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                   </Button>
                 }
               >
+                <NewRecordSection title="Dias e horas">
                 <NewRecordField label="Disciplina" htmlFor="schedule-discipline">
                   <Input
                     id="schedule-discipline"
@@ -234,14 +270,14 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
 
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-primary-foreground">
+                    <span className="text-sm font-medium text-foreground">
                       Horários por dia de aula
                     </span>
                     {daySchedules.length > 1 && (
                       <button
                         type="button"
                         onClick={copyFirstDayToAll}
-                        className="text-xs font-medium text-primary-foreground/80 hover:text-primary-foreground underline underline-offset-2"
+                        className="min-h-11 text-xs font-semibold text-primary underline-offset-2 hover:underline"
                       >
                         Copiar horário do 1º dia para todos
                       </button>
@@ -259,7 +295,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                     return (
                       <div
                         key={day.dayOfWeek}
-                        className="rounded-2xl bg-primary-foreground/70 p-4 text-foreground flex flex-col gap-3 transition-colors"
+                        className="flex flex-col gap-3 rounded-2xl bg-card p-4 text-foreground ring-1 ring-foreground/[0.07]"
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -325,6 +361,7 @@ export function DisciplineForm({ onClose, onBack }: { onClose: () => void; onBac
                     );
                   })}
                 </div>
+                </NewRecordSection>
               </NewRecordShell>
             </fieldset>
           </form>

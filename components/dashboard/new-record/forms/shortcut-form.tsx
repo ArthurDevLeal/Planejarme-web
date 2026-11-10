@@ -8,7 +8,7 @@ import { ShortcutFormSchema } from "@/schemas/dashboard/forms/shortcut-form-sche
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
 import { SubjectSelect } from "../controls";
-import { NewRecordField } from "../field";
+import { NewRecordField, NewRecordSection } from "../field";
 import { NewRecordShell } from "../shell";
 import type { DisciplineOption } from "../types";
 import { materialsApi } from "@/api/resources";
@@ -70,6 +70,7 @@ export function ShortcutForm({
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
       <NewRecordShell id="shortcut" onBack={onBack} isSubmitting={isSubmitting}>
+        <NewRecordSection title="Atalho">
         <FormischField of={form} path={["name"]}>
           {(field) => (
             <NewRecordField label="Nome do atalho" htmlFor="shortcut-name" errors={field.errors}>
@@ -115,6 +116,7 @@ export function ShortcutForm({
             </NewRecordField>
           )}
         </FormischField>
+      </NewRecordSection>
       </NewRecordShell>
     </Form>
   );

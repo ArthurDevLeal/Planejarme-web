@@ -68,6 +68,7 @@ export function CalendarioContent() {
                 view={view}
                 cursor={cursor}
                 subjects={subjects.map((s) => s.name)}
+                tones={subjects.map((s, index) => s.tone ?? index)}
                 subject={subject}
                 search={search}
                 onViewChange={setView}

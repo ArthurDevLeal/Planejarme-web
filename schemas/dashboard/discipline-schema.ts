@@ -19,6 +19,8 @@ const baseCreateDisciplineSchema = v.object({
   gradingSystem: v.optional(
     v.pipe(v.string(), v.minLength(1), v.maxLength(50)),
   ),
+  color: v.optional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(5)))),
+  icon: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(40)))),
   userId: v.optional(v.pipe(v.string(), v.minLength(1))),
   days: v.optional(v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.minLength(1))),
   startTime: v.optional(v.pipe(v.string(), v.maxLength(20))),
@@ -81,6 +83,8 @@ export const disciplineSchema = v.object({
   manualAbsences: v.optional(v.pipe(v.number(), v.finite())),
   scheduleAbsences: v.optional(v.pipe(v.number(), v.finite())),
   gradingSystem: v.string(),
+  color: v.optional(v.nullable(v.number())),
+  icon: v.optional(v.nullable(v.string())),
   userId: v.string(),
   semesterId: v.optional(v.nullable(v.string())),
   schedules: v.optional(v.array(scheduleSummarySchema)),

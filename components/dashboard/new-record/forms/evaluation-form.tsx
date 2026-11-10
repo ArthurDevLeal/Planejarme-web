@@ -6,7 +6,7 @@ import { EvaluationFormSchema } from "@/schemas/dashboard/forms/evaluation-form-
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { pillClass } from "../config";
 import { SubjectSelect } from "../controls";
-import { NewRecordField } from "../field";
+import { NewRecordField, NewRecordSection } from "../field";
 import { NewRecordShell } from "../shell";
 import type { DisciplineOption } from "../types";
 
@@ -31,6 +31,7 @@ export function EvaluationForm({
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
       <fieldset disabled={Boolean(integration?.isSaving)} className="contents">
       <NewRecordShell id="evaluation" onBack={onBack}>
+        <NewRecordSection title="Avaliação">
         <FormischField of={form} path={["title"]}>
           {(field) => (
             <NewRecordField label="Nome da avaliação" htmlFor="evaluation-title" errors={field.errors}>
@@ -46,7 +47,6 @@ export function EvaluationForm({
           )}
         </FormischField>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["disciplineId"]}>
             {(field) => (
               <NewRecordField label="Disciplina" htmlFor="evaluation-discipline" errors={field.errors}>
@@ -59,7 +59,10 @@ export function EvaluationForm({
               </NewRecordField>
             )}
           </FormischField>
+        </NewRecordSection>
 
+        <NewRecordSection title="Resultado">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["score"]}>
             {(field) => (
               <NewRecordField label="Nota obtida" htmlFor="evaluation-score" errors={field.errors}>
@@ -75,9 +78,7 @@ export function EvaluationForm({
               </NewRecordField>
             )}
           </FormischField>
-        </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["weight"]}>
             {(field) => (
               <NewRecordField label="Peso da nota" htmlFor="evaluation-weight" errors={field.errors}>
@@ -94,6 +95,7 @@ export function EvaluationForm({
             )}
           </FormischField>
         </div>
+      </NewRecordSection>
       </NewRecordShell>
       </fieldset>
     </Form>

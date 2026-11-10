@@ -5,7 +5,7 @@ import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { CALENDAR_EVENT_KINDS, CalendarEventFormSchema } from "@/schemas/dashboard/forms/event-form-schema";
 import { Form, Field as FormischField, SubmitHandler, useField, useForm } from "@formisch/react";
 import { NewRecordShell } from "../shell";
-import { NewRecordField } from "../field";
+import { NewRecordField, NewRecordSection } from "../field";
 import { pillClass } from "../config";
 import { DateInput, DifficultyPicker, SubjectSelect } from "../controls";
 import type { DisciplineOption } from "../types";
@@ -53,6 +53,7 @@ export function CalendarForm({
   return (
     <Form of={form} onSubmit={handleSubmit} className="flex flex-col gap-2">
       <NewRecordShell id="calendar" onBack={onBack}>
+        <NewRecordSection title="Evento">
         <FormischField of={form} path={["title"]}>
           {(field) => (
             <NewRecordField label="Título" htmlFor="calendar-title" errors={field.errors}>
@@ -97,6 +98,9 @@ export function CalendarForm({
           )}
         </FormischField>
 
+        </NewRecordSection>
+
+        <NewRecordSection title="Quando">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormischField of={form} path={["date"]}>
             {(field) => (
@@ -138,6 +142,7 @@ export function CalendarForm({
             )}
           </FormischField>
         )}
+      </NewRecordSection>
       </NewRecordShell>
     </Form>
   );

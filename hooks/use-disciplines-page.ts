@@ -9,6 +9,7 @@ import { useSetHistoricalAttendance } from "@/hooks/use-schedules";
 import { toast } from "@/components/ui/toast";
 import { ApiException } from "@/types/api";
 import { upgradeAction } from "@/lib/api-errors";
+import { disciplineTone } from "@/lib/discipline-appearance";
 import { disciplineAverage } from "@/hooks/today-dashboard-data";
 import { calculateAbsenceLimit, calculateAbsenceRisk } from "@/lib/absence-rules";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
@@ -67,7 +68,9 @@ export function useDisciplinesPage(semesterId?: string) {
     const result = average === null ? "Sem notas" : average < 7 ? "Reprovado" : "Aprovado";
     const tasks = optimistic.tasks.filter((task) => task.disciplineId === discipline.id && task.status === "COMPLETED").length;
     const isLimitReached = totalLessons > 0 && absences >= totalLessons;
-    return { discipline, name: discipline.name, teacher: discipline.professor ?? "Professor não informado", room: discipline.classroom ?? "Sala não informada", schedule: scheduleLabel(discipline), hasScheduleWarning: (discipline.schedules ?? []).some((schedule) => !schedule.startTime || !schedule.endTime), average: average === null ? "Sem notas" : `${average.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/10`, result, attendanceProgress: frequency, riskStatus: risk.status, isLimitReached, linksCount: discipline.materials?.length ?? 0, completedItemsCount: tasks };
+    const chosen = discipline.color != null || discipline.icon != null;
+    const position = optimistic.disciplines.findIndex((item) => item.id === discipline.id);
+    return { discipline, tone: chosen ? disciplineTone(discipline, position) : undefined, icon: discipline.icon, name: discipline.name, teacher: discipline.professor ?? "Professor não informado", room: discipline.classroom ?? "não informada", schedule: scheduleLabel(discipline), hasScheduleWarning: (discipline.schedules ?? []).some((schedule) => !schedule.startTime || !schedule.endTime), average: average === null ? "Sem notas" : `${average.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/10`, result, attendanceProgress: frequency, riskStatus: risk.status, isLimitReached, linksCount: discipline.materials?.length ?? 0, completedItemsCount: tasks };
   });
 
   async function performAttendance(scheduleId: string, date: string) {

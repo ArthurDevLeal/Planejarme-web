@@ -18,6 +18,8 @@ interface CalendarToolbarProps {
   view: CalendarView;
   cursor: Date;
   subjects: string[];
+  /** Índice de cor de cada disciplina, na mesma ordem de `subjects`. */
+  tones?: number[];
   subject: string;
   search: string;
   onViewChange: (view: CalendarView) => void;
@@ -72,7 +74,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
             const active = subject === name;
             return (
               <Button key={name} type="button" size="sm" aria-pressed={active} variant={active ? "secondary" : "ghost"} onClick={() => props.onSubjectChange(active ? "all" : name)} className="h-9 shrink-0 gap-1.5 px-3">
-                <span className="size-2.5 rounded-full" style={{ backgroundColor: toneAt(index).ink }} aria-hidden />
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: toneAt(props.tones?.[index] ?? index).ink }} aria-hidden />
                 {name}
               </Button>
             );

@@ -5,6 +5,7 @@ import { Dashboard } from "@/components/dashboard";
 import { toneAt } from "@/components/dashboard/tarefas/calendario/utils";
 import { childFolders, filesIn, folderTrail, placeHref, type DrivePlace } from "@/lib/drive-helpers";
 import { IconArrowRight, IconChevronRight, IconPencil, IconShare, IconTrash } from "@tabler/icons-react";
+import { disciplineToneIndex } from "@/lib/discipline-appearance";
 import { useMemo } from "react";
 import { useArquivosContext } from "../visao-geral/context";
 import { DriveLink, FolderTile, ItemMenu } from "./folder-tile";
@@ -61,7 +62,9 @@ export function DriveBrowser({ place }: { place: DrivePlace }) {
   const currentIds = useMemo(() => new Set(disciplines.map((item) => item.id)), [disciplines]);
   const toneIndex = (id: string) => {
     const current = disciplines.findIndex((item) => item.id === id);
-    return current >= 0 ? current : allDisciplines.findIndex((item) => item.id === id);
+    if (current >= 0) return disciplineToneIndex(disciplines[current], current);
+    const past = allDisciplines.findIndex((item) => item.id === id);
+    return disciplineToneIndex(allDisciplines[past], past);
   };
   const counts = (place: DrivePlace) => {
     const items = filesIn(documentMaterials, place).length;

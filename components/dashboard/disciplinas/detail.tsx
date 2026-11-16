@@ -116,11 +116,19 @@ function GradesChart({ evaluations, passingScore }: { evaluations: Evaluation[];
 }
 
 function EvaluationsTab({ evaluations, passingScore, onAdd, disciplineId, today }: { evaluations: Evaluation[]; passingScore: number; onAdd: () => void; disciplineId: string; today: string }) {
+  // Simulado a qualquer hora; perto de uma prova ele também aparece na linha dela.
+  const practice = (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm text-muted-foreground">Treine com questões feitas a partir dos materiais desta disciplina.</p>
+      <QuizAction disciplineId={disciplineId} className="max-md:h-11" />
+    </div>
+  );
   if (evaluations.length === 0) {
-    return <Empty action={<Button variant="outline" onClick={onAdd}><IconNotes /> Lançar nota</Button>}>Nenhuma avaliação nesta disciplina ainda.</Empty>;
+    return <>{practice}<Empty action={<Button variant="outline" onClick={onAdd}><IconNotes /> Lançar nota</Button>}>Nenhuma avaliação nesta disciplina ainda.</Empty></>;
   }
   return (
     <>
+      {practice}
       <ul className="flex flex-col gap-2">
         {evaluations.map((item) => (
           <li key={item.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[22px] bg-foreground/[0.035] p-4">

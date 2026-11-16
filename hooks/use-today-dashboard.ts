@@ -178,7 +178,7 @@ export function useTodayDashboard() {
     return finishCreation(
       perform(
         "create",
-        putEvaluation({ ...input, id, createdAt: timestamp, updatedAt: timestamp }),
+        putEvaluation({ ...input, id, kind: "REGULAR", createdAt: timestamp, updatedAt: timestamp }),
         async () => putEvaluation(await saveEvaluation(input), id),
       ),
       "Nota lançada!",

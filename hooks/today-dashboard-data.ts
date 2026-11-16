@@ -1,4 +1,6 @@
 import type { Assignment, AssignmentGroup, WeekDay } from "@/components/dashboard/visao-hoje/today-card";
+import { VERDICT_SEVERITY } from "@/lib/approval";
+import { severity, VERDICT_LABEL, verdictTone } from "@/lib/verdict";
 import type { Verdict } from "@/components/dashboard/visao-hoje/verdict";
 import { calculateAbsenceLimit, calculateAbsenceRisk } from "@/lib/absence-rules";
 import { academicDate, shiftDate, weekday } from "@/lib/academic-date";
@@ -8,6 +10,8 @@ import type { Evaluation } from "@/schemas/dashboard/evaluation-schema";
 import type { Task } from "@/schemas/dashboard/task-schema";
 
 export function disciplineAverage(discipline: Discipline): number | null {
+  // A API já calcula com a regra da disciplina e sem a prova final.
+  if (discipline.status) return discipline.status.average;
   const graded = (discipline.evaluations ?? []).filter((item) => item.score !== null);
   if (!graded.length) return null;
   if (discipline.gradingSystem === "ARITHMETIC")
@@ -91,6 +95,18 @@ function scheduleVerdict(data: Dashboard, today: string, week: WeekDay[]): Verdi
 function subjectVerdict(data: Dashboard, today: string, subjects: { id: string; name: string; average: number | null }[]): Verdict {
   if (!data.disciplines.length)
     return { tone: "todo", title: "Nenhuma disciplina ainda", description: "Adicione a primeira para acompanhar notas e faltas.", action: { label: "Adicionar disciplina", record: "discipline" } };
+
+  // Com a situação da API, a pior disciplina manda (mesma conta dos cards e dos avisos).
+  const worst = [...data.disciplines].sort((a, b) => severity(b.status) - severity(a.status))[0];
+  if (worst?.status && severity(worst.status) >= VERDICT_SEVERITY.ATTENTION) {
+    const others = data.disciplines.filter((item) => item.id !== worst.id && severity(item.status) >= VERDICT_SEVERITY.ATTENTION).length;
+    return {
+      tone: verdictTone(worst.status.verdict) === "alert" ? "alert" : "todo",
+      title: `${worst.name}: ${VERDICT_LABEL[worst.status.verdict].toLowerCase()}`,
+      description: `${worst.status.reason}${others ? ` E mais ${plural(others, "disciplina pede", "disciplinas pedem")} atenção.` : ""}`,
+      action: { label: "Ver disciplina", href: `/dashboard/disciplinas/${encodeURIComponent(worst.id)}` },
+    };
+  }
 
   const risks = data.disciplines
     .map((discipline) => {

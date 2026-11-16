@@ -2,6 +2,9 @@ import Link from "next/link";
 import { createElement } from "react";
 import { disciplineIcon } from "@/lib/discipline-appearance";
 import { cn } from "@/lib/utils";
+import type { DisciplineStatusPayload } from "@/lib/approval";
+import { TONE_BADGE, VERDICT_LABEL, verdictTone } from "@/lib/verdict";
+import { SituationLine, SituationPair } from "./situation";
 import type { AsyncCardProps } from "../card-state";
 import { DisciplineSkeleton } from "../skeletons/academic";
 import { Dashboard } from "@/components/dashboard";
@@ -43,6 +46,8 @@ export interface DisciplineCardProps extends AsyncCardProps {
   icon?: string | null;
   /** Só cabeçalho, média e frequência: a prévia do formulário de disciplina. */
   compact?: boolean;
+  /** Situação calculada pela API; sem ela (prévia do formulário) o card mostra média e frequência. */
+  status?: DisciplineStatusPayload;
 }
 
 export function DisciplineCard(props: DisciplineCardProps) {
@@ -64,6 +69,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
     tone,
     icon,
     compact = false,
+    status,
     isLoading,
     error,
     isEmpty,
@@ -103,6 +109,17 @@ export function DisciplineCard(props: DisciplineCardProps) {
         </Dashboard.Card.Description>
       </Dashboard.Card.Header>
 
+      {status ? (
+        <Dashboard.Card.Content className="flex flex-col gap-3">
+          <div className="flex justify-end">
+            <p className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", TONE_BADGE[verdictTone(status.verdict)])}>{VERDICT_LABEL[status.verdict]}</p>
+          </div>
+          <dl className="grid grid-cols-2 gap-3">
+            <SituationPair status={status} />
+          </dl>
+          <SituationLine status={status} />
+        </Dashboard.Card.Content>
+      ) : (
       <Dashboard.Card.Content className="flex flex-col gap-2">
         <div>
           <p className="text-xs font-medium text-muted-foreground">Média atual</p>
@@ -136,6 +153,7 @@ export function DisciplineCard(props: DisciplineCardProps) {
           </ProgressTrack>
         </Progress>
       </Dashboard.Card.Content>
+      )}
 
       {!compact && <Dashboard.Card.Footer className="flex flex-col gap-4">
         <div className="flex w-full flex-col items-stretch gap-2 @sm/card:flex-row @sm/card:items-center">

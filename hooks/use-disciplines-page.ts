@@ -12,6 +12,7 @@ import { upgradeAction } from "@/lib/api-errors";
 import { disciplineTone } from "@/lib/discipline-appearance";
 import { disciplineAverage } from "@/hooks/today-dashboard-data";
 import { calculateAbsenceLimit, calculateAbsenceRisk } from "@/lib/absence-rules";
+import { severity } from "@/lib/verdict";
 import type { Dashboard } from "@/schemas/dashboard/dashboard-schema";
 import type { Discipline } from "@/schemas/dashboard/discipline-schema";
 import type { DisciplineFormValues } from "@/schemas/dashboard/forms/discipline-form-schema";
@@ -56,7 +57,7 @@ export function useDisciplinesPage(semesterId?: string) {
 
   const disciplines = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("pt-BR");
-    return optimistic.disciplines.filter((item) => item.name.toLocaleLowerCase("pt-BR").includes(query)).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    return optimistic.disciplines.filter((item) => item.name.toLocaleLowerCase("pt-BR").includes(query)).sort((a, b) => severity(b.status) - severity(a.status) || a.name.localeCompare(b.name, "pt-BR"));
   }, [optimistic.disciplines, search]);
   const cards = disciplines.map((discipline) => {
     const average = disciplineAverage(discipline);
@@ -65,12 +66,12 @@ export function useDisciplinesPage(semesterId?: string) {
     const frequency = totalLessons > 0 ? Math.max(0, ((totalLessons - absences) / totalLessons) * 100) : 0;
     const limit = calculateAbsenceLimit(totalLessons, optimistic.user.maxAbsencePct);
     const risk = calculateAbsenceRisk(absences, limit);
-    const result = average === null ? "Sem notas" : average < 7 ? "Reprovado" : "Aprovado";
+    const result = average === null ? "Sem notas" : average < (discipline.status?.rule.passingScore ?? optimistic.user.passingScore ?? 7) ? "Reprovado" : "Aprovado";
     const tasks = optimistic.tasks.filter((task) => task.disciplineId === discipline.id && task.status === "COMPLETED").length;
     const isLimitReached = totalLessons > 0 && absences >= totalLessons;
     const chosen = discipline.color != null || discipline.icon != null;
     const position = optimistic.disciplines.findIndex((item) => item.id === discipline.id);
-    return { discipline, tone: chosen ? disciplineTone(discipline, position) : undefined, icon: discipline.icon, name: discipline.name, teacher: discipline.professor ?? "Professor não informado", room: discipline.classroom ?? "não informada", schedule: scheduleLabel(discipline), hasScheduleWarning: (discipline.schedules ?? []).some((schedule) => !schedule.startTime || !schedule.endTime), average: average === null ? "Sem notas" : `${average.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/10`, result, attendanceProgress: frequency, riskStatus: risk.status, isLimitReached, linksCount: discipline.materials?.length ?? 0, completedItemsCount: tasks };
+    return { discipline, tone: chosen ? disciplineTone(discipline, position) : undefined, icon: discipline.icon, name: discipline.name, teacher: discipline.professor ?? "Professor não informado", room: discipline.classroom ?? "não informada", schedule: scheduleLabel(discipline), hasScheduleWarning: (discipline.schedules ?? []).some((schedule) => !schedule.startTime || !schedule.endTime), average: average === null ? "Sem notas" : `${average.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/10`, result, attendanceProgress: frequency, riskStatus: risk.status, isLimitReached, linksCount: discipline.materials?.length ?? 0, completedItemsCount: tasks, status: discipline.status };
   });
 
   async function performAttendance(scheduleId: string, date: string) {

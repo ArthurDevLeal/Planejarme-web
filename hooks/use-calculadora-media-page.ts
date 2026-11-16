@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useTransition } from "react";
+import { finalExamAverage, neededOnFinalExam, resolveRule } from "@/lib/approval";
 import { useUserDashboard } from "@/hooks/use-user-dashboard";
 import { disciplinesApi, evaluationsApi } from "@/api/resources";
 import { academicDate } from "@/lib/academic-date";
@@ -10,11 +11,11 @@ import {
   calculateCurrentAverage,
   calculateNeededOnNext,
   calculateNeededOnFinal,
+  formatGrade,
   calculateWeightSum,
   getWeightPlanStatus,
   roundGrade,
   type RoundingMode,
-  calculateFinalAverage,
 } from "@/lib/calculadora-helpers";
 
 export interface CalculadoraMediaPageProps {
@@ -31,7 +32,6 @@ export function useCalculadoraMediaPage({
     [dashboard?.disciplines],
   );
 
-  const passingScore = dashboard?.user?.passingScore ?? 7.0;
   const roundingMode: RoundingMode =
     dashboard?.user?.roundingMode ?? "NEAREST";
 
@@ -40,6 +40,18 @@ export function useCalculadoraMediaPage({
     () => disciplines.find((d) => d.id === selectedDisciplineId) ?? null,
     [disciplines, selectedDisciplineId],
   );
+  // Regra da disciplina (ou o padrão do usuário): mesma conta do painel de risco.
+  const rule = useMemo(
+    () => resolveRule(selectedDiscipline ?? {}, { passingScore: dashboard?.user?.passingScore ?? 7, maxAbsencePct: dashboard?.user?.maxAbsencePct ?? 25 }),
+    [selectedDiscipline, dashboard?.user?.passingScore, dashboard?.user?.maxAbsencePct],
+  );
+  const passingScore = rule.passingScore;
+  const finalFormula =
+    rule.finalExamWeight >= 1
+      ? `A nota da final substitui a média; passa com ${formatGrade(rule.finalPassingScore, roundingMode)}`
+      : rule.finalExamWeight === 0.5
+        ? `Média final = (Média semestral + Nota da final) / 2; passa com ${formatGrade(rule.finalPassingScore, roundingMode)}`
+        : `A final vale ${Math.round(rule.finalExamWeight * 100)}% da média final; passa com ${formatGrade(rule.finalPassingScore, roundingMode)}`;
 
   const [tipo, setTipo] = useState<"simples" | "ponderado">("simples");
   const [evaluations, setEvaluations] = useState<AvaliacaoSimulada[]>([]);
@@ -61,7 +73,7 @@ export function useCalculadoraMediaPage({
       const isWeighted = selectedDiscipline.gradingSystem === "WEIGHTED";
       setTipo(isWeighted ? "ponderado" : "simples");
 
-      setEvaluations((selectedDiscipline.evaluations ?? []).map((ev) => fromEvaluationToSimulada(ev)));
+      setEvaluations((selectedDiscipline.evaluations ?? []).filter((ev) => ev.kind !== "FINAL").map((ev) => fromEvaluationToSimulada(ev)));
     }
   }
 
@@ -197,8 +209,19 @@ export function useCalculadoraMediaPage({
   );
 
   const finalGradeStatus = useMemo(
-    () => calculateNeededOnFinal(currentAverage, passingScore, roundingMode),
-    [currentAverage, passingScore, roundingMode],
+    () => {
+      if (currentAverage === null || currentAverage >= passingScore || !rule.hasFinalExam) {
+        return calculateNeededOnFinal(currentAverage, passingScore, roundingMode);
+      }
+      if (rule.finalMinAverage !== null && currentAverage < rule.finalMinAverage) {
+        return { needed: null, scoreText: "—", description: `Média abaixo de ${formatGrade(rule.finalMinAverage, roundingMode)}: sem direito à prova final.` };
+      }
+      const needed = neededOnFinalExam(currentAverage, rule);
+      return needed > 10
+        ? { needed, scoreText: "> 10", description: "Média semestral insuficiente para recuperação na prova final." }
+        : { needed, scoreText: `${formatGrade(needed, roundingMode)}/10`, description: `Você precisa de pelo menos ${formatGrade(needed, roundingMode)} na prova final.` };
+    },
+    [currentAverage, passingScore, roundingMode, rule],
   );
 
   const totalWeightPercent = useMemo(
@@ -212,11 +235,11 @@ export function useCalculadoraMediaPage({
     if (Number.isNaN(grade) || grade < 0 || grade > 10) return;
 
     const avg = currentAverage ?? 0;
-    const finalAvg = calculateFinalAverage(avg, grade);
+    const finalAvg = finalExamAverage(avg, grade, rule);
 
     setFinalSimulationResult({
       calculatedAverage: roundGrade(finalAvg, roundingMode),
-      passed: finalAvg >= passingScore,
+      passed: finalAvg >= rule.finalPassingScore,
     });
   }
 
@@ -242,6 +265,7 @@ export function useCalculadoraMediaPage({
     finalSimulationResult,
     handleCalculateFinal,
     passingScore,
+    finalFormula,
     roundingMode,
     isLoading,
     error: error ? error.message : null,

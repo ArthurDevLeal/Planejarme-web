@@ -62,7 +62,7 @@ export function FinalGradeCard(state: AsyncCardProps = {}) {
               </Button>
             </div>
             <p className="text-xs font-light text-primary-foreground/80">
-              Média final = (Média semestral + Nota da final) / 2
+              {calc?.finalFormula ?? "Média final = (Média semestral + Nota da final) / 2"}
             </p>
 
             {calc?.finalSimulationResult && (

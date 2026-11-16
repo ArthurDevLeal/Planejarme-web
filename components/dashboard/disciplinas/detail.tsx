@@ -45,6 +45,8 @@ import type { TaskFormValues } from "@/schemas/dashboard/forms/task-form-schema"
 import type { Task } from "@/schemas/dashboard/task-schema";
 import { ApiException } from "@/types/api";
 import { DisciplineAbsenceCalendar } from "./absence-calendar";
+import { RuleDialog } from "./rule-dialog";
+import { HowWeGotHere, RuleButton, SituationLine, SituationPair } from "./situation";
 
 const TABS = [
   { id: "avaliacoes", label: "Avaliações" },
@@ -262,6 +264,7 @@ export function DisciplineDetail({ id }: { id: string }) {
   const { createTask: saveTask, isCreating: savingTask } = useCreateTask();
   const { createEvaluation: saveEvaluation, isCreating: savingEvaluation } = useCreateEvaluation();
   const [adding, setAdding] = useState<Adding | null>(null);
+  const [ruleOpen, setRuleOpen] = useState(false);
 
   const discipline = screen.disciplines.find((item) => item.id === id);
 
@@ -353,6 +356,31 @@ export function DisciplineDetail({ id }: { id: string }) {
           <Dashboard.Card aria-label="Resumo da disciplina">
             {/* No celular o subtítulo do cabeçalho some; os dados da disciplina continuam aqui. */}
             <p className="text-sm text-muted-foreground md:hidden">{details}</p>
+            {discipline.status ? (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3 @lg/card:flex-row @lg/card:items-center @lg/card:justify-between">
+                  <SituationLine status={discipline.status} className="text-base" />
+                  <RuleButton onClick={() => setRuleOpen(true)} />
+                </div>
+                <dl className="grid grid-cols-1 gap-3 @lg/card:grid-cols-3">
+                  <SituationPair status={discipline.status} />
+                  <Well label="Próxima avaliação">
+                    {next ? (
+                      <>
+                        <p className="truncate text-2xl font-bold tracking-tight">{day(next.date)}</p>
+                        <p className="truncate text-xs text-muted-foreground">{next.title}</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-2xl font-bold tracking-tight text-muted-foreground">Nenhuma</p>
+                        <p className="text-xs text-muted-foreground">Sem avaliação marcada sem nota</p>
+                      </>
+                    )}
+                  </Well>
+                </dl>
+                <HowWeGotHere status={discipline.status} evaluations={evaluations} />
+              </div>
+            ) : (
             <dl className="grid grid-cols-1 gap-3 @lg/card:grid-cols-3">
               <Well label="Nota atual">
                 <p className={cn("text-2xl font-bold tracking-tight tabular-nums", average === null ? "text-muted-foreground" : average >= user.passingScore ? "text-affirmative" : "text-destructive")}>
@@ -380,6 +408,7 @@ export function DisciplineDetail({ id }: { id: string }) {
                 )}
               </Well>
             </dl>
+            )}
           </Dashboard.Card>
 
           <Dashboard.Card aria-labelledby="discipline-evolution">
@@ -387,7 +416,7 @@ export function DisciplineDetail({ id }: { id: string }) {
               <Dashboard.Card.Title id="discipline-evolution">Evolução das notas</Dashboard.Card.Title>
               <Dashboard.Card.Description>Cada ponto é uma avaliação com nota, em ordem de data.</Dashboard.Card.Description>
             </Dashboard.Card.Header>
-            <GradesChart evaluations={evaluations} passingScore={user.passingScore} />
+            <GradesChart evaluations={evaluations.filter((item) => item.kind !== "FINAL")} passingScore={discipline.status?.rule.passingScore ?? user.passingScore} />
           </Dashboard.Card>
 
           <Tabs.Root value={tab} onValueChange={(value) => router.replace(`?aba=${value}`, { scroll: false })} className="flex min-w-0 flex-col gap-4">
@@ -422,6 +451,7 @@ export function DisciplineDetail({ id }: { id: string }) {
             description={ADDING[adding ?? "task"].description}
           />
         </RecordIntegrationContext.Provider>
+        <RuleDialog discipline={discipline} defaults={{ passingScore: user.passingScore, maxAbsencePct: user.maxAbsencePct }} open={ruleOpen} onOpenChange={setRuleOpen} onSaved={() => void screen.refetch()} />
         {screen.selectedDiscipline && (
           <DisciplineAbsenceCalendar discipline={screen.selectedDiscipline} open={screen.absenceOpen} onOpenChange={screen.setAbsenceOpen} onRegister={screen.performAttendance} saving={screen.pendingKeys.size > 0} />
         )}

@@ -3,6 +3,20 @@ import { scheduleSchema } from "./schedule-schema";
 import { materialSchema } from "./material-schema";
 import { evaluationSchema } from "./evaluation-schema";
 import * as v from "valibot";
+import type { DisciplineStatusPayload } from "@/lib/approval";
+
+const nullableGrade = v.optional(v.nullable(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(10))));
+
+/** Regra de aprovação da disciplina; nulo herda o padrão do usuário. */
+export const disciplineRuleSchema = v.object({
+  passingScore: nullableGrade,
+  maxAbsencePct: v.optional(v.nullable(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(100)))),
+  hasFinalExam: v.optional(v.nullable(v.boolean())),
+  finalMinAverage: nullableGrade,
+  finalPassingScore: nullableGrade,
+  finalExamWeight: v.optional(v.nullable(v.pipe(v.number(), v.finite(), v.minValue(0.05), v.maxValue(1)))),
+});
+export type DisciplineRule = v.InferOutput<typeof disciplineRuleSchema>;
 
 const baseCreateDisciplineSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
@@ -21,6 +35,7 @@ const baseCreateDisciplineSchema = v.object({
   ),
   color: v.optional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(5)))),
   icon: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(40)))),
+  ...disciplineRuleSchema.entries,
   userId: v.optional(v.pipe(v.string(), v.minLength(1))),
   days: v.optional(v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.minLength(1))),
   startTime: v.optional(v.pipe(v.string(), v.maxLength(20))),
@@ -85,6 +100,15 @@ export const disciplineSchema = v.object({
   gradingSystem: v.string(),
   color: v.optional(v.nullable(v.number())),
   icon: v.optional(v.nullable(v.string())),
+  ...disciplineRuleSchema.entries,
+  importedFromTemplateId: v.optional(v.nullable(v.string())),
+  // Situação calculada pela API (lib/approval.ts); só vem quando a lista inclui avaliações e horários.
+  status: v.optional(
+    v.custom<DisciplineStatusPayload>(
+      (value) => typeof value === "object" && value !== null && typeof (value as { verdict?: unknown }).verdict === "string",
+      "Situação da disciplina inválida.",
+    ),
+  ),
   userId: v.string(),
   semesterId: v.optional(v.nullable(v.string())),
   schedules: v.optional(v.array(scheduleSummarySchema)),

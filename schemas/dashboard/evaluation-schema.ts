@@ -12,6 +12,7 @@ export const createEvaluationSchema = v.object({
   ),
   score: v.optional(v.pipe(v.pipe(v.number(), v.finite()), v.minValue(0), v.maxValue(10))),
   date: dateStringSchema,
+  kind: v.optional(v.picklist(["REGULAR", "FINAL"])),
   disciplineId: v.pipe(v.string(), v.minLength(1)),
 });
 export type CreateEvaluationInput = v.InferOutput<
@@ -31,6 +32,7 @@ export const evaluationSchema = v.object({
   weight: v.pipe(v.number(), v.finite()),
   score: v.nullable(v.pipe(v.number(), v.finite())),
   date: serializedDateSchema,
+  kind: v.optional(v.picklist(["REGULAR", "FINAL"]), "REGULAR"),
   disciplineId: v.string(),
   createdAt: serializedDateSchema,
   updatedAt: serializedDateSchema,

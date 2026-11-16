@@ -33,3 +33,9 @@ export function useRetryQuiz(id: string) {
   );
   return { retryQuiz: trigger, isRetrying: isMutating, error, reset };
 }
+
+/** Todos os simulados do aluno (página Simulados). */
+export function useAllQuizzes() {
+  const { data, ...state } = useApiQuery(routes.quizzes.collection, quizzesApi.list);
+  return { quizzes: data?.quizzes, usage: data?.usage, ...state };
+}

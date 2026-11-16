@@ -10,6 +10,7 @@ import {
   IconCalendarX,
   IconChartBar,
   IconChecklist,
+  IconClipboardCheck,
   IconFolder,
   IconGift,
   IconHome,
@@ -40,6 +41,7 @@ export function DashboardSidebar() {
           <Sidebar.Item href="/dashboard/disciplinas" icon={IconBooks}>Minhas disciplinas</Sidebar.Item>
           <Sidebar.Item href="/dashboard/calculadora-media" icon={IconCalculator}>Calculadora média</Sidebar.Item>
           <Sidebar.Item href="/dashboard/faltas" icon={IconCalendarX}>Registro de faltas</Sidebar.Item>
+          <Sidebar.Item href="/dashboard/simulados" icon={IconClipboardCheck}>Simulados</Sidebar.Item>
         </Sidebar.Group>
 
         <Sidebar.Group label="Tarefas e prazos">

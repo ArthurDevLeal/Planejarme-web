@@ -1,4 +1,5 @@
 import { getRef } from "@/lib/referral";
+import { takeReturnTo } from "@/lib/auth/return-to";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -49,7 +50,8 @@ export function FormComp() {
 
     try {
       await signIn({ email: formData.email, password: formData.password });
-      router.push("/planos");
+      // Quem veio por um link (ex.: link da turma) volta para ele em vez de ir à escolha de plano.
+      router.push(takeReturnTo() ?? "/planos");
     } catch {
       toast.add({ title: "Conta criada!", description: "Entre com seu e-mail e senha para continuar." });
       router.push("/auth/login");

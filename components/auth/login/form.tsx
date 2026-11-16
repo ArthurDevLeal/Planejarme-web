@@ -10,6 +10,7 @@ import { ApiException } from "@/types/api";
 import { usersApi } from "@/api/resources";
 import { routes } from "@/api/routes";
 import { isAccountConfigured, markAccountConfigured } from "@/lib/auth/account-config";
+import { takeReturnTo } from "@/lib/auth/return-to";
 import { Form, Field as FormischField, SubmitHandler, useForm } from "@formisch/react";
 import { IconLoader2, IconLogin } from "@tabler/icons-react";
 import Link from "next/link";
@@ -47,10 +48,14 @@ export function FormComp() {
         description: isConfigured ? "Seja bem-vindo de volta!" : "Vamos configurar seus estudos!",
       });
 
-      if (!isConfigured) {
+      // Um link de retorno (ex.: link da turma) vale até para conta sem configuração: importar já a configura.
+      const back = takeReturnTo();
+      if (isConfigured) markAccountConfigured();
+      if (back) {
+        router.push(back);
+      } else if (!isConfigured) {
         router.push("/steps/1");
       } else {
-        markAccountConfigured();
         const redirect = searchParams.get("redirect");
         router.push(redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/dashboard/visao-hoje");
       }

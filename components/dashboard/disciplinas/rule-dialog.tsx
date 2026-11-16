@@ -124,7 +124,7 @@ export function RuleDialog({ discipline, defaults, open, onOpenChange, onSaved }
         <SegmentedSwitch aria-label="Modelo de regra" value={preset} onValueChange={choose} options={PRESET_OPTIONS} className="w-full justify-start" />
 
         {/* A regra em uma frase: é o que o aluno compara com o plano de ensino. */}
-        <p aria-live="polite" className="rounded-[22px] bg-foreground/[0.035] p-4 text-[15px] font-medium leading-6 text-foreground">
+        <p aria-live="polite" className="rounded-[22px] bg-foreground/[0.035] p-4 text-base font-medium leading-6 text-foreground">
           {describeRule(rule, discipline.workloadHours)}
         </p>
 

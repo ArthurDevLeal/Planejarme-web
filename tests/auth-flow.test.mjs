@@ -153,7 +153,7 @@ test("RN04: isAccountConfigured detecta corretamente contas configuradas e não 
 
 test("RN05: Componentes de Auth e Steps redirecionam para as rotas corretas", () => {
   const registerContent = fs.readFileSync(path.join(__dirname, "../components/auth/register/form.tsx"), "utf8");
-  assert.ok(registerContent.includes('router.push("/planos")'), "Register deve mostrar a escolha de plano antes da configuração");
+  assert.ok(registerContent.includes('router.push(takeReturnTo() ?? "/planos")'), "Register mostra a escolha de plano, salvo quem volta para um link (ex.: link da turma)");
   const planChoice = fs.readFileSync(path.join(__dirname, "../components/onboarding/plan-choice.tsx"), "utf8");
   assert.ok(planChoice.includes('const NEXT = "/steps/1"'), "Quem segue no gratuito vai para /steps/1");
   assert.ok(registerContent.includes("useSignIn"), "Register deve invocar auto sign-in");

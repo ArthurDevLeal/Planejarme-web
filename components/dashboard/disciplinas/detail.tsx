@@ -44,7 +44,11 @@ import type { EvaluationFormValues } from "@/schemas/dashboard/forms/evaluation-
 import type { TaskFormValues } from "@/schemas/dashboard/forms/task-form-schema";
 import type { Task } from "@/schemas/dashboard/task-schema";
 import { ApiException } from "@/types/api";
+import { QuizHistory } from "@/components/dashboard/simulado/history";
+import { QuizAction } from "@/components/dashboard/simulado/quiz-action";
+import { isQuizOfferable } from "@/lib/quiz-offer";
 import { DisciplineAbsenceCalendar } from "./absence-calendar";
+import { ClassLink } from "./class-link";
 import { RuleDialog } from "./rule-dialog";
 import { HowWeGotHere, RuleButton, SituationLine, SituationPair } from "./situation";
 
@@ -111,24 +115,30 @@ function GradesChart({ evaluations, passingScore }: { evaluations: Evaluation[];
   );
 }
 
-function EvaluationsTab({ evaluations, passingScore, onAdd }: { evaluations: Evaluation[]; passingScore: number; onAdd: () => void }) {
+function EvaluationsTab({ evaluations, passingScore, onAdd, disciplineId, today }: { evaluations: Evaluation[]; passingScore: number; onAdd: () => void; disciplineId: string; today: string }) {
   if (evaluations.length === 0) {
     return <Empty action={<Button variant="outline" onClick={onAdd}><IconNotes /> Lançar nota</Button>}>Nenhuma avaliação nesta disciplina ainda.</Empty>;
   }
   return (
-    <ul className="flex flex-col gap-2">
-      {evaluations.map((item) => (
-        <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 rounded-[22px] bg-foreground/[0.035] p-4">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{item.title}</p>
-            <p className="text-xs text-muted-foreground">{day(item.date)} · peso {item.weight.toLocaleString("pt-BR")}</p>
-          </div>
-          <p className={cn("shrink-0 text-2xl font-bold tracking-tight tabular-nums", item.score === null ? "text-muted-foreground" : item.score >= passingScore ? "text-affirmative" : "text-destructive")}>
-            {item.score === null ? <span className="text-sm font-medium">Sem nota</span> : grade(item.score)}
-          </p>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-col gap-2">
+        {evaluations.map((item) => (
+          <li key={item.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[22px] bg-foreground/[0.035] p-4">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{item.title}</p>
+              <p className="text-xs text-muted-foreground">{day(item.date)} · peso {item.weight.toLocaleString("pt-BR")}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              {isQuizOfferable(item, today) && <QuizAction disciplineId={disciplineId} evaluationId={item.id} evaluationTitle={item.title} size="sm" className="max-md:h-11 max-md:px-4" />}
+              <p className={cn("text-2xl font-bold tracking-tight tabular-nums", item.score === null ? "text-muted-foreground" : item.score >= passingScore ? "text-affirmative" : "text-destructive")}>
+                {item.score === null ? <span className="text-sm font-medium">Sem nota</span> : grade(item.score)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <QuizHistory disciplineId={disciplineId} />
+    </>
   );
 }
 
@@ -221,6 +231,7 @@ function SharingTab({ discipline }: { discipline: Discipline }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <ClassLink disciplineId={discipline.id} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Quem recebe vê os materiais e as pastas desta disciplina. Notas, faltas e tarefas não são compartilhadas.</p>
         <Button variant="outline" onClick={share}><IconShare /> Compartilhar disciplina</Button>
@@ -432,7 +443,7 @@ export function DisciplineDetail({ id }: { id: string }) {
               ))}
             </Tabs.List>
 
-            <Tabs.Panel value="avaliacoes"><Dashboard.Card aria-label="Avaliações"><EvaluationsTab evaluations={evaluations} passingScore={user.passingScore} onAdd={() => setAdding("evaluation")} /></Dashboard.Card></Tabs.Panel>
+            <Tabs.Panel value="avaliacoes"><Dashboard.Card aria-label="Avaliações"><EvaluationsTab evaluations={evaluations} passingScore={user.passingScore} onAdd={() => setAdding("evaluation")} disciplineId={discipline.id} today={today} /></Dashboard.Card></Tabs.Panel>
             <Tabs.Panel value="tarefas"><Dashboard.Card aria-label="Tarefas"><TasksTab tasks={tasks} today={today} onAdd={() => setAdding("task")} /></Dashboard.Card></Tabs.Panel>
             <Tabs.Panel value="materiais"><MaterialsTab discipline={discipline} /></Tabs.Panel>
             <Tabs.Panel value="horarios"><Dashboard.Card aria-label="Horários e presença"><ScheduleTab discipline={discipline} absences={discipline.absences} limit={limit} onRegister={() => screen.openAbsence(discipline)} /></Dashboard.Card></Tabs.Panel>

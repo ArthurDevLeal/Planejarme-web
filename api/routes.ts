@@ -42,6 +42,7 @@ export const routes = {
       `/semesters/${encodeURIComponent(semesterId)}/current`,
     copy: (semesterId: string) =>
       `/semesters/${encodeURIComponent(semesterId)}/copy`,
+    wrapped: (semesterId: string) => `/semesters/${encodeURIComponent(semesterId)}/wrapped`,
   },
   disciplines: {
     collection: "/disciplines",
@@ -49,6 +50,8 @@ export const routes = {
       `/disciplines/user/${encodeURIComponent(userId)}`,
     byId: (disciplineId: string) =>
       `/disciplines/${encodeURIComponent(disciplineId)}`,
+    classTemplate: (disciplineId: string) =>
+      `/disciplines/${encodeURIComponent(disciplineId)}/class-template`,
   },
   evaluations: {
     collection: "/evaluations",
@@ -139,5 +142,16 @@ export const routes = {
     collection: "/public/shares",
     byToken: (token: string) => `/public/shares/${encodeURIComponent(token)}`,
     file: (token: string, fileId: string) => `/public/shares/${encodeURIComponent(token)}/files/${encodeURIComponent(fileId)}`,
+  },
+  classTemplates: {
+    preview: (token: string) => `/public/class/${encodeURIComponent(token)}`,
+    import: (token: string) => `/class/${encodeURIComponent(token)}/import`,
+  },
+  quizzes: {
+    collection: "/quizzes",
+    byDiscipline: (disciplineId: string) => `/quizzes?disciplineId=${encodeURIComponent(disciplineId)}`,
+    byId: (quizId: string) => `/quizzes/${encodeURIComponent(quizId)}`,
+    answers: (quizId: string) => `/quizzes/${encodeURIComponent(quizId)}/answers`,
+    retry: (quizId: string) => `/quizzes/${encodeURIComponent(quizId)}/retry`,
   },
 } as const;

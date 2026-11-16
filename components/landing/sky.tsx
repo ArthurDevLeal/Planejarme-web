@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { attachSkyCanvas, setSkyOverride, SKIES, type Sky } from "@/components/ui/sky-shader";
+import { mixSky } from "@/lib/skies";
 
 // O dia da página: manhã no topo, tarde nos recursos, noite na seção escura e manhã de novo no fim.
 // Os pontos são frações do scroll total; a noite fica parada num trecho para a seção escura inteira ser noite.
@@ -15,17 +16,13 @@ const DAY: [number, Sky][] = [
   [1, SKIES.manha],
 ];
 
-const channels = (hex: string) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
-const mix = (from: string, to: string, amount: number) =>
-  `#${channels(from).map((value, index) => Math.round(value + (channels(to)[index] - value) * amount).toString(16).padStart(2, "0")).join("")}`;
-
 export function skyAt(progress: number): Sky {
   const next = DAY.findIndex(([stop]) => stop >= progress);
   if (next <= 0) return DAY[0][1];
   const [fromStop, from] = DAY[next - 1];
   const [toStop, to] = DAY[next];
   const amount = (progress - fromStop) / (toStop - fromStop);
-  return { back: mix(from.back, to.back, amount), colors: from.colors.map((color, index) => mix(color, to.colors[index], amount)) };
+  return mixSky(from, to, amount);
 }
 
 /** O céu do app, fixo atrás da landing. As folhas brancas passam por cima; onde não há folha, ele aparece. */

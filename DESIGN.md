@@ -359,3 +359,18 @@ radii: 22px, 28px, 48px, 9999px
 - Decision: still Sky Shader band with loose icon, title and description; white body with sectioned wells.
 - Why: the old solid blue card broke the One Blue Voice rule and looked unlike the rest of the app.
 - Pages: app.
+
+### 2026-11-16 — Risco por disciplina ("nunca reprove")
+- Decision: cada disciplina mostra duas wells, "Pode faltar mais" e "Precisa na <próxima prova>", mais uma linha de veredito (ícone solto de status + frase da API). Lista de Minhas disciplinas ordenada por risco. O detalhe mostra "Como chegamos nisso" (regra em uma frase, notas, faltas) e o diálogo "Regra de aprovação" com presets e a regra escrita ao vivo.
+- Why: a promessa do produto é responder essas duas perguntas; confiança vem de mostrar a conta.
+- Don't: gauge, anel de progresso, porcentagem gigante sozinha, selo de status repetindo a linha de veredito. Número fica navy; a cor do status vai no ícone e na palavra do veredito.
+- Pages: app.
+
+### 2026-11-16 — Simulado com IA sem cara de IA
+- Decision: o simulado é uma ação da disciplina, no azul da marca, oferecido numa linha perto da prova. Sem roxo, faísca, varinha ou selo "IA".
+- Pages: app.
+
+### 2026-11-16 — Wrapped do semestre
+- Decision: única tela de expressão alta; um fato e um número por cartão sobre o Sky Shader, o céu indo da manhã à noite ao longo dos cartões. Cartão sem dado some.
+- Don't: confete, emoji, dado inventado.
+- Pages: app.

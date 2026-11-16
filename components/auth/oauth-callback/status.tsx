@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { takeReturnTo } from "@/lib/auth/return-to";
 import { setToken } from "@/lib/auth/token";
 import { IconLoader2 } from "@tabler/icons-react";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export function Status() {
     window.history.replaceState(null, "", window.location.pathname);
     setToken(token);
     void mutate(() => true, undefined, { revalidate: false }).then(() =>
-      router.replace(isNew ? "/planos" : "/dashboard/visao-hoje"),
+      router.replace(takeReturnTo() ?? (isNew ? "/planos" : "/dashboard/visao-hoje")),
     );
   }, [token, isNew, mutate, router]);
 

@@ -11,13 +11,8 @@ const GrainGradient = dynamic(() => import("@paper-design/shaders-react").then((
   ssr: false,
 });
 
-export type Sky = { back: string; colors: string[] };
-
-export const SKIES: Record<string, Sky> = {
-  manha: { back: "#123A9E", colors: ["#2F6BFF", "#3FA8FF", "#8FD0FF"] },
-  tarde: { back: "#10308F", colors: ["#245CF0", "#2F6BFF", "#6FA4FF"] },
-  noite: { back: "#1B2478", colors: ["#2F4BDB", "#4B5BEA", "#8C93F0"] },
-};
+import { SKIES, type Sky } from "@/lib/skies";
+export { SKIES, type Sky };
 
 const subscribe = () => () => {};
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const PUBLIC_ROUTES = ["/auth", "/compartilhado", "/steps", "/termos", "/privacidade", "/opengraph-image"];
+const PUBLIC_ROUTES = ["/auth", "/compartilhado", "/turma", "/steps", "/termos", "/privacidade", "/opengraph-image"];
 const PUBLIC_ONLY_ROUTES = ["/auth/login", "/auth/register"];
 const HOME_AUTENTICADO = "/dashboard/visao-hoje";
 

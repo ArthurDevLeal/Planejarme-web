@@ -1,7 +1,7 @@
 import type { ScopedMutator } from "swr";
 import { routes } from "@/api/routes";
 
-export type ApiResource = Exclude<keyof typeof routes, "auth" | "publicShares" | "publicPlans">;
+export type ApiResource = Exclude<keyof typeof routes, "auth" | "publicShares" | "publicPlans" | "classTemplates">;
 const dependencies: Record<ApiResource, ApiResource[]> = {
   users: [
     "users",
@@ -37,6 +37,7 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
   billing: ["billing"],
   affiliates: ["affiliates"],
   admin: ["admin"],
+  quizzes: ["quizzes"],
 };
 
 export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {
@@ -44,7 +45,7 @@ export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {
   if (/^\/users\/[^/]+\/(?:context|disciplines|tasks|usage)(?:\?.*)?$/.test(key)) return true;
   return dependencies[resource].some((name) => {
     const path = routes[name].collection;
-    return key === path || key.startsWith(`${path}/`);
+    return key === path || key.startsWith(`${path}/`) || key.startsWith(`${path}?`);
   });
 }
 

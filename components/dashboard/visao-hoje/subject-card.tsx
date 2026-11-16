@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { IconFilesFilled, IconUsers } from "@tabler/icons-react";
 import type { RecordType } from "../new-record/config";
 import { VerdictLine, type Verdict } from "./verdict";
+import { TodayQuizOffer } from "../simulado/today-offer";
 
 export interface SubjectItem {
   id: string;
@@ -30,6 +31,7 @@ export function SubjectsCard({ subjects, verdict, onRecord, ...state }: Subjects
     >
       <Dashboard.Card.Title>Resumo das disciplinas</Dashboard.Card.Title>
       <VerdictLine verdict={verdict} onRecord={onRecord} />
+      <TodayQuizOffer />
 
       {subjects.length > 0 && <Dashboard.Card.Content className="grid grid-cols-1 gap-3 @lg/card:grid-cols-2">
         {subjects.map((s) => (

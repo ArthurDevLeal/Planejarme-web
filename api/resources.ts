@@ -60,6 +60,9 @@ import {
   type ShareExpiry,
   type ShareTarget,
 } from "@/schemas/dashboard/share-schema";
+import { classImportSchema, classPreviewSchema, classTemplateSchema } from "@/schemas/dashboard/class-template-schema";
+import { wrappedSchema } from "@/schemas/dashboard/wrapped-schema";
+import { createQuizSchema, quizListSchema, quizSchema, submitQuizSchema, type CreateQuizInput, type QuizAnswerInput } from "@/schemas/dashboard/quiz-schema";
 import {
   inboxItemSchema,
   createInboxItemSchema,
@@ -175,6 +178,7 @@ export const semestersApi = {
         }),
       ),
     }),
+  wrapped: (path: string) => request(path, wrappedSchema),
 };
 export const disciplinesApi = resource(
   routes.disciplines,
@@ -283,6 +287,13 @@ export const publicSharesApi = {
     request(`${routes.publicShares.byToken(token)}${folderId ? `?folderId=${encodeURIComponent(folderId)}` : ""}`, sharedContentSchema, { skipAuth: true }),
   fileUrl: (token: string, fileId: string) => request(routes.publicShares.file(token, fileId), sharedFileUrlSchema, { skipAuth: true }),
 };
+export const classTemplatesApi = {
+  get: (path: string) => request(path, v.nullable(classTemplateSchema)),
+  create: (disciplineId: string) => request(routes.disciplines.classTemplate(validId(disciplineId)), classTemplateSchema, { method: "POST" }),
+  revoke: (disciplineId: string) => request(routes.disciplines.classTemplate(validId(disciplineId)), v.null(), { method: "DELETE" }),
+  preview: (path: string) => request(path, classPreviewSchema, { skipAuth: true }),
+  import: (token: string) => request(routes.classTemplates.import(token), classImportSchema, { method: "POST" }),
+};
 export const inboxItemsApi = resource(
   routes.inboxItems,
   inboxItemSchema,
@@ -335,4 +346,15 @@ export const adminApi = {
 
 export const publicApi = {
   plans: (path: string) => request(path, publicPlansSchema, { skipAuth: true }),
+};
+
+export const quizzesApi = {
+  list: (path: string) => request(path, quizListSchema),
+  get: (path: string) => request(path, quizSchema),
+  // A geração leva até ~50 s; o diálogo cancela pelo signal ao fechar.
+  create: (input: CreateQuizInput, signal?: AbortSignal) =>
+    request(routes.quizzes.collection, quizSchema, { ...post(parseInput(createQuizSchema, input)), signal }),
+  submit: (id: string, answers: QuizAnswerInput[]) =>
+    request(routes.quizzes.answers(validId(id)), quizSchema, { method: "PATCH", body: JSON.stringify(parseInput(submitQuizSchema, { answers })) }),
+  retry: (id: string) => request(routes.quizzes.retry(validId(id)), quizSchema, post()),
 };

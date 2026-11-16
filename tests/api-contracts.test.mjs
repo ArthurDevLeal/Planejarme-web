@@ -362,3 +362,43 @@ test("Headers e arrays de headers fornecidos pelo consumidor são preservados", 
     ],
   });
 });
+
+test("link da turma: dono cria, revoga e lê; prévia é pública e import é logado", async () => {
+  const calls = [];
+  const preview = {
+    disciplineName: "Cálculo II", ownerFirstName: "Arthur", professor: null, classroom: "B12", workloadHours: 60,
+    color: 2, icon: null, schedules: [{ dayOfWeek: 1, startTime: "08:00", endTime: null }],
+    evaluations: [{ title: "P1", weight: 2, date: "2026-10-09", kind: "REGULAR" }],
+    gradingSystem: "ARITHMETIC", passingScore: 7, maxAbsencePct: 25, hasFinalExam: false,
+    finalMinAverage: null, finalPassingScore: null, finalExamWeight: null,
+    ruleText: "Média 7.", importCount: 0, ownerReferralCode: null,
+  };
+  const runtime = setup(async (url, options) => {
+    const { pathname } = new URL(url);
+    calls.push([options.method ?? "GET", pathname, options.headers.get("Authorization")]);
+    if (pathname.startsWith("/public/class/")) return envelope(preview);
+    if (pathname.endsWith("/import")) return envelope({ disciplineId: "d2", alreadyImported: false });
+    if (options.method === "DELETE") return envelope(null);
+    return envelope(options.method === "POST" ? { token: "tok", importCount: 0, createdAt: stamp } : null);
+  });
+  const { classTemplatesApi } = runtime.load("@/api/resources");
+  const { routes } = runtime.load("@/api/routes");
+  const { affectedCacheKey } = runtime.load("@/api/invalidate");
+
+  assert.equal(await classTemplatesApi.get(routes.disciplines.classTemplate("d1")), null);
+  assert.equal((await classTemplatesApi.create("d1")).token, "tok");
+  assert.equal(await classTemplatesApi.revoke("d1"), null);
+  assert.equal((await classTemplatesApi.preview(routes.classTemplates.preview("a/b"))).disciplineName, "Cálculo II");
+  assert.deepEqual(await classTemplatesApi.import("tok"), { disciplineId: "d2", alreadyImported: false });
+
+  assert.deepEqual(calls.map(([method, pathname]) => `${method} ${pathname}`), [
+    "GET /disciplines/d1/class-template",
+    "POST /disciplines/d1/class-template",
+    "DELETE /disciplines/d1/class-template",
+    "GET /public/class/a%2Fb",
+    "POST /class/tok/import",
+  ]);
+  assert.equal(calls[3][2], null, "a prévia não manda o token de quem visita");
+  assert.ok(calls[4][2], "o import manda o token");
+  assert.equal(affectedCacheKey("disciplines", routes.disciplines.classTemplate("d1")), true);
+});

@@ -5,6 +5,7 @@ import type { RecordType } from "@/components/dashboard/new-record/config";
 import { RecordIntegrationContext } from "@/components/dashboard/new-record/integration";
 import { useTodayDashboard } from "@/hooks/use-today-dashboard";
 import { AttendanceCheckbox, TaskCheckbox } from "./checkboxes";
+import { WrappedOffer } from "./wrapped-card";
 
 export function TodayContent() {
   const screen = useTodayDashboard();
@@ -33,6 +34,7 @@ export function TodayContent() {
         <div className="flex min-w-0 flex-col gap-5">
           <Dashboard.VisaoHoje.Subjects subjects={screen.subjects} verdict={screen.subjectVerdict} onRecord={openRecord} {...screen.subjectState} />
           <Dashboard.VisaoHoje.Inbox files={screen.inboxFiles} {...screen.inboxState} />
+          <WrappedOffer />
         </div>
       </div>
     </div>

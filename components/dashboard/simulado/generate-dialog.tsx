@@ -16,13 +16,23 @@ import { useMaterialsByDiscipline } from "@/hooks/use-materials";
 import { useQuizzes } from "@/hooks/use-quizzes";
 import { getFileKind } from "@/lib/arquivos-helpers";
 import { cn } from "@/lib/utils";
-import { QUIZ_SIZES, type QuizSize } from "@/schemas/dashboard/quiz-schema";
+import { QUIZ_SIZES, type QuizLevel, type QuizSize } from "@/schemas/dashboard/quiz-schema";
 import { ApiException } from "@/types/api";
 
 // A API só extrai texto de PDF, Word e texto puro; o resto aparece, mas começa desmarcado.
 const READABLE = new Set(["pdf", "word", "text"]);
 // Tempos aproximados das etapas reais da geração (extrair texto, chamar o modelo, validar a saída).
 const STEP_AT_MS = [0, 5_000, 28_000];
+const LEVEL_OPTIONS: { value: QuizLevel; label: string }[] = [
+  { value: "BASIC", label: "Básico" },
+  { value: "MEDIUM", label: "Intermediário" },
+  { value: "ADVANCED", label: "Avançado" },
+];
+const LEVEL_HINT: Record<QuizLevel, string> = {
+  BASIC: "Enunciados curtos e diretos: definições, fórmulas e propriedades.",
+  MEDIUM: "Aplica o conceito num exemplo ou cálculo simples.",
+  ADVANCED: "Enunciados longos com uma situação para interpretar, como em prova difícil. Demora mais para gerar.",
+};
 const SIZE_OPTIONS = QUIZ_SIZES.map((size) => ({ value: String(size) as `${QuizSize}`, label: `${size} questões` }));
 const renews = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", timeZone: "America/Sao_Paulo" });
 
@@ -41,6 +51,7 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
   const { usage } = useQuizzes(open ? disciplineId : null);
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [size, setSize] = useState<`${QuizSize}`>("10");
+  const [level, setLevel] = useState<QuizLevel>("MEDIUM");
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -84,7 +95,7 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
     setStep(0);
     try {
       const quiz = await quizzesApi.create(
-        { disciplineId, evaluationId, materialIds: [...chosen], count: Number(size) as QuizSize },
+        { disciplineId, evaluationId, materialIds: [...chosen], count: Number(size) as QuizSize, level },
         controller.signal,
       );
       if (controller.signal.aborted) return;
@@ -153,6 +164,12 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
                 </ul>
               )}
             </fieldset>
+
+            <div className="flex flex-col gap-2">
+              <span id="quiz-level" className="text-xs font-medium text-muted-foreground">Nível</span>
+              <SegmentedSwitch aria-labelledby="quiz-level" aria-describedby="quiz-level-hint" value={level} onValueChange={setLevel} options={LEVEL_OPTIONS} className="w-full [&>button]:flex-1" />
+              <p id="quiz-level-hint" className="text-xs text-muted-foreground">{LEVEL_HINT[level]}</p>
+            </div>
 
             <div className="flex flex-col gap-2">
               <span id="quiz-size" className="text-xs font-medium text-muted-foreground">Tamanho</span>

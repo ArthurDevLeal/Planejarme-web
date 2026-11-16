@@ -3,6 +3,8 @@ import { serializedDateSchema } from "./shared-schema";
 
 export const QUIZ_SIZES = [10, 15, 20] as const;
 export type QuizSize = (typeof QUIZ_SIZES)[number];
+export const QUIZ_LEVELS = ["BASIC", "MEDIUM", "ADVANCED"] as const;
+export type QuizLevel = (typeof QUIZ_LEVELS)[number];
 
 const status = v.picklist(["READY", "DONE", "FAILED"]);
 const finite = v.pipe(v.number(), v.finite());
@@ -12,6 +14,7 @@ export const createQuizSchema = v.object({
   evaluationId: v.optional(v.pipe(v.string(), v.minLength(1))),
   materialIds: v.optional(v.pipe(v.array(v.pipe(v.string(), v.minLength(1))), v.minLength(1), v.maxLength(30))),
   count: v.picklist(QUIZ_SIZES),
+  level: v.optional(v.picklist(QUIZ_LEVELS)),
 });
 export type CreateQuizInput = v.InferInput<typeof createQuizSchema>;
 

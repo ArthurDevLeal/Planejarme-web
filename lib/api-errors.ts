@@ -181,8 +181,11 @@ export function createApiException(
   // O limite do plano muda com o plano: a frase certa (qual limite, quanto) só a API sabe.
   const planLimit =
     displayCode === ErrorCode.PLAN_LIMIT_REACHED && typeof payload.message === "string" ? payload.message : "";
+  // Limite mensal (429) e serviço fora (503) trazem a frase certa da API (data de renovação, o que fazer).
+  const specific =
+    (status === 429 || status === 503) && serverCode && Object.hasOwn(messages, serverCode) && typeof payload.message === "string" ? payload.message : "";
   return new ApiException(
-    planLimit || (details ? `${messages[displayCode]} ${details}` : messages[displayCode]),
+    planLimit || specific || (details ? `${messages[displayCode]} ${details}` : messages[displayCode]),
     status,
     serverCode ?? displayCode,
     payload.errors,

@@ -126,7 +126,7 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
                 </li>
               ))}
             </ol>
-            <p className="text-xs text-muted-foreground">Pode levar até um minuto. Se fechar, o simulado continua sendo feito e aparece no histórico da disciplina.</p>
+            <p className="text-xs text-muted-foreground">Pode levar um ou dois minutos. Se fechar, o simulado continua sendo feito e aparece no histórico da disciplina.</p>
           </div>
         ) : (
           <div className="flex min-w-0 flex-col gap-5">

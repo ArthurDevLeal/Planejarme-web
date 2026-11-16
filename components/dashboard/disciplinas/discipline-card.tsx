@@ -3,7 +3,6 @@ import { createElement } from "react";
 import { disciplineIcon } from "@/lib/discipline-appearance";
 import { cn } from "@/lib/utils";
 import type { DisciplineStatusPayload } from "@/lib/approval";
-import { TONE_BADGE, VERDICT_LABEL, verdictTone } from "@/lib/verdict";
 import { SituationLine, SituationPair } from "./situation";
 import type { AsyncCardProps } from "../card-state";
 import { DisciplineSkeleton } from "../skeletons/academic";
@@ -111,9 +110,6 @@ export function DisciplineCard(props: DisciplineCardProps) {
 
       {status ? (
         <Dashboard.Card.Content className="flex flex-col gap-3">
-          <div className="flex justify-end">
-            <p className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", TONE_BADGE[verdictTone(status.verdict)])}>{VERDICT_LABEL[status.verdict]}</p>
-          </div>
           <dl className="grid grid-cols-2 gap-3">
             <SituationPair status={status} />
           </dl>

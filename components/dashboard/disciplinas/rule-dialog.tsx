@@ -79,7 +79,7 @@ function NumberField({ id, label, value, placeholder, suffix, onChange, min = 0,
     <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex items-center gap-2">
-        <Input id={id} inputMode="decimal" type="number" step="0.5" min={min} max={max} value={value ?? ""} placeholder={placeholder} onChange={(event) => onChange(toNumber(event.target.value))} />
+        <Input id={id} className="w-full" inputMode="decimal" type="number" step="0.5" min={min} max={max} value={value ?? ""} placeholder={placeholder} onChange={(event) => onChange(toNumber(event.target.value))} />
         {suffix && <span className="shrink-0 text-sm text-muted-foreground">{suffix}</span>}
       </div>
     </div>
@@ -138,8 +138,8 @@ export function RuleDialog({ discipline, defaults, open, onOpenChange, onSaved }
               options={[{ value: "ARITHMETIC", label: "Média simples" }, { value: "WEIGHTED", label: "Média ponderada" }]}
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <NumberField id="rule-passing" label="Média para aprovar" value={form.passingScore} placeholder={`${defaults.passingScore} (seu padrão)`} onChange={(value) => set({ passingScore: value })} />
-              <NumberField id="rule-absence" label="Faltas permitidas" suffix="%" max={100} value={form.maxAbsencePct} placeholder={`${defaults.maxAbsencePct} (seu padrão)`} onChange={(value) => set({ maxAbsencePct: value })} />
+              <NumberField id="rule-passing" label="Média para aprovar" value={form.passingScore} placeholder={String(defaults.passingScore)} onChange={(value) => set({ passingScore: value })} />
+              <NumberField id="rule-absence" label="Faltas permitidas" suffix="%" max={100} value={form.maxAbsencePct} placeholder={String(defaults.maxAbsencePct)} onChange={(value) => set({ maxAbsencePct: value })} />
             </div>
             <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
               <Checkbox checked={rule.hasFinalExam} onCheckedChange={(checked) => set({ hasFinalExam: checked === true })} />
@@ -147,8 +147,8 @@ export function RuleDialog({ discipline, defaults, open, onOpenChange, onSaved }
             </label>
             {rule.hasFinalExam && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <NumberField id="rule-final-min" label="Média mínima para fazer a final" value={form.finalMinAverage} placeholder="Sem mínimo" onChange={(value) => set({ finalMinAverage: value })} />
-                <NumberField id="rule-final-pass" label="Média para passar na final" value={form.finalPassingScore} placeholder={`${rule.passingScore} (igual à aprovação)`} onChange={(value) => set({ finalPassingScore: value })} />
+                <NumberField id="rule-final-min" label="Média mínima para fazer a final" value={form.finalMinAverage} placeholder="—" onChange={(value) => set({ finalMinAverage: value })} />
+                <NumberField id="rule-final-pass" label="Média para passar na final" value={form.finalPassingScore} placeholder={String(rule.passingScore)} onChange={(value) => set({ finalPassingScore: value })} />
                 <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
                   <Label htmlFor="rule-final-weight">Como a final entra na média</Label>
                   <select

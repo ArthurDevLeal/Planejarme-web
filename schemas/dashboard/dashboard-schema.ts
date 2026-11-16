@@ -21,6 +21,7 @@ export const userContextSchema = v.object({
     "maxAbsencePct",
     "roundingMode",
     "defaultGradingSystem",
+    "riskEmails",
   ]),
 });
 export type UserContext = v.InferOutput<typeof userContextSchema>;

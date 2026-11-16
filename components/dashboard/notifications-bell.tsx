@@ -6,7 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { useMarkAllNotificationsAsRead, useNotifications } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
-import { IconBell, IconCalendarDue, IconChecklist } from "@tabler/icons-react";
+import { IconAlertTriangle, IconBell, IconCalendarDue, IconCalendarX, IconChecklist, IconFlag } from "@tabler/icons-react";
+
+// Avisos de risco (RISK_GRADE, RISK_ABSENCE, FINAL_EXAM) ganham ícone próprio; o resto segue como antes.
+const NOTIFICATION_ICON: Record<string, typeof IconBell> = {
+  EXAM_SOON: IconCalendarDue,
+  RISK_GRADE: IconAlertTriangle,
+  RISK_ABSENCE: IconCalendarX,
+  FINAL_EXAM: IconFlag,
+};
 import { useSWRConfig } from "swr";
 
 const relative = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
@@ -65,12 +73,12 @@ export function NotificationsBell({ className }: { className?: string }) {
 
         {latest.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Nada por aqui. Avisamos quando uma tarefa ou prova estiver chegando.
+            Nada por aqui. Avisamos quando uma prova ou tarefa estiver chegando, ou quando uma disciplina pedir atenção.
           </p>
         ) : (
           <ul className="-mx-2 flex max-h-96 flex-col overflow-y-auto">
             {latest.map((item) => {
-              const Icon = item.type === "EXAM_SOON" ? IconCalendarDue : IconChecklist;
+              const Icon = NOTIFICATION_ICON[item.type] ?? IconChecklist;
               return (
                 <li key={item.id}>
                   <button

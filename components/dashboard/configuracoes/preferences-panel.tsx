@@ -2,6 +2,7 @@
 
 import { Card } from "@/components/dashboard/card";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { useSettings } from "./context";
@@ -91,6 +92,17 @@ export function PreferencesPanel() {
             aria-label="Arredondamento das notas"
           />
         </SettingsField>
+        <label className="flex min-h-11 items-start gap-3 text-sm">
+          <Checkbox
+            className="mt-0.5"
+            checked={preferences.riskEmails === "true"}
+            onCheckedChange={(checked) => updatePreferencesField("riskEmails", String(checked === true))}
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="font-medium text-foreground">Avisos de risco por e-mail</span>
+            <span className="text-muted-foreground">No máximo um e-mail por dia, só quando uma disciplina corre risco de reprovar por nota ou falta.</span>
+          </span>
+        </label>
       </Card.Content>
 
       <div className="flex flex-wrap items-center justify-end gap-3">

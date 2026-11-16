@@ -23,6 +23,7 @@ export const updateUserSchema = v.object({
   maxAbsencePct: v.optional(v.pipe(v.number(), v.finite())),
   defaultGradingSystem: v.optional(v.picklist(["ARITHMETIC", "WEIGHTED"])),
   roundingMode: v.optional(v.picklist(["NEAREST", "UP", "DOWN"])),
+  riskEmails: v.optional(v.boolean()),
 });
 export type UpdateUserInput = v.InferOutput<typeof updateUserSchema>;
 
@@ -50,6 +51,7 @@ export const userSchema = v.object({
   maxAbsencePct: v.pipe(v.number(), v.finite()),
   defaultGradingSystem: v.optional(v.nullable(v.picklist(["ARITHMETIC", "WEIGHTED"]))),
   roundingMode: v.optional(v.picklist(["NEAREST", "UP", "DOWN"])),
+  riskEmails: v.optional(v.boolean()),
   createdAt: serializedDateSchema,
   updatedAt: serializedDateSchema,
 });

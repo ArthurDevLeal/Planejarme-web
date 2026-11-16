@@ -26,6 +26,8 @@ export interface SettingsPreferencesForm {
   maxAbsencePct: string;
   defaultGradingSystem: "ARITHMETIC" | "WEIGHTED";
   roundingMode: "NEAREST" | "UP" | "DOWN";
+  /** "true" | "false": avisos de risco também por e-mail. */
+  riskEmails: string;
 }
 
 function emptyProfile(): SettingsProfileForm {
@@ -33,7 +35,7 @@ function emptyProfile(): SettingsProfileForm {
 }
 
 function emptyPreferences(): SettingsPreferencesForm {
-  return { passingScore: "7", maxAbsencePct: "25", defaultGradingSystem: "ARITHMETIC", roundingMode: "NEAREST" };
+  return { passingScore: "7", maxAbsencePct: "25", defaultGradingSystem: "ARITHMETIC", roundingMode: "NEAREST", riskEmails: "true" };
 }
 
 function profileFromDashboard(base: Dashboard | undefined): SettingsProfileForm {
@@ -55,6 +57,7 @@ function preferencesFromDashboard(base: Dashboard | undefined): SettingsPreferen
     maxAbsencePct: String(base.user?.maxAbsencePct ?? 25),
     defaultGradingSystem: user?.defaultGradingSystem === "WEIGHTED" ? "WEIGHTED" : "ARITHMETIC",
     roundingMode: base.user?.roundingMode ?? "NEAREST",
+    riskEmails: String(base.user?.riskEmails ?? true),
   };
 }
 
@@ -179,6 +182,7 @@ export function useSettingsPage() {
         maxAbsencePct,
         defaultGradingSystem: preferences.defaultGradingSystem,
         roundingMode: preferences.roundingMode,
+        riskEmails: preferences.riskEmails === "true",
       });
       setPreferencesDirty(false);
       toast.add({ title: "Preferências salvas", description: "As regras acadêmicas foram atualizadas.", type: "success" });

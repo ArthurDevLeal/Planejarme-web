@@ -28,11 +28,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: skyClock }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <PostHogProvider />
+        <CookieBanner />
+      </body>
       <SkyCanvas />
       <Toaster />
-      <PostHogProvider />
-      <CookieBanner />
     </html>
   );
 }

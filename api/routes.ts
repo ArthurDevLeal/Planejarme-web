@@ -160,4 +160,11 @@ export const routes = {
     answers: (quizId: string) => `/quizzes/${encodeURIComponent(quizId)}/answers`,
     retry: (quizId: string) => `/quizzes/${encodeURIComponent(quizId)}/retry`,
   },
+  flashcards: {
+    collection: "/flashcards/decks",
+    byDiscipline: (disciplineId: string) => `/flashcards/decks?disciplineId=${encodeURIComponent(disciplineId)}`,
+    byId: (deckId: string) => `/flashcards/decks/${encodeURIComponent(deckId)}`,
+    study: (deckId: string) => `/flashcards/decks/${encodeURIComponent(deckId)}/study`,
+    review: (cardId: string) => `/flashcards/cards/${encodeURIComponent(cardId)}/review`,
+  },
 } as const;

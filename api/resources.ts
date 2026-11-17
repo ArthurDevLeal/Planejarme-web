@@ -64,6 +64,7 @@ import { classImportSchema, classPreviewSchema, classTemplateSchema } from "@/sc
 import { calendarSchema } from "@/schemas/dashboard/calendar-schema";
 import { reviewDoneSchema, reviewsSchema } from "@/schemas/dashboard/review-schema";
 import { wrappedSchema } from "@/schemas/dashboard/wrapped-schema";
+import { createDeckSchema, deckListSchema, deckSchema, deckSummarySchema, reviewInputSchema, reviewResultSchema, studySchema, type CreateDeckInput, type ReviewGrade } from "@/schemas/dashboard/flashcard-schema";
 import { createQuizSchema, quizListSchema, quizSchema, submitQuizSchema, type CreateQuizInput, type QuizAnswerInput } from "@/schemas/dashboard/quiz-schema";
 import {
   inboxItemSchema,
@@ -368,4 +369,16 @@ export const reviewsApi = {
   list: (path: string) => request(path, reviewsSchema),
   setDone: (evaluationId: string, day: string, done: boolean) =>
     request(routes.reviews.day(validId(evaluationId), validId(day)), reviewDoneSchema, { method: "PUT", body: JSON.stringify({ done }) }),
+};
+
+export const flashcardsApi = {
+  list: (path: string) => request(path, deckListSchema),
+  get: (path: string) => request(path, deckSchema),
+  study: (path: string) => request(path, studySchema),
+  // A geração pode levar um minuto; o diálogo cancela pelo signal ao fechar.
+  create: (input: CreateDeckInput, signal?: AbortSignal) =>
+    request(routes.flashcards.collection, deckSummarySchema, { ...post(parseInput(createDeckSchema, input)), signal }),
+  review: (cardId: string, grade: ReviewGrade) =>
+    request(routes.flashcards.review(validId(cardId)), reviewResultSchema, post(parseInput(reviewInputSchema, { grade }))),
+  remove: (id: string) => request(routes.flashcards.byId(validId(id)), v.null(), { method: "DELETE" }),
 };

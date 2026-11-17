@@ -1,4 +1,4 @@
-export type UpgradeReason = "quiz-limit" | "files" | "storage" | "disciplines" | "reviews" | "generic";
+export type UpgradeReason = "quiz-limit" | "flashcard-limit" | "files" | "storage" | "disciplines" | "reviews" | "generic";
 
 export const OPEN_UPGRADE_EVENT = "pm:open-upgrade";
 

@@ -18,6 +18,7 @@ import { OPEN_UPGRADE_EVENT, type UpgradeReason } from "./open-upgrade";
 
 const COPY: Record<UpgradeReason, { title: string; text: string }> = {
   "quiz-limit": { title: "Seus simulados do mês acabaram", text: "O Pro tira esse limite para você treinar antes de cada prova." },
+  "flashcard-limit": { title: "Seus baralhos do mês acabaram", text: "O Pro gera até 20 baralhos por mês a partir dos seus materiais." },
   files: { title: "A central de arquivos é do Pro", text: "Guarde PDFs, slides e fotos de cada disciplina e compartilhe por link." },
   storage: { title: "Seu espaço de arquivos acabou", text: "O Pro aumenta o armazenamento. Nada do que você já guardou é apagado." },
   disciplines: { title: "Você chegou ao limite de disciplinas", text: "O Pro tira o limite de disciplinas por semestre." },

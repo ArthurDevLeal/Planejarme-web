@@ -16,7 +16,7 @@ export function CookieBanner() {
         aria-label="Preferências de cookies"
         className="pointer-events-auto w-full max-w-md"
       >
-        <SmoothBox radius={22} fill="var(--glass-overlay)" innerClassName="flex flex-col gap-3 p-4">
+        <SmoothBox radius={22} lift fill="var(--card)" innerClassName="flex flex-col gap-3 p-4">
           <p className="text-sm leading-relaxed text-foreground">
             Usamos cookies necessários para você entrar na conta. Com a sua permissão, também medimos como o site é
             usado para melhorá-lo. Detalhes na{" "}

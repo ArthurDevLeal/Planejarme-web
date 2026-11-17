@@ -34,6 +34,7 @@ export function features(limits: Billing["limits"]["PRO"]) {
     ? ["Central de arquivos: envios, pastas, atalhos e compartilhamento", `${formatBytes(limits.storageBytes)} de armazenamento`, `Arquivos de até ${formatBytes(limits.maxFileBytes)}`]
     : [];
   return [
+    ...(limits.quizzesPerMonth ? [`${limits.quizzesPerMonth} simulados com IA por mês`] : []),
     ...files,
     limits.maxDisciplinesPerSemester === null ? "Disciplinas ilimitadas por semestre" : `Até ${limits.maxDisciplinesPerSemester} disciplinas por semestre`,
   ];

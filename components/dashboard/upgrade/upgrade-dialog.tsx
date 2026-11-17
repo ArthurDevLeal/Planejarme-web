@@ -57,7 +57,7 @@ export function UpgradeDialogHost() {
     }
   }
 
-  const copy = COPY[reason ?? "generic"];
+  const copy = COPY[reason ?? "generic"] ?? COPY.generic;
   const prices = billing?.prices;
   const cents = prices ? (interval === "monthly" ? prices.monthlyCents : prices.yearlyCents) : null;
 

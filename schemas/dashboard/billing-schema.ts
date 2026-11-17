@@ -5,6 +5,7 @@ const planLimits = v.object({
   storageBytes: v.number(),
   maxFileBytes: v.number(),
   maxDisciplinesPerSemester: v.nullable(v.number()),
+  quizzesPerMonth: v.optional(v.number()),
 });
 
 export const billingSchema = v.object({

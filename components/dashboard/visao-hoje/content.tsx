@@ -30,6 +30,7 @@ export function TodayContent() {
             renderAttendance={(item) => <AttendanceCheckbox id={item.id} subject={item.subject} checked={Boolean(item.attended)} disabled={item.isPending} onSave={screen.toggleAttendance} />} />
           <Dashboard.VisaoHoje.Tasks overdue={screen.overdue} groups={screen.groups} verdict={screen.taskVerdict} onRecord={openRecord} {...screen.todayState}
             renderTask={(item) => <TaskCheckbox id={item.id} title={item.title} checked={Boolean(item.done)} disabled={item.isPending} onSave={screen.toggleTask} />} />
+          <Dashboard.VisaoHoje.Reviews />
         </div>
         <div className="flex min-w-0 flex-col gap-5">
           <Dashboard.VisaoHoje.Subjects subjects={screen.subjects} verdict={screen.subjectVerdict} onRecord={openRecord} {...screen.subjectState} />

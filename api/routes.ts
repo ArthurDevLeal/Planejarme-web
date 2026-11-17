@@ -11,6 +11,7 @@ export const routes = {
     export: "/users/me/export",
     context: "/users/me/context",
     usage: "/users/me/usage",
+    calendar: "/users/me/calendar",
     disciplines: (semesterId: string, include: readonly string[] = []) =>
       `/users/me/disciplines?semesterId=${encodeURIComponent(semesterId)}${include.length ? `&include=${include.join(",")}` : ""}`,
     tasks: (semesterId: string) => `/users/me/tasks?semesterId=${encodeURIComponent(semesterId)}`,
@@ -146,6 +147,11 @@ export const routes = {
   classTemplates: {
     preview: (token: string) => `/public/class/${encodeURIComponent(token)}`,
     import: (token: string) => `/class/${encodeURIComponent(token)}/import`,
+  },
+  reviews: {
+    collection: "/reviews",
+    list: (days: number) => `/reviews?days=${days}`,
+    day: (evaluationId: string, day: string) => `/reviews/${encodeURIComponent(evaluationId)}/${encodeURIComponent(day)}`,
   },
   quizzes: {
     collection: "/quizzes",

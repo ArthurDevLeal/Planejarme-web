@@ -61,6 +61,8 @@ import {
   type ShareTarget,
 } from "@/schemas/dashboard/share-schema";
 import { classImportSchema, classPreviewSchema, classTemplateSchema } from "@/schemas/dashboard/class-template-schema";
+import { calendarSchema } from "@/schemas/dashboard/calendar-schema";
+import { reviewDoneSchema, reviewsSchema } from "@/schemas/dashboard/review-schema";
 import { wrappedSchema } from "@/schemas/dashboard/wrapped-schema";
 import { createQuizSchema, quizListSchema, quizSchema, submitQuizSchema, type CreateQuizInput, type QuizAnswerInput } from "@/schemas/dashboard/quiz-schema";
 import {
@@ -141,6 +143,9 @@ export const usersApi = {
       method: "PATCH",
       body: JSON.stringify(parseInput(changePasswordSchema, input)),
     }),
+  calendar: (path: string) => request(path, calendarSchema),
+  createCalendar: () => request(routes.users.calendar, calendarSchema, post()),
+  deleteCalendar: () => request(routes.users.calendar, calendarSchema, { method: "DELETE" }),
   exportData: () => request(routes.users.export, v.record(v.string(), v.unknown())),
   deleteAccount: (password: string) =>
     request(routes.users.me, v.null(), {
@@ -357,4 +362,10 @@ export const quizzesApi = {
   submit: (id: string, answers: QuizAnswerInput[]) =>
     request(routes.quizzes.answers(validId(id)), quizSchema, { method: "PATCH", body: JSON.stringify(parseInput(submitQuizSchema, { answers })) }),
   retry: (id: string) => request(routes.quizzes.retry(validId(id)), quizSchema, post()),
+};
+
+export const reviewsApi = {
+  list: (path: string) => request(path, reviewsSchema),
+  setDone: (evaluationId: string, day: string, done: boolean) =>
+    request(routes.reviews.day(validId(evaluationId), validId(day)), reviewDoneSchema, { method: "PUT", body: JSON.stringify({ done }) }),
 };

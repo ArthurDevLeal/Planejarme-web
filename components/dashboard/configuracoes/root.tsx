@@ -8,6 +8,7 @@ import { ProfilePanel } from "./profile-panel";
 import { SecurityPanel } from "./security-panel";
 import { AccountDataCard } from "./account-data-card";
 import { PreferencesPanel } from "./preferences-panel";
+import { CalendarPanel } from "./calendar-panel";
 import { SemestersPanel } from "./semesters-panel";
 import { settingsSections, type SettingsSection } from "./sections";
 import { PlanCard } from "@/components/dashboard/plan-card";
@@ -47,6 +48,7 @@ export function SettingsRoot() {
               </>
             )}
             {section === "semestres" && <SemestersPanel />}
+            {section === "agenda" && <CalendarPanel />}
           </div>
         </div>
       </div>

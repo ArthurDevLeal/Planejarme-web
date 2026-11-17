@@ -4,6 +4,7 @@ import {
   IconUser,
   IconCalendarStats,
   IconCreditCard,
+  IconCalendarShare,
 } from "@tabler/icons-react";
 import type { Icon } from "@tabler/icons-react";
 
@@ -37,6 +38,12 @@ export const settingsSections = [
     label: "Semestres",
     description: "Troque ou crie um período",
     Icon: IconCalendarStats,
+  },
+  {
+    id: "agenda",
+    label: "Sincronizar agenda",
+    description: "Prazos e provas no Google Agenda ou no iPhone",
+    Icon: IconCalendarShare,
   },
 ] as const satisfies readonly { id: string; label: string; description: string; Icon: Icon }[];
 

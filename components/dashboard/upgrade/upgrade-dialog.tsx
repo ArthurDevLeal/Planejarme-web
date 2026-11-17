@@ -21,6 +21,7 @@ const COPY: Record<UpgradeReason, { title: string; text: string }> = {
   files: { title: "A central de arquivos é do Pro", text: "Guarde PDFs, slides e fotos de cada disciplina e compartilhe por link." },
   storage: { title: "Seu espaço de arquivos acabou", text: "O Pro aumenta o armazenamento. Nada do que você já guardou é apagado." },
   disciplines: { title: "Você chegou ao limite de disciplinas", text: "O Pro tira o limite de disciplinas por semestre." },
+  reviews: { title: "Revisões automáticas são do Pro", text: "O app distribui revisões antes de cada prova e lembra você no dia certo." },
   generic: { title: "Assine o Pro", text: "Mais espaço, arquivos e disciplinas, sem mudar nada do que você já usa." },
 };
 

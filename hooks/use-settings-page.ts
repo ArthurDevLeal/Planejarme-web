@@ -28,6 +28,8 @@ export interface SettingsPreferencesForm {
   roundingMode: "NEAREST" | "UP" | "DOWN";
   /** "true" | "false": avisos de risco também por e-mail. */
   riskEmails: string;
+  /** "true" | "false": resumo semanal por e-mail. */
+  weeklyEmails: string;
 }
 
 function emptyProfile(): SettingsProfileForm {
@@ -35,7 +37,7 @@ function emptyProfile(): SettingsProfileForm {
 }
 
 function emptyPreferences(): SettingsPreferencesForm {
-  return { passingScore: "7", maxAbsencePct: "25", defaultGradingSystem: "ARITHMETIC", roundingMode: "NEAREST", riskEmails: "true" };
+  return { passingScore: "7", maxAbsencePct: "25", defaultGradingSystem: "ARITHMETIC", roundingMode: "NEAREST", riskEmails: "true", weeklyEmails: "true" };
 }
 
 function profileFromDashboard(base: Dashboard | undefined): SettingsProfileForm {
@@ -58,6 +60,7 @@ function preferencesFromDashboard(base: Dashboard | undefined): SettingsPreferen
     defaultGradingSystem: user?.defaultGradingSystem === "WEIGHTED" ? "WEIGHTED" : "ARITHMETIC",
     roundingMode: base.user?.roundingMode ?? "NEAREST",
     riskEmails: String(base.user?.riskEmails ?? true),
+    weeklyEmails: String(base.user?.weeklyEmails ?? true),
   };
 }
 
@@ -183,6 +186,7 @@ export function useSettingsPage() {
         defaultGradingSystem: preferences.defaultGradingSystem,
         roundingMode: preferences.roundingMode,
         riskEmails: preferences.riskEmails === "true",
+        weeklyEmails: preferences.weeklyEmails === "true",
       });
       setPreferencesDirty(false);
       toast.add({ title: "Preferências salvas", description: "As regras acadêmicas foram atualizadas.", type: "success" });

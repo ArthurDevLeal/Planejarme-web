@@ -24,6 +24,7 @@ export const updateUserSchema = v.object({
   defaultGradingSystem: v.optional(v.picklist(["ARITHMETIC", "WEIGHTED"])),
   roundingMode: v.optional(v.picklist(["NEAREST", "UP", "DOWN"])),
   riskEmails: v.optional(v.boolean()),
+  weeklyEmails: v.optional(v.boolean()),
 });
 export type UpdateUserInput = v.InferOutput<typeof updateUserSchema>;
 
@@ -52,6 +53,7 @@ export const userSchema = v.object({
   defaultGradingSystem: v.optional(v.nullable(v.picklist(["ARITHMETIC", "WEIGHTED"]))),
   roundingMode: v.optional(v.picklist(["NEAREST", "UP", "DOWN"])),
   riskEmails: v.optional(v.boolean()),
+  weeklyEmails: v.optional(v.boolean()),
   createdAt: serializedDateSchema,
   updatedAt: serializedDateSchema,
 });

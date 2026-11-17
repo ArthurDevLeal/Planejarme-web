@@ -103,6 +103,17 @@ export function PreferencesPanel() {
             <span className="text-muted-foreground">No máximo um e-mail por dia, só quando uma disciplina corre risco de reprovar por nota ou falta.</span>
           </span>
         </label>
+        <label className="flex min-h-11 items-start gap-3 text-sm">
+          <Checkbox
+            className="mt-0.5"
+            checked={preferences.weeklyEmails === "true"}
+            onCheckedChange={(checked) => updatePreferencesField("weeklyEmails", String(checked === true))}
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="font-medium text-foreground">Resumo semanal por e-mail</span>
+            <span className="text-muted-foreground">Toda segunda, as tarefas e provas dos próximos 7 dias.</span>
+          </span>
+        </label>
       </Card.Content>
 
       <div className="flex flex-wrap items-center justify-end gap-3">

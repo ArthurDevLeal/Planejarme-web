@@ -22,6 +22,7 @@ export const userContextSchema = v.object({
     "roundingMode",
     "defaultGradingSystem",
     "riskEmails",
+    "weeklyEmails",
   ]),
 });
 export type UserContext = v.InferOutput<typeof userContextSchema>;

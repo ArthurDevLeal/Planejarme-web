@@ -38,6 +38,7 @@ const dependencies: Record<ApiResource, ApiResource[]> = {
   affiliates: ["affiliates"],
   admin: ["admin"],
   quizzes: ["quizzes"],
+  flashcards: ["flashcards"],
 };
 
 export function affectedCacheKey(resource: ApiResource, key: unknown): boolean {

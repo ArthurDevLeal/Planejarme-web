@@ -6,6 +6,7 @@ import { IconCheck } from "@tabler/icons-react";
 import { Dashboard } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
 import { SmoothBox } from "@/components/ui/smooth-box";
+import { openUpgrade } from "@/components/dashboard/upgrade/open-upgrade";
 import { useBilling } from "@/hooks/use-user";
 
 const PERKS = [
@@ -40,7 +41,7 @@ export function ArquivosProGate({ children }: { children: React.ReactNode }) {
           ))}
         </ul>
         <div className="flex flex-wrap items-center gap-3">
-          <Button nativeButton={false} render={<Link href="/dashboard/configuracoes?secao=plano" />} className="h-11 px-6">
+          <Button onClick={() => openUpgrade("files")} className="h-11 px-6">
             Ver o plano Pro
           </Button>
           <Button nativeButton={false} variant="ghost" render={<Link href="/dashboard/arquivos/compartilhados" />} className="h-11">

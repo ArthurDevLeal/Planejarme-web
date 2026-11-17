@@ -153,7 +153,7 @@ export function useDisciplinesPage(semesterId?: string) {
           type: "error",
           title: "Não foi possível salvar",
           description: failure instanceof ApiException ? failure.message : "A disciplina não foi adicionada.",
-          ...upgradeAction(failure),
+          ...upgradeAction(failure, "disciplines"),
         });
         resolve(false);
       }

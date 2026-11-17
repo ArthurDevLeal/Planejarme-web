@@ -1,5 +1,7 @@
 "use client";
 
+import { TrialBadge } from "@/components/dashboard/upgrade/trial-badge";
+import { Logo } from "@/components/ui/logo";
 import { Sidebar } from "@/components/ui/sidebar";
 import { useSignOut } from "@/hooks/use-auth";
 import { useBilling } from "@/hooks/use-user";
@@ -29,7 +31,10 @@ export function DashboardSidebar() {
 
   return (
     <Sidebar.Root>
-      <Sidebar.Header />
+      <Sidebar.Header>
+        <Logo size="sm" variant="compact" />
+        <TrialBadge />
+      </Sidebar.Header>
 
       <Sidebar.Body>
         <Sidebar.Group label="Início">

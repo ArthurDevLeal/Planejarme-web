@@ -174,7 +174,7 @@ export function TaskDescriptionEditor({ taskId, initialContent, onSave }: TaskDe
           type: "error",
           title: "Não foi possível enviar a imagem",
           description: err instanceof ApiException ? err.message : "Tente novamente.",
-          ...upgradeAction(err),
+          ...upgradeAction(err, "storage"),
         });
       } finally {
         setUploads((current) => current.filter((item) => item.url !== url));

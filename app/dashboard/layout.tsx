@@ -1,6 +1,7 @@
 import { IdentifyUser } from "@/components/analytics/identify-user";
 import { Dashboard } from "@/components/dashboard";
 import { CardPreviewProvider } from "@/components/dashboard/card-state";
+import { UpgradeDialogHost } from "@/components/dashboard/upgrade/upgrade-dialog";
 import { DashboardSessionGuard } from "@/components/dashboard/session-guard";
 
 export default function DashboardLayout({
@@ -12,6 +13,7 @@ export default function DashboardLayout({
     <CardPreviewProvider>
       <DashboardSessionGuard />
       <IdentifyUser />
+      <UpgradeDialogHost />
       <div className="relative flex h-dvh w-full flex-col gap-4 overflow-hidden md:flex-row md:gap-4 xl:gap-6">
         <div className="hidden h-full w-60 shrink-0 py-5 pl-3 md:block xl:py-6 xl:pl-4">
           <Dashboard.Sidebar />

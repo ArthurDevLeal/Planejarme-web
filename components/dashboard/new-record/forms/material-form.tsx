@@ -57,7 +57,7 @@ export function MaterialForm({
         title: "Erro ao adicionar material",
         description: message,
         type: "error",
-        ...upgradeAction(err),
+        ...upgradeAction(err, "storage"),
       });
     } finally {
       setIsSubmitting(false);

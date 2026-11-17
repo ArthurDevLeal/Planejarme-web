@@ -75,7 +75,7 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
     try {
       await uploadFile(file);
     } catch (err) {
-      toast.add({ type: "error", title: "Não foi possível anexar", description: errorMessage(err, "Tente novamente."), ...upgradeAction(err) });
+      toast.add({ type: "error", title: "Não foi possível anexar", description: errorMessage(err, "Tente novamente."), ...upgradeAction(err, "storage") });
     } finally {
       setBusy(null);
       setUploading(null);

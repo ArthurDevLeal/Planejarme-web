@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Card } from "@/components/dashboard/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 const PLAN_NAMES: Record<string, string> = { FREE: "Gratuito", PRO: "Pro" };
 
-/** Uso do armazenamento do plano. `upgradeHref` aparece quando o espaço está acabando. */
-export function StorageUsage({ upgradeHref }: { upgradeHref?: string }) {
+/** Uso do armazenamento do plano. `onUpgrade` aparece quando o espaço está acabando. */
+export function StorageUsage({ onUpgrade }: { onUpgrade?: () => void }) {
   const { usage, error } = useUsage();
   if (error) return null;
 
@@ -49,7 +48,7 @@ export function StorageUsage({ upgradeHref }: { upgradeHref?: string }) {
                 {full
                   ? "Sem espaço: novos envios ficam bloqueados. Nada do que você já guardou é apagado."
                   : "Seu espaço está acabando."}{" "}
-                {upgradeHref && <Link href={upgradeHref} className="font-semibold underline underline-offset-2">Fazer upgrade</Link>}
+                {onUpgrade && <button type="button" onClick={onUpgrade} className="font-semibold underline underline-offset-2">Fazer upgrade</button>}
               </p>
             )}
           </>

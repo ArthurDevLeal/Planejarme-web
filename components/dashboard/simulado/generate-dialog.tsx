@@ -12,12 +12,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SegmentedSwitch } from "@/components/ui/segmented-switch";
 import { Skeleton } from "@/components/ui/skeleton";
+import { openUpgrade } from "@/components/dashboard/upgrade/open-upgrade";
+import { useBilling } from "@/hooks/use-user";
 import { useMaterialsByDiscipline } from "@/hooks/use-materials";
 import { useQuizzes } from "@/hooks/use-quizzes";
 import { getFileKind } from "@/lib/arquivos-helpers";
 import { cn } from "@/lib/utils";
 import { QUIZ_SIZES, type QuizLevel, type QuizSize } from "@/schemas/dashboard/quiz-schema";
-import { ApiException } from "@/types/api";
+import { ApiException, ErrorCode } from "@/types/api";
 
 // A API só extrai texto de PDF, Word e texto puro; o resto aparece, mas começa desmarcado.
 const READABLE = new Set(["pdf", "word", "text"]);
@@ -49,6 +51,7 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
   const { mutate } = useSWRConfig();
   const { materials, isLoading: loadingMaterials } = useMaterialsByDiscipline(open ? disciplineId : null);
   const { usage } = useQuizzes(open ? disciplineId : null);
+  const { billing } = useBilling();
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [size, setSize] = useState<`${QuizSize}`>("10");
   const [level, setLevel] = useState<QuizLevel>("MEDIUM");
@@ -81,6 +84,11 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
     onOpenChange(next);
   }
 
+  function upgrade() {
+    change(false);
+    openUpgrade("quiz-limit");
+  }
+
   function toggle(id: string, on: boolean) {
     const next = new Set(chosen);
     if (on) next.add(id);
@@ -104,6 +112,7 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
       router.push(`/dashboard/simulados/${encodeURIComponent(quiz.id)}`);
     } catch (cause) {
       if (controller.signal.aborted) return;
+      if (cause instanceof ApiException && cause.errorCode === ErrorCode.PLAN_LIMIT_REACHED) upgrade();
       setError(cause instanceof ApiException ? cause.message : "Não foi possível gerar o simulado. Tente de novo.");
     } finally {
       if (!controller.signal.aborted) setStep(null);
@@ -177,11 +186,16 @@ export function GenerateQuizDialog({ disciplineId, evaluationId, evaluationTitle
             </div>
 
             {usage && (
+              <div className="flex flex-col gap-3">
               <p className="text-xs text-muted-foreground tabular-nums">
                 {exhausted
                   ? `Você usou os ${usage.limit} simulados deste mês. Renova em ${renews(usage.renewsAt)}.`
                   : `${usage.used} de ${usage.limit} simulados este mês`}
               </p>
+              {exhausted && billing && billing.plan !== "PRO" && (
+                <Button variant="outline" className="self-start" onClick={upgrade}>Gerar mais com o Pro</Button>
+              )}
+              </div>
             )}
 
             {error && <p role="alert" className="rounded-[18px] bg-destructive/10 px-4 py-3 text-sm text-[#C62F35]">{error}</p>}

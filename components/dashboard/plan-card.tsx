@@ -104,16 +104,19 @@ export function PlanCard() {
     );
   }
 
-  const pro = billing.plan === "PRO";
+  const trial = billing.trialActive === true;
+  const pro = billing.plan === "PRO" && !trial;
   const { monthlyCents, yearlyCents } = billing.prices;
   const spinner = busy ? <IconLoader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : null;
 
   return (
     <Card aria-label="Plano e cobrança">
       <Card.Header>
-        <Card.Title>{pro ? "Plano Pro" : "Plano Gratuito"}</Card.Title>
+        <Card.Title>{trial ? "Teste grátis do Pro" : pro ? "Plano Pro" : "Plano Gratuito"}</Card.Title>
         <Card.Description>
-          {pro
+          {trial
+            ? `Teste grátis do Pro${billing.trialEndsAt ? ` até ${new Date(billing.trialEndsAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : ""}. Depois, a conta volta ao plano gratuito, a menos que você assine.`
+            : pro
             ? statusText(billing)
             : "Notas, faltas, prazos e calendário são gratuitos. O Pro libera a central de arquivos e tira o limite de disciplinas."}
         </Card.Description>
@@ -183,7 +186,7 @@ export function PlanCard() {
             </Button>
             <p className="min-w-0 flex-1 text-xs text-muted-foreground">
               {billing.checkoutAvailable
-                ? `Pagamento no ${methodsText(billing.paymentMethods)}, pela página segura da Abacate Pay. Sem período de teste; cancele quando quiser.`
+                ? `Pagamento no ${methodsText(billing.paymentMethods)}, pela página segura da Abacate Pay. Cancele quando quiser.`
                 : "A assinatura ainda não está disponível."}
             </p>
           </div>

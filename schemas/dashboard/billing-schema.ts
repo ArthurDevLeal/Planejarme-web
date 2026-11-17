@@ -16,6 +16,8 @@ export const billingSchema = v.object({
   checkoutAvailable: v.boolean(),
   paymentMethods: v.array(v.string()),
   isAdmin: v.boolean(),
+  trialEndsAt: v.optional(v.nullable(serializedDateSchema)),
+  trialActive: v.optional(v.boolean()),
 });
 export type Billing = v.InferOutput<typeof billingSchema>;
 export type BillingInterval = "monthly" | "yearly";

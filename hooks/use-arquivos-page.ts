@@ -165,7 +165,7 @@ export function useArquivosPage() {
           title: "Erro no envio",
           description: message,
           type: "error",
-          ...upgradeAction(err),
+          ...upgradeAction(err, "storage"),
         });
         return false;
       } finally {

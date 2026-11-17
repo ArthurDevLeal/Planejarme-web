@@ -161,7 +161,7 @@ export function PublicClass({ token, autoImport }: { token: string; autoImport: 
         type: "error",
         title: "Não foi possível importar",
         description: importFailure(err),
-        ...upgradeAction(err),
+        ...upgradeAction(err, "disciplines"),
       });
       if (autoImport) router.replace(page, { scroll: false });
     }

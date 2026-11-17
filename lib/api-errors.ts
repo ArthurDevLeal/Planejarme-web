@@ -1,4 +1,5 @@
 import { ApiException, ErrorCode } from "@/types/api";
+import { openUpgrade, type UpgradeReason } from "@/components/dashboard/upgrade/open-upgrade";
 
 const messages: Record<ErrorCode, string> = {
   [ErrorCode.USER_NOT_FOUND]:
@@ -203,8 +204,7 @@ export function createClientException(
 export const UPGRADE_HREF = "/dashboard/configuracoes?secao=plano";
 
 /** Para espalhar em `toast.add`: erro de limite do plano ganha o botão "Fazer upgrade". */
-export function upgradeAction(error: unknown) {
+export function upgradeAction(error: unknown, reason: UpgradeReason = "generic") {
   if (!(error instanceof ApiException) || error.errorCode !== ErrorCode.PLAN_LIMIT_REACHED) return {};
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- o toast vive fora do React, sem acesso ao router.
-  return { actionProps: { children: "Fazer upgrade", onClick: () => window.location.assign(UPGRADE_HREF) } };
+  return { actionProps: { children: "Fazer upgrade", onClick: () => openUpgrade(reason) } };
 }

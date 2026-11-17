@@ -1,6 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 import { SkyCanvas } from "@/components/ui/sky-shader";
 import { Toaster } from "@/components/ui/toast";
+import { CookieBanner } from "@/components/analytics/cookie-banner";
+import { PostHogProvider } from "@/components/analytics/posthog-provider";
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import "./globals.css";
@@ -29,6 +31,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">{children}</body>
       <SkyCanvas />
       <Toaster />
+      <PostHogProvider />
+      <CookieBanner />
     </html>
   );
 }

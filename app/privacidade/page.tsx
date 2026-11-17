@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CookiePreferencesButton } from "@/components/analytics/cookie-preferences-button";
 import { Logo } from "@/components/ui/logo";
 
 export const metadata: Metadata = { title: "Política de privacidade", robots: { index: false } };
@@ -27,7 +28,9 @@ export default function PrivacidadePage() {
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold tracking-tight">Cookies</h2>
-        <p className="leading-relaxed text-muted-foreground">Usamos apenas cookies necessários: o da sua sessão e, se você chegou por um link de indicação, um cookie com o código do afiliado por 30 dias. Não há cookies de publicidade nem de análise de terceiros.</p>
+        <p className="leading-relaxed text-muted-foreground">Usamos cookies necessários para o app funcionar: o da sua sessão (auth_token), o que indica que sua conta foi configurada (account_configured) e, se você chegou por um link de indicação, um com o código do afiliado (ref) por 30 dias. Não há cookies de publicidade.</p>
+        <p className="leading-relaxed text-muted-foreground">Com a sua permissão, usamos também o PostHog para medir como o site é usado. Se você recusar, ele não é carregado e nenhum cookie de análise é gravado. Para entender falhas, usamos o Sentry, que recebe dados técnicos do erro (página, navegador, mensagem), sem dados pessoais por padrão.</p>
+        <CookiePreferencesButton />
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold tracking-tight">Seus direitos</h2>

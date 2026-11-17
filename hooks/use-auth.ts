@@ -2,6 +2,7 @@
 
 import { authApi } from "@/api/resources";
 import { routes } from "@/api/routes";
+import { resetAnalytics } from "@/lib/analytics/track";
 import { removeToken, setToken } from "@/lib/auth/token";
 import type { ForgotPasswordInput, ResetPasswordInput, SignInInput } from "@/schemas/auth/auth-schema";
 import { useRouter } from "next/navigation";
@@ -45,6 +46,7 @@ export function useSignOut() {
 
   async function signOut() {
     removeToken();
+    resetAnalytics();
     await mutate(() => true, undefined, { revalidate: false });
     router.push("/auth/login");
   }

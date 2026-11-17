@@ -16,6 +16,7 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-affirmative: var(--affirmative);
+  --color-caution: var(--caution);
   --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
@@ -114,6 +115,7 @@
   --accent-foreground: color-mix(in oklab, var(--primary) 75%, #0B1530);
   --destructive: #E5484D;
   --affirmative: #17884A;
+  --caution: #B45309;
   --border: #D9E2F4;
   --input: rgb(255 255 255 / 0.92);
   --ring: var(--primary);

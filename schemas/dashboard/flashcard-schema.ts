@@ -44,7 +44,14 @@ export const deckSchema = v.object({
 });
 export type Deck = v.InferOutput<typeof deckSchema>;
 
-export const studyCardSchema = v.object({ id: v.string(), front: v.string(), back: v.string(), reps: finite });
+export const studyCardSchema = v.object({
+  id: v.string(),
+  front: v.string(),
+  back: v.string(),
+  reps: finite,
+  // Próximo intervalo de cada nota ("10 min", "4 dias"); ausente em APIs antigas.
+  preview: v.optional(v.object({ again: v.string(), hard: v.string(), good: v.string(), easy: v.string() })),
+});
 export type StudyCard = v.InferOutput<typeof studyCardSchema>;
 export const studySchema = v.object({ cards: v.array(studyCardSchema), total: finite });
 

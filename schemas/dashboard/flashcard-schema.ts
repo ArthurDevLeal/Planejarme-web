@@ -46,7 +46,7 @@ export type Deck = v.InferOutput<typeof deckSchema>;
 
 export const studyCardSchema = v.object({ id: v.string(), front: v.string(), back: v.string(), reps: finite });
 export type StudyCard = v.InferOutput<typeof studyCardSchema>;
-export const studySchema = v.object({ cards: v.array(studyCardSchema), totalDue: finite });
+export const studySchema = v.object({ cards: v.array(studyCardSchema), total: finite });
 
 export const reviewResultSchema = v.object({ id: v.string(), dueAt: serializedDateSchema, intervalDays: finite, ease: finite, reps: finite });
 export type ReviewResult = v.InferOutput<typeof reviewResultSchema>;

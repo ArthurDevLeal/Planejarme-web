@@ -4,9 +4,8 @@ export async function register() {
   if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    // SDK v11: sem PII (equivale ao antigo sendDefaultPii: false), e sem cookies, cabeçalhos ou corpos
-    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [] },
-    tracesSampleRate: 0.1,
+    // SDK v11 coleta PII por padrão: desligado item por item (URL pode levar token de reset de senha)
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false, stackFrameVariables: false, databaseQueryData: false },
   });
 }
 
